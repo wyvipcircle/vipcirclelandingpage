@@ -1,6 +1,3 @@
-"use client";
-
-import { useEffect, useRef, useState } from "react";
 import { partners } from "./content";
 
 const sampleBrands = [
@@ -11,34 +8,11 @@ const sampleBrands = [
 ];
 
 export default function PartnerMarquee() {
-  const frame = useRef(null);
-  const [playing, setPlaying] = useState(false);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const syncPreference = () => setPlaying(!preference.matches);
-    syncPreference();
-    preference.addEventListener("change", syncPreference);
-
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
-    observer.observe(frame.current);
-    return () => {
-      observer.disconnect();
-      preference.removeEventListener("change", syncPreference);
-    };
-  }, []);
-
   return (
     <section className="partners" aria-labelledby="partners-title">
       <h2 className="eyebrow" id="partners-title">Trusted by 100+ top hospitality brands</h2>
       <div className="partner-strip">
-        <div
-          className="partner-frame"
-          id="partner-logo-frame"
-          ref={frame}
-          data-moving={playing && visible}
-        >
+        <div className="partner-frame">
           <div className="partner-track">
             {[false, true].map((duplicate) => (
               <div className="partner-sequence" key={String(duplicate)} aria-hidden={duplicate || undefined}>
@@ -61,14 +35,6 @@ export default function PartnerMarquee() {
             ))}
           </div>
         </div>
-        <button
-          className="partner-toggle"
-          type="button"
-          aria-controls="partner-logo-frame"
-          aria-label={playing ? "Pause logo animation" : "Play logo animation"}
-          data-playing={playing}
-          onClick={() => setPlaying((current) => !current)}
-        />
       </div>
     </section>
   );
