@@ -154,9 +154,21 @@ export function Header({ current }) {
   );
 }
 
+const GALLERY_INTERVAL = 4500;
+
+function moveGallery(gallery, direction, behavior) {
+  const card = gallery.firstElementChild;
+  const gap = parseFloat(getComputedStyle(gallery).columnGap);
+  const step = card.getBoundingClientRect().width + gap;
+  gallery.scrollBy({ left: direction * step, behavior });
+}
+
 export function Gallery({ className, label, children }) {
   const viewport = useRef(null);
   const drag = useRef(null);
+  const touchPauseUntil = useRef(0);
+  const galleryId = useId();
+  const [playing, setPlaying] = useState(false);
 
   useLayoutEffect(() => {
     const gallery = viewport.current;
@@ -171,48 +183,103 @@ export function Gallery({ className, label, children }) {
     return () => mobile.removeEventListener("change", setInitialPosition);
   }, []);
 
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const syncPreference = () => setPlaying(!preference.matches);
+
+    syncPreference();
+    preference.addEventListener("change", syncPreference);
+    return () => preference.removeEventListener("change", syncPreference);
+  }, []);
+
+  useEffect(() => {
+    if (!playing) return;
+
+    const gallery = viewport.current;
+    const hover = window.matchMedia("(hover: hover)");
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let interval;
+    let direction = 1;
+
+    function advance() {
+      const end = gallery.scrollWidth - gallery.clientWidth;
+      if (
+        end <= 2 ||
+        document.hidden ||
+        drag.current ||
+        performance.now() < touchPauseUntil.current ||
+        gallery.matches(":focus-within") ||
+        (hover.matches && gallery.matches(":hover"))
+      ) return;
+
+      if (gallery.scrollLeft >= end - 2) direction = -1;
+      if (gallery.scrollLeft <= 2) direction = 1;
+      moveGallery(gallery, direction, motion.matches ? "instant" : "smooth");
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      window.clearInterval(interval);
+      if (entry.intersectionRatio >= .2) interval = window.setInterval(advance, GALLERY_INTERVAL);
+    }, { threshold: .2 });
+    observer.observe(gallery);
+
+    return () => {
+      observer.disconnect();
+      window.clearInterval(interval);
+    };
+  }, [playing]);
+
   function stopDrag(event) {
     if (drag.current?.id !== event.pointerId) return;
     drag.current = null;
     event.currentTarget.classList.remove("is-dragging");
   }
 
+  function finishTouch() {
+    touchPauseUntil.current = performance.now() + GALLERY_INTERVAL;
+  }
+
   return (
-    <div
-      className={`gallery ${className}`}
-      role="region"
-      aria-label={label}
-      tabIndex={0}
-      ref={viewport}
-      onKeyDown={(event) => {
-        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-        event.preventDefault();
-        const gallery = event.currentTarget;
-        const firstCard = gallery.firstElementChild;
-        const gap = parseFloat(getComputedStyle(gallery).columnGap);
-        const step = firstCard.getBoundingClientRect().width + gap;
-        gallery.scrollBy({
-          left: event.key === "ArrowLeft" ? -step : step,
-          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-        });
-      }}
-      onPointerDown={(event) => {
-        if (event.pointerType !== "mouse" || event.button !== 0) return;
-        const gallery = event.currentTarget;
-        drag.current = { id: event.pointerId, x: event.clientX, left: gallery.scrollLeft };
-        gallery.setPointerCapture(event.pointerId);
-        gallery.classList.add("is-dragging");
-      }}
-      onPointerMove={(event) => {
-        if (drag.current?.id !== event.pointerId) return;
-        event.currentTarget.scrollLeft = drag.current.left + drag.current.x - event.clientX;
-      }}
-      onLostPointerCapture={stopDrag}
-      onPointerUp={stopDrag}
-      onPointerCancel={stopDrag}
-    >
-      {children}
-    </div>
+    <>
+      <div
+        className={`gallery ${className}`}
+        id={galleryId}
+        role="region"
+        aria-label={label}
+        tabIndex={0}
+        ref={viewport}
+        onKeyDown={(event) => {
+          if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+          event.preventDefault();
+          const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+          moveGallery(event.currentTarget, event.key === "ArrowLeft" ? -1 : 1, behavior);
+        }}
+        onPointerDown={(event) => {
+          if (event.pointerType !== "mouse" || event.button !== 0) return;
+          const gallery = event.currentTarget;
+          drag.current = { id: event.pointerId, x: event.clientX, left: gallery.scrollLeft };
+          gallery.setPointerCapture(event.pointerId);
+          gallery.classList.add("is-dragging");
+        }}
+        onPointerMove={(event) => {
+          if (drag.current?.id !== event.pointerId) return;
+          event.currentTarget.scrollLeft = drag.current.left + drag.current.x - event.clientX;
+        }}
+        onLostPointerCapture={stopDrag}
+        onPointerUp={stopDrag}
+        onPointerCancel={stopDrag}
+        onTouchStart={() => { touchPauseUntil.current = Infinity; }}
+        onTouchEnd={finishTouch}
+        onTouchCancel={finishTouch}
+      >
+        {children}
+      </div>
+      <div className="gallery-controls">
+        <button type="button" aria-controls={galleryId} onClick={() => setPlaying((current) => !current)}>
+          {playing ? "Pause slideshow" : "Play slideshow"}
+        </button>
+      </div>
+    </>
   );
 }
 
