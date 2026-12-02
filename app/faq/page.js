@@ -7,7 +7,7 @@ export const metadata = { title: "FAQ", description: "Answers about VIPCIRCLE, p
 export default function FAQPage() {
   return (
     <>
-      <Hero variant="faq" image="faq-party.webp" heading={<>Questions, <em>answered</em>.</>}
+      <Hero variant="faq" image="faq-party.webp" heading={<>Questions, <span className="faq-title-accent"><em>answered</em>.</span></>}
         description="Clear answers about fees, commissions, and what a partnership involves." />
       <div className="faq-groups">
         {faqGroups.map(({ title, items }, index) => (

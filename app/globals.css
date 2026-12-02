@@ -82,11 +82,12 @@ section[id] { scroll-margin-top: 20px; }
 .hero-about .hero-copy { margin-top: 5%; }
 .hero-faq .hero-copy { margin-top: 50px; }
 .hero h1 { font-size: clamp(2.7rem, 4.45vw, 4.45rem); line-height: 1.06; letter-spacing: -.06em; font-weight: 510; }
-.hero h1 span, .hero h1 > em:first-child { display: block; }
+.hero:is(.hero-home, .hero-about) h1 > :is(span, em) { display: block; }
 .hero h1 em { color: inherit; font-size: 1.37em; }
 .hero-faq h1 { font-size: clamp(3rem, 6.25vw, 6.25rem); margin-top: 22px; }
 .hero-faq h1 em, .hero .eyebrow { color: var(--gold); }
 .hero-faq h1 em { font-size: 1.13em; }
+.faq-title-accent { white-space: nowrap; }
 .hero-description { max-width: 670px; margin: 25px auto 0; color: rgb(255 255 255 / .96); font-size: clamp(1rem, 1.31vw, 1.21rem); line-height: 1.55; }
 .hero-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 16px; margin-top: 30px; }
 .scroll-cue { position: absolute; bottom: 5.3%; left: 50%; width: 46px; height: 65px; translate: -50%; color: #fff; display: grid; place-items: center; }
