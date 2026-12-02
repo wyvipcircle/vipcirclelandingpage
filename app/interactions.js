@@ -120,10 +120,6 @@ export function InterestProvider({ children }) {
 export function Header({ current }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef(null);
-  const links = current === "/faq"
-    ? [navigation[0], navigation[2], navigation[1], { label: "For Properties", href: "/#for-properties" }, ...navigation.slice(3)]
-    : navigation;
-
   return (
     <header className="header" onKeyDown={(event) => {
       if (menuOpen && event.key === "Escape") {
@@ -141,7 +137,7 @@ export function Header({ current }) {
       </button>
       <nav className={`primary-nav${menuOpen ? " is-open" : ""}`} id="primary-navigation" aria-label="Main navigation">
         <ul>
-          {links.map(({ href, label }) => (
+          {navigation.map(({ href, label }) => (
             <li key={href}>
               <Link href={href} aria-current={current === href ? "page" : undefined} onClick={() => setMenuOpen(false)}>
                 {label}
@@ -263,7 +259,13 @@ export function FAQ({ items = questions }) {
               </button>
             </h3>
             <div className="faq-answer" id={answerId} inert={!selected}>
-              <div><p>{answer}</p></div>
+              <div>
+                <div className="faq-copy">
+                  {answer.map(({ text, emphasis }) => (
+                    <p key={text}>{emphasis ? <strong>{text}</strong> : text}</p>
+                  ))}
+                </div>
+              </div>
             </div>
           </article>
         );

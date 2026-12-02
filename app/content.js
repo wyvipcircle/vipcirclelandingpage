@@ -21,7 +21,10 @@ export const showcase = [
   { title: "Sunset", image: "sunset.webp", description: "A mountain and clouds seen from a lookout at sunset" },
 ];
 
-const qa = (question, answer) => ({ question, answer });
+const qa = (question, ...paragraphs) => ({
+  question,
+  answer: paragraphs.map((paragraph) => typeof paragraph === "string" ? { text: paragraph } : paragraph),
+});
 
 const fees = qa("Are there any upfront or monthly fees?", "No. VIPCIRCLE does not charge registration, setup, or monthly subscription fees.");
 const benefit = qa("How does my property benefit?", "Creators introduce your property to new audiences. Tracked referrals help you see which creator content leads to bookings.");
@@ -37,6 +40,54 @@ export const faqGroups = [
     qa("How does it work?", "Properties list their stays, creators share them using tracked links, and travelers discover stays and experiences through people they trust."),
     qa("What’s coming next to VIPCIRCLE?", "VIPCIRCLE starts with VIP Stay and VIP Lifestyle. VIP Community, VIP Pass and VIP Score are coming soon."),
     qa("Where does VIPCIRCLE operate?", "VIPCIRCLE starts in Bali, Indonesia."),
+    qa(
+      "Are there any upfront or monthly fees?",
+      "No. Joining VIP CIRCLE is completely free. There are no registration, setup, or monthly subscription fees.",
+      "Our business model is performance-based, meaning VIP CIRCLE earns revenue through qualifying bookings, referrals, and participating partner services.",
+    ),
+    qa(
+      "How does my property benefit?",
+      "VIP CIRCLE connects your property with travel influencers who introduce your villa or hotel to new audiences, helping attract potential guests and generate direct booking opportunities.",
+      "Beyond accommodations, our network of local experiences and services creates additional revenue opportunities through guest referrals, from spa treatments and private chefs to tours, transportation, and exclusive VIP experiences.",
+      { text: "More exposure. More booking opportunities. More ways to earn.", emphasis: true },
+    ),
+    qa(
+      "When does my property pay commission?",
+      "VIP CIRCLE operates on a performance-based commission model. Your property pays commissions only on qualifying bookings or referrals generated through our network, not simply for advertising or exposure.",
+      "Commission rates, eligible reservations, and payment schedules are clearly outlined in your partnership agreement, so you know exactly what to expect.",
+      { text: "No upfront marketing costs. You pay for results, not promises.", emphasis: true },
+    ),
+    qa(
+      "What experiences and services can we offer our guests?",
+      "VIP CIRCLE connects your guests with a curated network of local experiences and services, including beach clubs, spa treatments, private chefs, restaurants, airport transfers, surf lessons, sightseeing tours, wellness activities, and exclusive VIP experiences.",
+      "Our goal is to enhance every guest's stay while creating additional referral and commission opportunities for participating properties, influencers, and local vendors.",
+      "Available experiences and services vary by location and participating partners.",
+    ),
+    qa(
+      "How are cancellations and commission payments handled?",
+      "Our goal is to keep commission payments fair, transparent, and straightforward.",
+      "For accommodation bookings, commissions are generally calculated after a guest completes their stay, helping account for cancellations, refunds, and no-shows.",
+      "Any applicable cancellation policies, commission adjustments, and payment schedules are clearly outlined in your partnership agreement before you join.",
+    ),
+    qa(
+      "How does the influencer partnership program work?",
+      "VIP CIRCLE connects participating properties with travel influencers and content creators who can introduce your villa or hotel to their audiences.",
+      "Creators can promote participating properties through social media, travel content, and personalized recommendations, helping travelers discover accommodations and experiences.",
+      "Qualifying reservations and referrals can generate commissions according to the agreed partnership terms.",
+    ),
+    qa(
+      "Can my property earn additional revenue from local experiences?",
+      "Yes. VIP CIRCLE is designed to create revenue opportunities beyond accommodation bookings.",
+      "Through our local vendor marketplace, participating properties can introduce guests to services such as spa treatments, restaurants, transportation, excursions, and private experiences.",
+      "When a qualifying referral generates a completed purchase, participating partners may earn an additional commission based on their agreement.",
+    ),
+    qa(
+      "How do I get started with VIP CIRCLE?",
+      "Getting started is simple. Contact our partnership team and tell us about your property.",
+      "We'll discuss your accommodation, target guests, influencer marketing opportunities, and available local experiences.",
+      "Once partnership terms are agreed upon, we'll guide you through the onboarding process and help you explore opportunities to grow your property's visibility and revenue.",
+      { text: "Join VIP CIRCLE and discover a smarter way to connect with travelers.", emphasis: true },
+    ),
   ] },
   { title: "Hotels & Villas", items: [
     fees, benefit,
