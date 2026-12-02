@@ -96,9 +96,64 @@ section[id] { scroll-margin-top: 20px; }
 .eyebrow { color: #765900; text-transform: uppercase; font-size: .75rem; font-weight: 700; letter-spacing: .12em; line-height: 1.5; }
 .partners { padding: clamp(50px, 5vw, 76px) var(--gutter) 0; text-align: center; }
 .partners .eyebrow { color: #355766; }
-.partner-logos { display: flex; align-items: center; justify-content: center; gap: clamp(20px, 3.5vw, 52px); margin: 24px auto 0; }
-.partner-logos li { flex: 0 1 var(--logo-width); }
-.partner-logos img { width: 100%; height: auto; }
+.partner-strip {
+  --logo-gap: clamp(20px, 3.5vw, 52px);
+  position: relative;
+  width: min(100%, calc(659px + 3 * var(--logo-gap)));
+  margin: 24px auto 0;
+}
+.partner-frame { overflow: hidden; }
+.partner-track {
+  display: flex;
+  --partner-cycle: 34s;
+  width: 400%;
+  animation: partner-scroll var(--partner-cycle) linear infinite;
+  animation-play-state: paused;
+}
+.partner-frame[data-moving="true"] .partner-track { animation-play-state: running; }
+@media (hover: hover) {
+  .partner-frame[data-moving="true"]:hover .partner-track { animation-play-state: paused; }
+}
+.partner-sequence { display: flex; flex: 0 0 50%; }
+.partner-logos {
+  display: grid;
+  flex: 0 0 50%;
+  grid-template-columns: 230fr 163fr 121fr 145fr;
+  gap: var(--logo-gap);
+  align-items: center;
+  justify-items: center;
+  height: 44px;
+}
+.partner-logos li { min-width: 0; }
+.partner-logos img { width: min(100%, var(--logo-width)); height: auto; }
+.partner-sample { color: #595957; line-height: 1; }
+.sample-wordmark { display: block; font-size: clamp(1rem, 2.1vw, 1.8rem); white-space: nowrap; }
+.sample-wordmark-serif { font-family: var(--serif); letter-spacing: .08em; text-transform: uppercase; }
+.sample-wordmark-spaced { font-size: clamp(.8rem, 1.85vw, 1.65rem); font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+.sample-wordmark-italic { font-family: var(--serif); font-size: clamp(.9rem, 1.94vw, 1.75rem); font-style: italic; }
+.sample-wordmark-bold { font-weight: 790; letter-spacing: -.075em; text-transform: uppercase; }
+.partner-sample small { display: block; margin-top: 4px; color: var(--muted); font-size: .625rem; letter-spacing: .08em; text-transform: uppercase; }
+.partner-toggle {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 100%;
+  color: #355766;
+  background: transparent;
+}
+.partner-toggle:hover { background: var(--wash); }
+.partner-toggle::before { width: 10px; height: 12px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); content: ""; }
+.partner-toggle[data-playing="true"]::before { background: transparent; border-inline: 3px solid; clip-path: none; }
+@keyframes partner-scroll {
+  0%, 9% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
 
 .section { margin: clamp(88px, 11.7vw, 174px) auto 0; }
 .section-heading { width: min(100% - 2 * var(--gutter), 1240px); margin-inline: auto; text-align: center; }
@@ -330,8 +385,10 @@ a.world-card:hover { transform: translateY(-4px); background: #2c2618; }
   .section { margin-top: 84px; }
   .section-heading h2 { margin-top: 13px; }
   .section-description { margin-top: 16px; }
-  .partner-logos { display: grid; grid-template-columns: 1fr 1fr; align-items: center; justify-items: center; width: min(100%, 359px); gap: 18px 24px; }
-  .partner-logos img { width: min(128px, var(--logo-width)); }
+  .partner-strip { width: min(100%, 359px); }
+  .partner-logos { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(2, minmax(0, 1fr)); height: 96px; gap: 12px 24px; padding-inline: 6px; }
+  .sample-wordmark { font-size: clamp(.9rem, 4.3vw, 1.4rem); }
+  .partner-logos img { width: min(100%, 128px, var(--logo-width)); }
   .wide, .roots-grid { width: calc(100% - 2 * var(--gutter)); }
   .ecosystem { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: calc(100% - 2 * var(--gutter)); aspect-ratio: auto; margin-top: 30px; }
   .orbit { display: none; }
@@ -404,4 +461,5 @@ a.world-card:hover { transform: translateY(-4px); background: #2c2618; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  .partner-track { animation-duration: var(--partner-cycle) !important; }
 }

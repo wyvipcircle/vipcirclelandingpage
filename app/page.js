@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { partners, propertyQuestions, showcase } from "./content";
+import { propertyQuestions, showcase } from "./content";
+import PartnerMarquee from "./partner-marquee";
 import { Arrow, FAQ, Gallery, SocialMarks } from "./interactions";
 import { Ecosystem, Heading, Hero, Join } from "./site";
 
@@ -43,14 +44,7 @@ export default function HomePage() {
         <Join intent="creator" secondary>Join as a VIP Influencer</Join>
       </Hero>
 
-      <section className="partners" aria-labelledby="partners-title">
-        <h2 className="eyebrow" id="partners-title">Trusted by 100+ top hospitality brands</h2>
-        <ul className="partner-logos">
-          {partners.map(({ name, image, width }) => (
-            <li key={name} style={{ "--logo-width": `${width}px` }}><img src={`/media/${image}`} alt={name} loading="lazy" /></li>
-          ))}
-        </ul>
-      </section>
+      <PartnerMarquee />
 
       <section className="section" id="ecosystem" aria-labelledby="ecosystem-title">
         <Heading label="The VIPCIRCLE Ecosystem" id="ecosystem-title">Five worlds, one <em>circle.</em></Heading>
