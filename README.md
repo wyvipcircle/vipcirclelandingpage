@@ -1,6 +1,6 @@
-# VIPCIRCLE homepage
+# VIPCIRCLE
 
-A responsive Next.js App Router homepage built from the supplied Figma PDF. The supplied photography and VIPCIRCLE logo are stored locally in `public/media`.
+Next.js website for VIPCIRCLE with a homepage, About Us, and a grouped FAQ.
 
 ## Run locally
 
@@ -9,8 +9,10 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. To run a production build, use `npm run build` followed by `npm start`.
+Open http://localhost:3000. Run `npm run build` to verify the production build with Webpack, then `npm start` to serve it locally.
 
-## Content and forms
+## Content and images
 
-Update navigation, gallery content, and FAQ copy in `app/content.js`. The three interest forms demonstrate the frontend flow and save submissions in the visitor's browser storage. Connect `saveInterest` in `app/interactions.js` to your signup or partnership endpoint before accepting live submissions. Confirm the commission and cancellation FAQ copy against your partnership terms before publishing.
+The homepage is at `/`, About Us at `/about-us`, and FAQ at `/faq`. Shared content is in `app/content.js`. Interest forms currently save details in the visitor’s browser. The policy links prepare email requests for the official documents.
+
+The eight new editorial photos in `public/media` were created with built-in ImageGen and optimized to WebP. They depict a fictional golden-umbrella beach club hero (`home-coast.webp`), a teak cabana lunch (`about-cabana.webp`), a black-and-white flash party (`faq-party.webp`), friends at an informal Bali meetup (`bali-origins.webp`), a handshake in a meeting room (`shared-idea.webp`), a creator group selfie (`creator-friends.webp`), a surfer in a turquoise barrel (`surf-bali.webp`), and an oceanside beach club gathering (`lifestyle-club.webp`).

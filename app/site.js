@@ -1,0 +1,118 @@
+import Link from "next/link";
+import { worlds } from "./content";
+import { Arrow, Header, InterestButton } from "./interactions";
+
+export function Join({ intent = "circle", children, secondary = false, arrow = false }) {
+  return (
+    <InterestButton intent={intent} className={`button ${secondary ? "button-glass" : "button-primary"}`}>
+      {children}{arrow && <Arrow />}
+    </InterestButton>
+  );
+}
+
+export function Hero({ variant, heading, description, children, image }) {
+  return (
+    <section className={`hero hero-${variant}`} id="home" aria-labelledby="hero-title">
+      <div className="hero-art"><img src={`/media/${image}`} alt="" fetchPriority="high" /></div>
+      <Header current={{ home: "/", about: "/about-us", faq: "/faq" }[variant]} />
+      <div className="hero-copy">
+        {variant === "faq" && <p className="eyebrow">FAQ</p>}
+        <h1 id="hero-title">{heading}</h1>
+        <p className="hero-description">{description}</p>
+        {children && <div className="hero-actions">{children}</div>}
+      </div>
+      {variant === "home" && <a className="scroll-cue" href="#ecosystem" aria-label="Explore the VIPCIRCLE ecosystem" />}
+    </section>
+  );
+}
+
+export function Heading({ id, label, children, description }) {
+  return (
+    <div className="section-heading">
+      <p className="eyebrow">{label}</p>
+      <h2 id={id}>{children}</h2>
+      {description && <p className="section-description">{description}</p>}
+    </div>
+  );
+}
+
+const icons = {
+  community: "M8 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm8 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM4 17c1-2 2-3 4-3s3 1 4 3c1-2 2-3 4-3s3 1 4 3",
+  stay: "m4 11 8-7 8 7M6 10v9h12v-9m-8 9v-5h4v5",
+  lifestyle: "M12 3c.9 5 3.1 7.1 8 9-4.9 1.9-7.1 4-8 9-.9-5-3.1-7.1-8-9 4.9-1.9 7.1-4 8-9Z",
+  pass: "M4 8h16v3a1 1 0 0 0 0 2v3H4v-3a1 1 0 0 0 0-2Zm8 2v4",
+  score: "m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6-5.4-2.9-5.4 2.9 1-6L3.2 9.4l6.1-.9Z",
+};
+
+export function Ecosystem() {
+  return (
+    <div className="ecosystem">
+      <div className="orbit" aria-hidden="true"><i /><i /><i /><i /><i /></div>
+      <div className="ecosystem-center" aria-hidden="true"><span className="brand-mark" /></div>
+      {worlds.map(({ name, icon, text, soon, href }, index) => {
+        const Card = href ? Link : "div";
+        return (
+          <Card key={name} href={href} className={`world-card world-${icon}`}>
+            <div className="world-top">
+              <span className="world-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icons[icon]} /></svg>
+              </span>
+              {soon && <span className="soon">Coming soon</span>}
+              <span className="world-number" aria-hidden="true">0{index + 1}</span>
+            </div>
+            <h3>VIP <em>{name}</em></h3>
+            <p>{text}</p>
+          </Card>
+        );
+      })}
+    </div>
+  );
+}
+
+const explore = [
+  ["How It Works", "/#how-it-works"], ["For Properties", "/#for-properties"], ["Experiences", "/#experiences"], ["FAQ", "/faq"],
+];
+
+export function Footer() {
+  return (
+    <footer className="footer">
+      <div className="footer-top">
+        <div className="footer-about">
+          <Link href="/" aria-label="VIPCIRCLE home"><span className="brand-mark" aria-hidden="true" /></Link>
+          <p>A VIP Circle for creators, villa hosts, and vendors. Born in Bali. Managed by a U.S. company.</p>
+        </div>
+        <nav aria-label="Explore">
+          <h2>Explore</h2>
+          <ul>
+            {explore.map(([label, href]) => <li key={href}><Link href={href}>{label}</Link></li>)}
+            <li><InterestButton intent="partner">Become a Partner</InterestButton></li>
+          </ul>
+        </nav>
+        <nav aria-label="Ecosystem">
+          <h2>Ecosystem</h2>
+          <ul>
+            {[worlds[1], worlds[2], worlds[0], worlds[3], worlds[4]].map(({ name, soon, href }) => (
+              <li key={name}>{href ? <Link href={href}>VIP {name}</Link> : <>VIP {name} <span className="soon">Coming soon</span></>}</li>
+            ))}
+          </ul>
+        </nav>
+        <div>
+          <h2>Contact</h2>
+          <ul>
+            <li><a href="mailto:hello@vipcircle.com">hello@vipcircle.com</a></li>
+            <li>Bali, Indonesia</li>
+            <li>Mon–Fri, 09:00–18:00 WITA</li>
+          </ul>
+        </div>
+      </div>
+      <div className="footer-bottom">
+        <p>© 2026 VIPCIRCLE. All rights reserved.</p>
+        <ul aria-label="Request policy documents">
+          {["Privacy Policy", "Terms of Service", "Cookie Policy"].map((label) => (
+            <li key={label}><a href={`mailto:hello@vipcircle.com?subject=${encodeURIComponent(label + " request")}`} aria-label={`Request the ${label} by email`}>{label}</a></li>
+          ))}
+        </ul>
+      </div>
+    </footer>
+  );
+}

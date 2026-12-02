@@ -1,7 +1,8 @@
 "use client";
 
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { experiences, interestOptions, navigation, questions } from "./content";
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { interestOptions, navigation, questions } from "./content";
 
 const InterestContext = createContext(null);
 
@@ -95,12 +96,10 @@ export function InterestProvider({ children }) {
                       <input name="property" autoComplete="organization" required />
                     </label>
                   )}
-                  {intent !== "updates" && (
-                    <label>
-                      Name
-                      <input name="name" autoComplete="name" required />
-                    </label>
-                  )}
+                  <label>
+                    Name
+                    <input name="name" autoComplete="name" required />
+                  </label>
                   <label>
                     Email address
                     <input name="email" type="email" autoComplete="email" required />
@@ -118,22 +117,12 @@ export function InterestProvider({ children }) {
   );
 }
 
-export function Header() {
-  const [active, setActive] = useState("#home");
+export function Header({ current }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef(null);
-
-  useEffect(() => {
-    function syncLocation() {
-      const hash = window.location.hash;
-      setActive(navigation.some(({ href }) => href === hash) ? hash : "#home");
-      setMenuOpen(false);
-    }
-
-    syncLocation();
-    window.addEventListener("hashchange", syncLocation);
-    return () => window.removeEventListener("hashchange", syncLocation);
-  }, []);
+  const links = current === "/faq"
+    ? [navigation[0], navigation[2], navigation[1], { label: "For Properties", href: "/#for-properties" }, ...navigation.slice(3)]
+    : navigation;
 
   return (
     <header className="header" onKeyDown={(event) => {
@@ -142,46 +131,29 @@ export function Header() {
         menuButton.current.focus();
       }
     }}>
-      <a className="brand" href="#home" aria-label="VIPCIRCLE home" onClick={() => setMenuOpen(false)}>
-        <img src="/media/vipcircle-white.webp" alt="" width="241" height="58" />
-      </a>
-
-      <button
-        className="menu-toggle"
-        type="button"
-        aria-label={menuOpen ? "Close menu" : "Open menu"}
-        aria-expanded={menuOpen}
-        aria-controls="primary-navigation"
-        ref={menuButton}
-        onClick={() => setMenuOpen(!menuOpen)}
-      >
+      <Link className="brand" href="/" aria-label="VIPCIRCLE home">
+        <span className="brand-mark" aria-hidden="true" />
+      </Link>
+      <button className="menu-toggle" type="button" aria-label={menuOpen ? "Close menu" : "Open menu"}
+        aria-expanded={menuOpen} aria-controls="primary-navigation" ref={menuButton}
+        onClick={() => setMenuOpen(!menuOpen)}>
         <span aria-hidden="true" />
       </button>
-
       <nav className={`primary-nav${menuOpen ? " is-open" : ""}`} id="primary-navigation" aria-label="Main navigation">
         <ul>
-          {navigation.map(({ href, label }) => (
+          {links.map(({ href, label }) => (
             <li key={href}>
-              <a
-                href={href}
-                aria-current={active === href ? "location" : undefined}
-                onClick={() => { setActive(href); setMenuOpen(false); }}
-              >
+              <Link href={href} aria-current={current === href ? "page" : undefined} onClick={() => setMenuOpen(false)}>
                 {label}
-              </a>
+              </Link>
             </li>
           ))}
         </ul>
         <div className="mobile-partner">
-          <InterestButton intent="partner" className="button button-primary">
-            Become a Partner <Arrow />
-          </InterestButton>
+          <InterestButton intent="circle" className="button button-primary">Become a Circle <Arrow /></InterestButton>
         </div>
       </nav>
-
-      <InterestButton intent="partner" className="button button-primary header-partner">
-        Become a Partner <Arrow />
-      </InterestButton>
+      <InterestButton intent="circle" className="button button-primary header-partner">Become a Circle <Arrow /></InterestButton>
     </header>
   );
 }
@@ -267,84 +239,15 @@ export function SocialMarks() {
   );
 }
 
-export function ExperienceCarousel() {
-  const [active, setActive] = useState(0);
-  const startX = useRef(null);
-  const dots = useRef(null);
-
-  function move(direction, focus = false) {
-    const next = (active + direction + experiences.length) % experiences.length;
-    setActive(next);
-    if (focus) dots.current.children[next].focus();
-  }
-
-  return (
-    <div
-      className="experience-carousel"
-      role="region"
-      aria-roledescription="carousel"
-      aria-label="Bali experiences"
-      onKeyDown={(event) => {
-        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-        event.preventDefault();
-        move(event.key === "ArrowLeft" ? -1 : 1, dots.current.contains(event.target));
-      }}
-    >
-      <div
-        className="experience-window"
-        tabIndex={0}
-        aria-label={experiences[active].title}
-        onPointerDown={(event) => {
-          if (event.pointerType === "mouse" && event.button !== 0) return;
-          startX.current = event.clientX;
-          event.currentTarget.setPointerCapture(event.pointerId);
-        }}
-        onPointerUp={(event) => {
-          if (startX.current === null) return;
-          const delta = event.clientX - startX.current;
-          if (Math.abs(delta) >= 45) move(delta > 0 ? -1 : 1);
-          startX.current = null;
-        }}
-        onPointerCancel={() => { startX.current = null; }}
-      >
-        {experiences.map(({ title, image, description }, index) => (
-          <img
-            key={title}
-            className={`experience-image${index === active ? " is-current" : ""}`}
-            src={`/media/${image}`}
-            alt={description}
-            aria-hidden={index !== active}
-            loading="lazy"
-            draggable="false"
-          />
-        ))}
-        <div className="experience-caption" aria-live="polite">
-          <span key={active}>{experiences[active].title}</span>
-        </div>
-      </div>
-      <div className="carousel-dots" ref={dots} role="group" aria-label="Choose an experience">
-        {experiences.map(({ title }, index) => (
-          <button
-            type="button"
-            key={title}
-            aria-label={title}
-            aria-current={index === active ? "true" : undefined}
-            onClick={() => setActive(index)}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-export function FAQ() {
+export function FAQ({ items = questions }) {
   const [open, setOpen] = useState(0);
+  const instance = useId();
 
   return (
     <div className="faq-list">
-      {questions.map(({ question, answer }, index) => {
+      {items.map(({ question, answer }, index) => {
         const selected = open === index;
-        const answerId = `faq-answer-${index + 1}`;
+        const answerId = `${instance}-answer-${index + 1}`;
 
         return (
           <article className={`faq-item${selected ? " is-open" : ""}`} key={question}>
