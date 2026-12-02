@@ -1,35 +1,37 @@
 import { partners } from "./content";
+import { sampleBrands } from "./cms/fields";
 
-const sampleBrands = [
-  { name: "Arunelle", style: "serif" },
-  { name: "Telavora", style: "spaced" },
-  { name: "Maison Veloura", style: "italic" },
-  { name: "Sora Nalu", style: "bold" },
-];
+export default function PartnerMarquee({ content }) {
+  function logoList(slots, offset) {
+    return slots.map(({ width, style }, index) => {
+      const slot = offset + index;
+      const name = content[`brand${slot}Name`];
+      const image = content[`brand${slot}Image`];
+      const sample = content[`brand${slot}Sample`];
+      return (
+        <li key={slot} className={sample || !image ? "partner-sample" : undefined} style={{ "--logo-width": `${width ?? 160}px` }}>
+          {image ? <img src={image} alt={name} loading="lazy" /> : (
+            <span className={`sample-wordmark sample-wordmark-${style || "serif"}`}>{name}</span>
+          )}
+          {sample && <small>Sample brand</small>}
+        </li>
+      );
+    });
+  }
 
-export default function PartnerMarquee() {
   return (
     <section className="partners" aria-labelledby="partners-title">
-      <h2 className="eyebrow" id="partners-title">Trusted by 100+ top hospitality brands</h2>
+      <h2 className="eyebrow" id="partners-title">{content.title}</h2>
       <div className="partner-strip">
         <div className="partner-frame">
           <div className="partner-track">
             {[false, true].map((duplicate) => (
               <div className="partner-sequence" key={String(duplicate)} aria-hidden={duplicate || undefined}>
                 <ul className="partner-logos" aria-label="Hospitality brands">
-                  {partners.map(({ name, image, width }) => (
-                    <li key={name} style={{ "--logo-width": `${width}px` }}>
-                      <img src={`/media/${image}`} alt={name} loading="lazy" />
-                    </li>
-                  ))}
+                  {logoList(partners, 0)}
                 </ul>
-                <ul className="partner-logos" aria-label="Sample brand designs">
-                  {sampleBrands.map(({ name, style }) => (
-                    <li className="partner-sample" key={name}>
-                      <span className={`sample-wordmark sample-wordmark-${style}`}>{name}</span>
-                      <small>Sample brand</small>
-                    </li>
-                  ))}
+                <ul className="partner-logos" aria-label="More hospitality brands">
+                  {logoList(sampleBrands, partners.length)}
                 </ul>
               </div>
             ))}

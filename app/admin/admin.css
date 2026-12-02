@@ -1,0 +1,50 @@
+.cms-shell { min-height: 100dvh; background: var(--wash); padding: clamp(25px, 5vw, 76px) 18px; }
+.cms-container { width: min(100%, 1110px); margin: 0 auto; }
+.cms-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 32px; }
+.cms-header h1, .cms-login h1 { margin: 5px 0 8px; font-size: clamp(1.75rem, 4vw, 3rem); letter-spacing: -.06em; }
+.cms-kicker { font-size: .77rem; font-weight: 720; letter-spacing: .15em; }
+.cms-header p:not(.cms-kicker), .cms-note { color: var(--muted); font-size: .91rem; line-height: 1.5; }
+.cms-top-actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: end; gap: 12px; }
+.cms-header a, .cms-top-actions button, .cms-editor-heading a, .cms-staff-list button { display: inline-block; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: .88rem; font-weight: 600; }
+.cms-workspace { display: grid; grid-template-columns: 185px minmax(0, 1fr); gap: 24px; }
+.cms-nav { display: flex; flex-direction: column; gap: 5px; }
+.cms-nav a { padding: 12px 14px; border-radius: 10px; font-size: .93rem; font-weight: 610; }
+.cms-nav a:hover { background: #fff; }
+.cms-nav a[aria-current] { background: var(--gold); color: var(--ink); }
+.cms-card { padding: clamp(18px, 3vw, 34px); border: 1px solid var(--line); border-radius: 18px; background: #fff; }
+.cms-editor-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.cms-card h2 { font-size: clamp(1.2rem, 2vw, 1.6rem); letter-spacing: -.045em; }
+.cms-note { margin: 8px 0 16px; }
+.cms-login { max-width: 465px; margin: min(7vh, 50px) auto 0; }
+.cms-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; font-size: .86rem; font-weight: 750; letter-spacing: .1em; }
+.cms-brand .brand-mark { width: 39px; }
+.cms-back { display: inline-block; margin-top: 18px; color: var(--muted); font-size: .9rem; }
+.cms-form { display: grid; gap: 14px; margin-top: 18px; }
+.cms-form label { display: grid; gap: 4px; font-size: .875rem; font-weight: 595; line-height: 1.45; }
+.cms-form input:not([type=checkbox]), .cms-form textarea { width: 100%; padding: 10px; font: inherit; font-weight: 400; border: 1px solid #d8d3c5; border-radius: 8px; color: var(--ink); background: #fff; }
+.cms-form textarea { resize: vertical; }
+.cms-form input[type=file] { font-size: .82rem; }
+.cms-form .cms-check { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.cms-primary { justify-self: start; padding: 10px 17px; min-height: 44px; border: 0; border-radius: 9px; background: var(--gold); color: var(--ink); font-weight: 670; }
+.cms-primary:disabled { opacity: .65; cursor: wait; }
+.cms-fields { border: 1px solid var(--line); border-radius: 10px; }
+.cms-fields summary { padding: 13px 14px; cursor: pointer; font-size: .94rem; font-weight: 650; }
+.cms-fields > div { display: grid; gap: 14px; padding: 0 14px 15px; }
+.cms-image-field { display: flex; align-items: start; flex-wrap: wrap; gap: 12px; }
+.cms-image-field > img { object-fit: contain; border: 1px solid var(--line); border-radius: 8px; background: var(--wash); }
+.cms-image-field > div { min-width: 0; flex: 1 1 190px; }
+.cms-image-field .cms-check { margin-top: 8px; }
+.cms-error, .cms-success { padding: 10px 12px; border-radius: 8px; font-size: .9rem; line-height: 1.4; }
+.cms-error { color: #97252b; background: #fff0ee; }
+.cms-success { color: #28543a; background: #ebf8ef; }
+.cms-staff-grid { display: grid; align-items: start; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.cms-staff-list { display: grid; gap: 10px; margin-top: 14px; }
+.cms-staff-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-block: 8px; border-bottom: 1px solid var(--line); }
+.cms-staff-list strong { overflow-wrap: anywhere; font-size: .9rem; font-weight: 600; }
+.cms-staff-list small { display: block; margin-top: 4px; color: var(--muted); }
+@media (max-width: 720px) {
+  .cms-workspace, .cms-staff-grid { grid-template-columns: 1fr; }
+  .cms-nav { flex-direction: row; flex-wrap: wrap; }
+  .cms-nav a { padding: 9px 11px; }
+  .cms-header { align-items: start; }
+}

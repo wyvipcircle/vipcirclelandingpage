@@ -1,8 +1,11 @@
 import Link from "next/link";
-import { propertyQuestions, showcase } from "./content";
+import { faqGroups, propertyQuestions, showcase } from "./content";
+import { connection } from "next/server";
+import { applyFaqContent, onboarding } from "./cms/fields";
+import { getContent } from "./cms/store";
 import PartnerMarquee from "./partner-marquee";
 import { Arrow, FAQ, Gallery, SocialMarks } from "./interactions";
-import { Ecosystem, Heading, Hero, Join } from "./site";
+import { Ecosystem, Heading, Hero, Join, PublicPage } from "./site";
 
 const stats = [
   [73, "Say influencer recommendations influenced their travel booking decisions."],
@@ -10,51 +13,31 @@ const stats = [
   [61, "Find travel inspiration through social media."],
 ];
 
-const audiences = [
-  ["For Villas & Hotels", "villa-palem", "Turn influencer exposure into measurable bookings, reach new audiences, and reduce reliance on traditional ads."],
-  ["For Influencers", "creator-friends", "Turn your audience into an ongoing business. Earn commissions from eligible villa bookings, local experiences, and services."],
-  ["For Local Vendors", "surf-bali", "Connect with travelers already planning their trips, from massages and private dining to surf lessons and airport transfers."],
-];
-
-const onboarding = [
-  {
-    title: "For hotels", intent: "partner", button: "Start Getting Bookings",
-    steps: [
-      ["Create your profile", "Set up your property with photos, rooms and commission terms. Guided onboarding gets you live fast."],
-      ["Partner with creators", "Vetted travel creators discover your hotel and promote it to engaged audiences across social, blogs and video."],
-      ["Get direct bookings", "Every referral and booking is tracked in real time. You pay commission only when a guest actually stays."],
-    ],
-  },
-  {
-    title: "For creators", intent: "creator", button: "Start Earning Today",
-    steps: [
-      ["Sign up free", "Create your creator profile in minutes. No fees and no commitments."],
-      ["Choose hotels to promote", "Browse verified hotels, get unique tracking links, media bundles and ready-to-use materials."],
-      ["Earn on every stay", "Get paid for eligible stays you drive, with clicks, referrals and conversions visible in real time."],
-    ],
-  },
-];
-
-export default function HomePage() {
+export default async function HomePage() {
+  await connection();
+  const [home, brands, community, faq] = await Promise.all(
+    ["home", "brands", "community", "faq"].map(getContent),
+  );
+  const partnership = applyFaqContent(faqGroups, faq)[0].items.slice(-propertyQuestions.length);
   return (
-    <>
-      <Hero variant="home" image="home-coast.webp" heading={<><em>The Future of Travel</em><span>Isn’t Searched. It’s Followed.</span></>}
-        description="Influencers are reshaping how travelers discover destinations, book exceptional stays, and experience the world.">
-        <Join intent="stay">Join VIP Stay</Join>
-        <Join intent="creator" secondary>Join as a VIP Influencer</Join>
+    <PublicPage>
+      <Hero variant="home" image={home.heroImage} heading={<><em>{home.heroAccent}</em><span>{home.heroTitle}</span></>}
+        description={home.heroDescription}>
+        <Join intent="stay">{home.heroStay}</Join>
+        <Join intent="creator" secondary>{home.heroCreator}</Join>
       </Hero>
 
-      <PartnerMarquee />
+      <PartnerMarquee content={brands} />
 
       <section className="section" id="ecosystem" aria-labelledby="ecosystem-title">
-        <Heading label="The VIPCIRCLE Ecosystem" id="ecosystem-title">Five worlds, one <em>circle.</em></Heading>
+        <Heading label={home.ecosystemLabel} id="ecosystem-title">{home.ecosystemTitle} <em>{home.ecosystemAccent}</em></Heading>
         <Ecosystem />
       </section>
 
       <section className="section" aria-labelledby="travel-title">
-        <Heading id="travel-title" label="The New Era of Travel"
-          description="Travelers don’t just want somewhere to stay. They want to experience the destinations, villas, restaurants, and adventures they see through creators they trust.">
-          Why influencers are a<br /><em>game-changer</em> in travel.
+        <Heading id="travel-title" label={home.travelLabel}
+          description={home.travelDescription}>
+          {home.travelTitle}<br /><em>{home.travelAccent}</em> in travel.
         </Heading>
         <ul className="stat-grid">
           {stats.map(([number, body]) => <li key={number}><p className="stat-number">{number}<em>%</em></p><p>{body}</p></li>)}
@@ -63,67 +46,72 @@ export default function HomePage() {
       </section>
 
       <section className="section" id="for-properties" aria-labelledby="audience-title">
-        <Heading label="Why VIPCIRCLE" id="audience-title"
-          description="We connect influential creators, exceptional properties, and local experiences in one seamless booking and commission ecosystem.">
-          Why <em>vipcircle</em> changes the game
+        <Heading label={home.audienceLabel} id="audience-title"
+          description={home.audienceDescription}>
+          {home.audienceTitle} <em>{home.audienceAccent}</em> {home.audienceTail}
         </Heading>
         <div className="audience-grid wide">
-          {audiences.map(([title, image, copy]) => (
-            <article key={title} className="photo-card">
-              <img src={`/media/${image}.webp`} alt="" loading="lazy" />
-              <div><h3>{title}</h3><p>{copy}</p></div>
+          {[0, 1, 2].map((index) => (
+            <article key={index} className="photo-card">
+              <img src={home[`audience${index}Image`]} alt="" loading="lazy" />
+              <div><h3>{home[`audience${index}Title`]}</h3><p>{home[`audience${index}Copy`]}</p></div>
             </article>
           ))}
         </div>
       </section>
 
       <section className="section" id="experiences" aria-labelledby="lifestyle-title">
-        <Heading id="lifestyle-title" label="VIPCIRCLE Lifestyle" description="Stays, perks and experiences recommended by creators who know Bali best.">
-          Live Bali like a <em>VIP.</em>
+        <Heading id="lifestyle-title" label={home.experienceLabel} description={home.experienceDescription}>
+          {home.experienceTitle} <em>{home.experienceAccent}</em>
         </Heading>
         <figure className="lifestyle-photo photo-card wide">
-          <img src="/media/lifestyle-club.webp" alt="Illustrative Bali beach club gathering under gold umbrellas" loading="lazy" />
-          <figcaption>VIP Access at FINNS Beach Club <small>Illustrative image</small></figcaption>
+          <img src={home.experienceImage} alt={home.experienceAlt} loading="lazy" />
+          <figcaption>{home.experienceCaption} <small>{home.experienceNote}</small></figcaption>
         </figure>
-        <div className="center-action"><Link href="/#showcase" className="button button-primary">Explore VIPCIRCLE Lifestyle <Arrow /></Link></div>
+        <div className="center-action"><Link href="/#showcase" className="button button-primary">{home.experienceButton} <Arrow /></Link></div>
       </section>
 
       <section className="section showcase" id="showcase" aria-labelledby="showcase-title">
-        <Heading label="VIP Community" id="showcase-title" description="Give potential guests a closer look at the stays and experiences your property makes possible.">
-          Let your next guests<br /><em>picture</em> themselves here.
+        <Heading label={community.headingLabel} id="showcase-title" description={community.headingDescription}>
+          {community.headingTitle}<br /><em>{community.headingAccent}</em> {community.headingTail}
         </Heading>
         <Gallery className="creator-gallery" label="Creator showcase">
-          {showcase.map(({ title, image, description }) => (
-            <figure className="creator-card" key={title}>
-              <img className="card-photo" src={`/media/${image}`} alt={description} loading="lazy" />
+          {showcase.map(({ image }, index) => (
+            <figure className="creator-card" key={image}>
+              <img className="card-photo" src={community[`card${index}Image`]} alt={community[`card${index}Alt`]} loading="lazy" />
               <SocialMarks />
-              <figcaption>{title}</figcaption>
+              <figcaption>{community[`card${index}Title`]}</figcaption>
             </figure>
           ))}
         </Gallery>
       </section>
 
       <section className="section" id="how-it-works" aria-labelledby="onboarding-title">
-        <Heading label="For Hotels & Creators" id="onboarding-title" description="Whether you run a property or tell stories for a living, getting started takes minutes.">
-          How it <em>works.</em>
+        <Heading label={home.worksLabel} id="onboarding-title" description={home.worksDescription}>
+          {home.worksTitle} <em>{home.worksAccent}</em>
         </Heading>
         <div className="onboarding-grid">
-          {onboarding.map(({ title, steps, intent, button }) => (
-            <article key={title} className="onboarding">
-              <h3>{title}</h3>
+          {onboarding.map(({ steps, intent }, index) => (
+            <article key={intent} className="onboarding">
+              <h3>{home[`onboarding${index}Title`]}</h3>
               <ol>
-                {steps.map(([name, description], index) => <li key={name}><span aria-hidden="true">{index + 1}</span><div><h4>{name}</h4><p>{description}</p></div></li>)}
+                {steps.map(([name], step) => (
+                  <li key={name}><span aria-hidden="true">{step + 1}</span><div>
+                    <h4>{home[`onboarding${index}Step${step}Title`]}</h4>
+                    <p>{home[`onboarding${index}Step${step}Copy`]}</p>
+                  </div></li>
+                ))}
               </ol>
-              <div className="center-action"><Join intent={intent} arrow>{button}</Join></div>
+              <div className="center-action"><Join intent={intent} arrow>{home[`onboarding${index}Button`]}</Join></div>
             </article>
           ))}
         </div>
       </section>
 
       <section className="section home-faq" id="faq" aria-labelledby="faq-title">
-        <Heading label="FAQ" id="faq-title" description="Clear answers about fees, commissions, and what a partnership involves.">Frequently Asked <em>Questions.</em></Heading>
-        <FAQ items={propertyQuestions} />
+        <Heading label={home.faqLabel} id="faq-title" description={home.faqDescription}>{home.faqTitle} <em>{home.faqAccent}</em></Heading>
+        <FAQ items={partnership} />
       </section>
-    </>
+    </PublicPage>
   );
 }

@@ -1,0 +1,208 @@
+import { faqGroups, partners, propertyQuestions, showcase } from "../content";
+
+export const sampleBrands = [
+  { name: "Arunelle", style: "serif" },
+  { name: "Telavora", style: "spaced" },
+  { name: "Maison Veloura", style: "italic" },
+  { name: "Sora Nalu", style: "bold" },
+];
+
+export const brandSlots = [...partners, ...sampleBrands];
+
+const text = (label, value, kind = "text") => ({ label, value, kind });
+const long = (label, value) => text(label, value, "long");
+const image = (label, file) => text(label, file ? `/media/${file}` : "", "image");
+
+function group(title, fields) {
+  return { title, fields };
+}
+
+function heading(prefix, label, title, accent, description) {
+  return {
+    [prefix + "Label"]: text("Section label", label),
+    [prefix + "Title"]: text("Heading before highlighted words", title),
+    [prefix + "Accent"]: text("Highlighted words", accent),
+    ...(description ? { [prefix + "Description"]: long("Description", description) } : {}),
+  };
+}
+
+const faqCopy = [
+  "Clear answers about fees, commissions, and what a partnership involves.",
+  "Frequently Asked",
+  "Questions.",
+];
+
+const audiences = [
+  ["For Villas & Hotels", "villa-palem.webp", "Turn influencer exposure into measurable bookings, reach new audiences, and reduce reliance on traditional ads."],
+  ["For Influencers", "creator-friends.webp", "Turn your audience into an ongoing business. Earn commissions from eligible villa bookings, local experiences, and services."],
+  ["For Local Vendors", "surf-bali.webp", "Connect with travelers already planning their trips, from massages and private dining to surf lessons and airport transfers."],
+];
+
+export const onboarding = [
+  {
+    title: "For hotels", intent: "partner", button: "Start Getting Bookings",
+    steps: [
+      ["Create your profile", "Set up your property with photos, rooms and commission terms. Guided onboarding gets you live fast."],
+      ["Partner with creators", "Vetted travel creators discover your hotel and promote it to engaged audiences across social, blogs and video."],
+      ["Get direct bookings", "Every referral and booking is tracked in real time. You pay commission only when a guest actually stays."],
+    ],
+  },
+  {
+    title: "For creators", intent: "creator", button: "Start Earning Today",
+    steps: [
+      ["Sign up free", "Create your creator profile in minutes. No fees and no commitments."],
+      ["Choose hotels to promote", "Browse verified hotels, get unique tracking links, media bundles and ready-to-use materials."],
+      ["Earn on every stay", "Get paid for eligible stays you drive, with clicks, referrals and conversions visible in real time."],
+    ],
+  },
+];
+
+const home = [
+  group("Hero", {
+    heroAccent: text("First line", "The Future of Travel"),
+    heroTitle: text("Second line", "Isn’t Searched. It’s Followed."),
+    heroDescription: long("Description", "Influencers are reshaping how travelers discover destinations, book exceptional stays, and experience the world."),
+    heroImage: image("Hero image", "home-coast.webp"),
+    heroStay: text("Stay button", "Join VIP Stay"),
+    heroCreator: text("Creator button", "Join as a VIP Influencer"),
+  }),
+  group("Ecosystem", heading("ecosystem", "The VIPCIRCLE Ecosystem", "Five worlds, one", "circle.")),
+  group("Travel trends", heading("travel", "The New Era of Travel", "Why influencers are a", "game-changer",
+    "Travelers don’t just want somewhere to stay. They want to experience the destinations, villas, restaurants, and adventures they see through creators they trust.")),
+  group("Why VIPCIRCLE", {
+    ...heading("audience", "Why VIPCIRCLE", "Why", "vipcircle", "We connect influential creators, exceptional properties, and local experiences in one seamless booking and commission ecosystem."),
+    audienceTail: text("Heading after highlighted words", "changes the game"),
+  }),
+  ...audiences.map(([title, file, copy], index) => group(title, {
+    [`audience${index}Title`]: text("Card title", title),
+    [`audience${index}Copy`]: long("Card description", copy),
+    [`audience${index}Image`]: image("Card image", file),
+  })),
+  group("VIPCIRCLE Lifestyle", {
+    ...heading("experience", "VIPCIRCLE Lifestyle", "Live Bali like a", "VIP.", "Stays, perks and experiences recommended by creators who know Bali best."),
+    experienceImage: image("Feature image", "lifestyle-club.webp"),
+    experienceAlt: text("Image description", "Illustrative Bali beach club gathering under gold umbrellas"),
+    experienceCaption: text("Image caption", "VIP Access at FINNS Beach Club"),
+    experienceNote: text("Caption note", "Illustrative image"),
+    experienceButton: text("Explore button", "Explore VIPCIRCLE Lifestyle"),
+  }),
+  group("How it works", heading("works", "For Hotels & Creators", "How it", "works.", "Whether you run a property or tell stories for a living, getting started takes minutes.")),
+  ...onboarding.map(({ title, button, steps }, index) => group(title, {
+    [`onboarding${index}Title`]: text("Card title", title),
+    [`onboarding${index}Button`]: text("Button", button),
+    ...Object.fromEntries(steps.flatMap(([name, copy], step) => [
+      [`onboarding${index}Step${step}Title`, text(`Step ${step + 1} title`, name)],
+      [`onboarding${index}Step${step}Copy`, long(`Step ${step + 1} description`, copy)],
+    ])),
+  })),
+  group("Homepage FAQ", heading("faq", "FAQ", faqCopy[1], faqCopy[2], faqCopy[0])),
+];
+
+const about = [
+  group("Hero", {
+    heroAccent: text("First line", "Every great trip"),
+    heroTitle: text("Second line", "has a circle behind it."),
+    heroDescription: long("Description", "The creators who inspire it, the villas that host it, the locals who make it unforgettable. This is why we built VIPCIRCLE."),
+    heroImage: image("Hero image", "about-cabana.webp"),
+  }),
+  group("Why we started", {
+    ...heading("story", "Why We Started", "Travel moved to creators. The system", "didn’t."),
+    storyOpening: long("Opening paragraph", "Somewhere along the way, a trip stopped starting with a search bar. It started with a reel, a story, a friend’s tip from a rooftop in Canggu."),
+    storyBody: long("Second paragraph", "Up close in Bali, we saw the gap. Creators sent guests to villas and earned nothing. Hosts paid for exposure they couldn’t measure. And the chefs, therapists and surf coaches who make a stay unforgettable never reached the traveler at all."),
+    storyConclusion: long("Highlighted paragraph", "Everyone was helping the trip happen. No one was sharing in it."),
+  }),
+  group("The idea", {
+    ...heading("idea", "The Idea", "What if everyone who", "shared in it", "That question became VIPCIRCLE, one ecosystem where creators earn, properties get measurable bookings, and local vendors meet travelers who are already on their way. Commission is paid only when a guest actually stays."),
+    ideaMiddle: text("Second heading line", "makes a trip happen"),
+    ideaImage: image("Feature image", "shared-idea.webp"),
+  }),
+  group("Our vision", heading("vision", "Our Vision", "One circle. Every part of the", "trip.", "Our vision is simple. The people who inspire travel, host it and shape it belong in the same circle. VIPCIRCLE starts with stays and lifestyle, and grows into community, access and rewards.")),
+  group("Our roots", {
+    ...heading("roots", "Our Roots", "Ideas from the island.", "Standards"),
+    rootsTail: text("Heading after highlighted words", "from the U.S."),
+    rootsImage: image("Roots image", "bali-origins.webp"),
+    rootsAlt: text("Image description", "Illustration of friends meeting in a Bali pavilion"),
+    rootsStory: long("Bali origin paragraph", "Bali is where creators, villa hosts and local vendors already cross paths over morning coffee, at sunset, and mid-shoot. Every idea behind VIPCIRCLE began in conversations like these, on the island, with the people we build for."),
+    rootsStandards: long("Accountability paragraph", "Ideas are born on the island, but VIPCIRCLE is run to the standards of a U.S. company. Clear terms, tracked bookings and confirmed payouts, so every partner can trust the circle."),
+  }),
+];
+
+function faqKey(item, groupIndex, index) {
+  const shared = propertyQuestions.indexOf(item);
+  return shared >= 0 ? `partnership${shared}` : `q${groupIndex}item${index}`;
+}
+
+const faq = [
+  group("Hero", {
+    heroTitle: text("Heading before highlighted words", "Questions,"),
+    heroAccent: text("Highlighted words", "answered"),
+    heroDescription: long("Description", faqCopy[0]),
+    heroImage: image("Hero image", "faq-party.webp"),
+  }),
+  ...faqGroups.map(({ title, items }, groupIndex) => group(title, Object.fromEntries(
+    items.flatMap((item, index) => {
+      const key = faqKey(item, groupIndex, index);
+      return [
+        [key + "Title", text(`Question ${index + 1}`, item.question)],
+        ...item.answer.map(({ text: copy }, paragraph) => [
+          key + "Body" + paragraph, long(`Answer ${index + 1}, paragraph ${paragraph + 1}`, copy),
+        ]),
+      ];
+    }),
+  ))),
+];
+
+export function applyFaqContent(groups, values) {
+  return groups.map(({ title, items }, groupIndex) => ({
+    title,
+    items: items.map((item, index) => {
+      const key = faqKey(item, groupIndex, index);
+      return {
+        question: values[key + "Title"],
+        answer: item.answer.map((paragraph, position) => ({ ...paragraph, text: values[key + "Body" + position] })),
+      };
+    }),
+  }));
+}
+
+export const cmsSections = {
+  home: { title: "Homepage", path: "/", groups: home },
+  brands: { title: "Client logos", path: "/#partners-title", groups: [
+    group("Section title", { title: text("Heading", "Trusted by 100+ top hospitality brands") }),
+    ...brandSlots.map(({ name, image: file }, index) => group(`Logo slot ${index + 1}`, {
+      [`brand${index}Name`]: text("Brand name", name),
+      [`brand${index}Image`]: image("Logo image", file),
+      [`brand${index}Sample`]: text("Show Sample brand label", index >= partners.length, "boolean"),
+    })),
+  ] },
+  community: { title: "VIP Community", path: "/#showcase", groups: [
+    group("Section heading", {
+      ...heading("heading", "VIP Community", "Let your next guests", "picture", "Give potential guests a closer look at the stays and experiences your property makes possible."),
+      headingTail: text("Heading after highlighted words", "themselves here."),
+    }),
+    ...showcase.map(({ title, image: file, description }, index) => group(title, {
+      [`card${index}Title`]: text("Card title", title),
+      [`card${index}Image`]: image("Card photo", file),
+      [`card${index}Alt`]: text("Image description", description),
+    })),
+  ] },
+  about: { title: "About Us", path: "/about-us", groups: about },
+  faq: { title: "FAQ", path: "/faq", groups: faq },
+  footer: { title: "Footer", path: "/", groups: [
+    group("Contact and brand", {
+      description: long("Company description", "A VIP Circle for creators, villa hosts, and vendors. Born in Bali. Managed by a U.S. company."),
+      email: text("Contact email", "hello@vipcircle.com", "email"),
+      location: text("Location", "Bali, Indonesia"),
+      hours: text("Business hours", "Mon–Fri, 09:00–18:00 WITA"),
+    }),
+  ] },
+};
+
+export function sectionFields(section) {
+  if (!Object.hasOwn(cmsSections, section)) return null;
+  return Object.assign({}, ...cmsSections[section].groups.map(({ fields }) => fields));
+}
+
+export function defaultValues(section) {
+  return Object.fromEntries(Object.entries(sectionFields(section)).map(([key, field]) => [key, field.value]));
+}

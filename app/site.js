@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { getContent } from "./cms/store";
 import { worlds } from "./content";
-import { Arrow, Header, InterestButton } from "./interactions";
+import { Arrow, Header, InterestButton, InterestProvider } from "./interactions";
 
 export function Join({ intent = "circle", children, secondary = false, arrow = false }) {
   return (
@@ -13,7 +14,7 @@ export function Join({ intent = "circle", children, secondary = false, arrow = f
 export function Hero({ variant, heading, description, children, image }) {
   return (
     <section className={`hero hero-${variant}`} id="home" aria-labelledby="hero-title">
-      <div className="hero-art"><img src={`/media/${image}`} alt="" fetchPriority="high" /></div>
+      <div className="hero-art"><img src={image} alt="" fetchPriority="high" /></div>
       <Header current={{ home: "/", about: "/about-us", faq: "/faq" }[variant]} />
       <div className="hero-copy">
         {variant === "faq" && <p className="eyebrow">FAQ</p>}
@@ -73,13 +74,25 @@ const explore = [
   ["How It Works", "/#how-it-works"], ["For Properties", "/#for-properties"], ["Experiences", "/#experiences"], ["FAQ", "/faq"],
 ];
 
-export function Footer() {
+export async function PublicPage({ children }) {
+  const footer = await getContent("footer");
+  return (
+    <InterestProvider>
+      <a className="skip-link" href="#main">Skip to content</a>
+      <main id="main">{children}</main>
+      <Footer content={footer} />
+    </InterestProvider>
+  );
+}
+
+function Footer({ content }) {
+  const emailLink = `mailto:${encodeURIComponent(content.email).replace("%40", "@")}`;
   return (
     <footer className="footer">
       <div className="footer-top">
         <div className="footer-about">
           <Link href="/" aria-label="VIPCIRCLE home"><span className="brand-mark" aria-hidden="true" /></Link>
-          <p>A VIP Circle for creators, villa hosts, and vendors. Born in Bali. Managed by a U.S. company.</p>
+          <p>{content.description}</p>
         </div>
         <nav aria-label="Explore">
           <h2>Explore</h2>
@@ -99,9 +112,9 @@ export function Footer() {
         <div>
           <h2>Contact</h2>
           <ul>
-            <li><a href="mailto:hello@vipcircle.com">hello@vipcircle.com</a></li>
-            <li>Bali, Indonesia</li>
-            <li>Mon–Fri, 09:00–18:00 WITA</li>
+            <li><a href={emailLink}>{content.email}</a></li>
+            <li>{content.location}</li>
+            <li>{content.hours}</li>
           </ul>
         </div>
       </div>
@@ -109,7 +122,7 @@ export function Footer() {
         <p>© 2026 VIPCIRCLE. All rights reserved.</p>
         <ul aria-label="Request policy documents">
           {["Privacy Policy", "Terms of Service", "Cookie Policy"].map((label) => (
-            <li key={label}><a href={`mailto:hello@vipcircle.com?subject=${encodeURIComponent(label + " request")}`} aria-label={`Request the ${label} by email`}>{label}</a></li>
+            <li key={label}><a href={`${emailLink}?subject=${encodeURIComponent(label + " request")}`} aria-label={`Request the ${label} by email`}>{label}</a></li>
           ))}
         </ul>
       </div>
