@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { interestOptions, navigation, questions } from "./content";
+import { interestOptions, navigation } from "./content";
 
 const InterestContext = createContext(null);
 
@@ -235,7 +235,7 @@ export function SocialMarks() {
   );
 }
 
-export function FAQ({ items = questions }) {
+export function FAQ({ items }) {
   const [open, setOpen] = useState(0);
   const instance = useId();
 

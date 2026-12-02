@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { partners, showcase } from "./content";
+import { partners, propertyQuestions, showcase } from "./content";
 import { Arrow, FAQ, Gallery, SocialMarks } from "./interactions";
 import { Ecosystem, Heading, Hero, Join } from "./site";
 
@@ -128,7 +128,7 @@ export default function HomePage() {
 
       <section className="section home-faq" id="faq" aria-labelledby="faq-title">
         <Heading label="FAQ" id="faq-title" description="Clear answers about fees, commissions, and what a partnership involves.">Frequently Asked <em>Questions.</em></Heading>
-        <FAQ />
+        <FAQ items={propertyQuestions} />
       </section>
     </>
   );
