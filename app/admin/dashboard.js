@@ -9,7 +9,7 @@ export { Icon } from "./dashboard-icons";
 export function CmsBrand() {
   return (
     <Link className="cms-brand" href="/admin" aria-label="VIPCIRCLE Dashboard">
-      <img src="/media/vipcircle-navy.webp" alt="VIPCIRCLE" width="132" />
+      <img src="/media/vipcircle-brand.png" alt="VIPCIRCLE" width="252" height="86" />
     </Link>
   );
 }
