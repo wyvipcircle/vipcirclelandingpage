@@ -2,6 +2,8 @@
 
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { submitApplication } from "./application-actions";
+import { ApplicationFields } from "./application-fields";
 import { interestOptions, navigation } from "./content";
 
 const InterestContext = createContext(null);
@@ -24,14 +26,15 @@ export function InterestProvider({ children }) {
   const dialog = useRef(null);
   const [intent, setIntent] = useState(null);
   const [saved, setSaved] = useState(false);
+  const submitting = useRef(false);
+  const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const option = interestOptions[intent];
 
   useEffect(() => {
-    if (intent && !dialog.current.open) {
-      dialog.current.showModal();
-      dialog.current.querySelector("input")?.focus();
-    }
+    if (!intent) return;
+    if (!dialog.current.open) dialog.current.showModal();
+    dialog.current.querySelector("input, .application-choices button")?.focus();
   }, [intent]);
 
   function openInterest(nextIntent) {
@@ -40,19 +43,21 @@ export function InterestProvider({ children }) {
     setIntent(nextIntent);
   }
 
-  function saveInterest(event) {
+  async function saveInterest(event) {
     event.preventDefault();
-    const fields = Object.fromEntries(new FormData(event.currentTarget));
-    const email = fields.email.trim();
-
+    if (submitting.current) return;
+    submitting.current = true;
+    setPending(true);
+    setError("");
     try {
-      window.localStorage.setItem(
-        `vipcircle-interest:${intent}:${email.toLowerCase()}`,
-        JSON.stringify({ ...fields, email }),
-      );
-      setSaved(true);
+      const result = await submitApplication(intent, new FormData(event.currentTarget));
+      if (result.success) setSaved(true);
+      else setError(result.error);
     } catch {
-      setError("Your browser couldn’t save these details. Check that site storage is enabled and try again.");
+      setError("We couldn’t submit your application. Please try again.");
+    } finally {
+      submitting.current = false;
+      setPending(false);
     }
   }
 
@@ -64,8 +69,11 @@ export function InterestProvider({ children }) {
         ref={dialog}
         aria-labelledby="interest-title"
         onClose={() => setIntent(null)}
+        onCancel={(event) => {
+          if (submitting.current) event.preventDefault();
+        }}
         onClick={(event) => {
-          if (event.target === event.currentTarget) dialog.current.close();
+          if (event.target === event.currentTarget && !submitting.current) dialog.current.close();
         }}
       >
         {option && (
@@ -74,6 +82,7 @@ export function InterestProvider({ children }) {
               className="icon-button dialog-close"
               type="button"
               aria-label="Close dialog"
+              disabled={pending}
               onClick={() => dialog.current.close()}
             >
               <span aria-hidden="true">×</span>
@@ -81,7 +90,7 @@ export function InterestProvider({ children }) {
             <h2 id="interest-title">{option.title}</h2>
             {saved ? (
               <>
-                <p role="status">Your details are saved on this device.</p>
+                <p role="status">Application received. The VIPCIRCLE team will review your details.</p>
                 <button className="button button-primary" type="button" autoFocus onClick={() => dialog.current.close()}>
                   Done
                 </button>
@@ -89,25 +98,24 @@ export function InterestProvider({ children }) {
             ) : (
               <>
                 <p>{option.description}</p>
-                <form onSubmit={saveInterest}>
-                  {intent === "partner" && (
-                    <label>
-                      Property name
-                      <input name="property" autoComplete="organization" required />
-                    </label>
-                  )}
-                  <label>
-                    Name
-                    <input name="name" autoComplete="name" required />
-                  </label>
-                  <label>
-                    Email address
-                    <input name="email" type="email" autoComplete="email" required />
-                  </label>
-                  <p className="form-note">This preview saves your details on this device.</p>
-                  {error && <p className="form-error" role="alert">{error}</p>}
-                  <button className="button button-primary" type="submit">Save my interest <Arrow /></button>
-                </form>
+                {intent === "circle" ? (
+                  <div className="application-choices">
+                    {["stay", "creator", "vendor", "partner"].map((kind) => (
+                      <button type="button" className="button button-primary" key={kind} onClick={() => openInterest(kind)}>
+                        {interestOptions[kind].title} <Arrow />
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <form onSubmit={saveInterest} aria-busy={pending}>
+                    <ApplicationFields intent={intent} />
+                    <p className="form-note">We’ll use your details to review your application and contact you by email.</p>
+                    {error && <p className="form-error" role="alert">{error}</p>}
+                    <button className="button button-primary" type="submit" disabled={pending}>
+                      {pending ? "Submitting…" : "Submit application"} <Arrow />
+                    </button>
+                  </form>
+                )}
               </>
             )}
           </div>

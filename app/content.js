@@ -122,8 +122,9 @@ export const worlds = [
 ];
 
 export const interestOptions = {
-  circle: { title: "Join the Circle", description: "Register your interest in the VIPCIRCLE community." },
+  circle: { title: "Join the Circle", description: "Choose how you’d like to join VIPCIRCLE." },
   stay: { title: "Join VIP Stay", description: "Register your interest in discovering places to stay with VIPCIRCLE." },
-  creator: { title: "Join as a Creator", description: "Tell us how to reach you about joining VIPCIRCLE as a creator." },
+  creator: { title: "Join as a VIP Influencer", description: "Tell us how to reach you about joining VIPCIRCLE as a creator." },
+  vendor: { title: "Join as a Vendor", description: "Tell us about the experiences or services your business offers." },
   partner: { title: "Become a Partner", description: "Tell us a little about yourself and your property." },
 };

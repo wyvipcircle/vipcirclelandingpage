@@ -13,9 +13,19 @@ Open http://localhost:3000. Run `npm run build` to verify the production build w
 
 ## Content and images
 
-The homepage is at `/`, About Us at `/about-us`, and FAQ at `/faq`. Shared content is in `app/content.js`. Interest forms currently save details in the visitor’s browser. The policy links prepare email requests for the official documents.
+The homepage is at `/`, About Us at `/about-us`, and FAQ at `/faq`. Shared content is in `app/content.js`. The policy links prepare email requests for the official documents.
 
 The eight new editorial photos in `public/media` were created with built-in ImageGen and optimized to WebP. They depict a fictional golden-umbrella beach club hero (`home-coast.webp`), a teak cabana lunch (`about-cabana.webp`), a black-and-white flash party (`faq-party.webp`), friends at an informal Bali meetup (`bali-origins.webp`), a handshake in a meeting room (`shared-idea.webp`), a creator group selfie (`creator-friends.webp`), a surfer in a turquoise barrel (`surf-bali.webp`), and an oceanside beach club gathering (`lifestyle-club.webp`).
+
+## Landing page applications
+
+VIP Stay guest registrations, Influencer applications, Vendor applications, and property partner applications go to **Applications** in the separate dashboard at `admin.vipcircle.ai`.
+
+1. In the Supabase project used by the dashboard, apply `202611260023_vip_landing_intake.sql` from [vipcircle-admin](https://github.com/wyvipcircle/vipcircle-admin) before deploying the updates.
+2. In the Hostinger environment settings for the landing page, set `SUPABASE_APPLICATIONS_URL` and `SUPABASE_APPLICATIONS_PUBLISHABLE_KEY` to the values used by `dist/config.js` in the admin repository. Use the publishable key.
+3. Push both repositories and deploy their updates. Submit a test application and check it in **Applications → Pending review**. After recording a decision, use the draft email link to contact the applicant.
+
+The existing MySQL configuration powers the landing page editor. Application records use the Supabase database of the operational dashboard.
 
 ## Staff content management
 

@@ -1,0 +1,89 @@
+"use server";
+
+const applicationKinds = { stay: "stay", creator: "influencer", vendor: "vendor", partner: "property" };
+const unavailable = "We couldn’t submit your application. Please try again later.";
+
+function text(form, key, limit) {
+  const value = form.get(key);
+  const clean = typeof value === "string" ? value.trim() : "";
+  return clean.length <= limit ? clean : "";
+}
+
+function httpsUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password && url.href.length <= 500 ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
+export async function submitApplication(intent, form) {
+  if (typeof intent !== "string" || !Object.hasOwn(applicationKinds, intent) || !(form instanceof FormData)) {
+    return { error: "Choose a valid application type." };
+  }
+
+  const kind = applicationKinds[intent];
+  const name = text(form, "name", 120);
+  const email = text(form, "email", 254).toLowerCase();
+  if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    return { error: "Enter your name and a valid email address." };
+  }
+  const details = { name, email };
+
+  if (kind === "property" || kind === "vendor") {
+    details.contact_name = text(form, "contact_name", 120);
+    details.location = text(form, "location", 120);
+    if (!details.contact_name || !details.location) return { error: "Enter the contact name and location." };
+  }
+  if (kind === "property") {
+    const bookingUrl = text(form, "booking_url", 500);
+    details.property_type = text(form, "property_type", 12);
+    if (!["Villa", "Hotel", "Resort"].includes(details.property_type)) {
+      return { error: "Choose a property type." };
+    }
+    if (bookingUrl) {
+      details.booking_url = httpsUrl(bookingUrl);
+      if (!details.booking_url) return { error: "Enter an HTTPS booking website." };
+    }
+  }
+  if (kind === "vendor") {
+    details.service = text(form, "service", 120);
+    if (!details.service) return { error: "Enter the service your business offers." };
+  }
+  if (kind !== "property") details.description = text(form, "description", 800);
+  if (kind === "influencer") {
+    details.handle = text(form, "handle", 51);
+    details.platform = text(form, "platform", 12);
+    details.niche = text(form, "niche", 120);
+    details.social_url = httpsUrl(text(form, "social_url", 500));
+    details.photo_url = httpsUrl(text(form, "photo_url", 500));
+    if (!/^@?[a-z\d._]{1,50}$/i.test(details.handle)) return { error: "Enter a valid social handle." };
+    if (!["instagram", "tiktok", "youtube"].includes(details.platform) || !details.niche
+      || !details.social_url || !details.photo_url || !details.description) {
+      return { error: "Complete your influencer profile with a niche, an introduction and HTTPS links for your profile and photo." };
+    }
+  }
+
+  const url = process.env.SUPABASE_APPLICATIONS_URL;
+  const key = process.env.SUPABASE_APPLICATIONS_PUBLISHABLE_KEY;
+  if (!url || !key) return { error: unavailable };
+
+  try {
+    const result = await fetch(new URL("/rest/v1/rpc/vip_submit_application", url), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: key },
+      body: JSON.stringify({ application_kind: kind, details }),
+      signal: AbortSignal.timeout(10000),
+      cache: "no-store",
+    });
+    if (!result.ok) {
+      console.error("VIPCIRCLE application intake HTTP status", result.status);
+      return { error: unavailable };
+    }
+    return { success: true };
+  } catch (error) {
+    console.error("VIPCIRCLE application intake", error.name);
+    return { error: unavailable };
+  }
+}

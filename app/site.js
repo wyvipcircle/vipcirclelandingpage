@@ -99,6 +99,7 @@ function Footer({ content }) {
           <ul>
             {explore.map(([label, href]) => <li key={href}><Link href={href}>{label}</Link></li>)}
             <li><InterestButton intent="partner">Become a Partner</InterestButton></li>
+            <li><InterestButton intent="vendor">Join as a Vendor</InterestButton></li>
           </ul>
         </nav>
         <nav aria-label="Ecosystem">

@@ -306,7 +306,11 @@ a.world-card:hover { transform: translateY(-4px); background: #2c2618; }
 .dialog-close { position: absolute; right: 12px; top: 12px; }
 .dialog-body form, .dialog-body label { display: grid; gap: 14px; }
 .dialog-body label { gap: 6px; font-size: .94rem; font-weight: 550; }
-.dialog-body input { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #d3cbb7; border-radius: 9px; color: inherit; }
+.dialog-body :is(input, select, textarea) { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #d3cbb7; border-radius: 9px; color: inherit; font: inherit; background: #fff; }
+.dialog-body textarea { resize: vertical; }
+.application-choices { display: grid; gap: 10px; }
+.application-choices .button { justify-content: space-between; }
+.dialog-body .button:disabled { opacity: .7; cursor: wait; }
 .dialog-body form .button { justify-self: start; }
 .form-note, .form-error { color: var(--muted); font-size: .88rem; line-height: 1.5; }
 .form-error { color: #9c2f35; }
