@@ -1,8 +1,8 @@
 import "./admin.css";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Staff CMS", robots: { index: false, follow: false } };
+export const metadata = { title: "Admin Dashboard", robots: { index: false, follow: false } };
 
 export default function AdminLayout({ children }) {
-  return <main className="cms-shell"><div className="cms-container">{children}</div></main>;
+  return <main className="cms-shell">{children}</main>;
 }

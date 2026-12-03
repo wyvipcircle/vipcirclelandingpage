@@ -1,8 +1,11 @@
 "use client";
 
 import { useActionState, startTransition } from "react";
+import { Icon } from "./dashboard-icons";
 
-export function AdminForm({ action, children, label, busyLabel = "Saving…", editor = false }) {
+export function AdminForm({
+  action, children, label, busyLabel = "Saving…", editor = false, icon, danger = false,
+}) {
   const [state, submit, busy] = useActionState(action, {});
 
   return (
@@ -18,8 +21,9 @@ export function AdminForm({ action, children, label, busyLabel = "Saving…", ed
     >
       {children}
       {state?.error && <p role="alert" className="cms-error">{state.error}</p>}
-      {state?.success && <p role="status" className="cms-success">{state.success}</p>}
-      <button type="submit" className="cms-primary" disabled={busy}>{busy ? busyLabel : label}</button>
+      <button type="submit" className={danger ? "cms-button cms-danger" : "cms-button cms-primary"} disabled={busy}>
+        {icon && <Icon name={icon} />}{busy ? busyLabel : label}
+      </button>
     </form>
   );
 }

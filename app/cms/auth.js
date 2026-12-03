@@ -51,17 +51,31 @@ export async function authenticate(emailInput, password) {
   if (!passwordHash || !valid) return null;
 
   await db.execute("DELETE FROM vip_cms_attempts WHERE account_hash = ?", [bucket]);
-  return { email, role: admin ? "admin" : "staff" };
+  return { email, role: admin ? "admin" : "staff", passwordHash };
 }
 
 export async function createSession(account) {
   const db = await getDatabase();
   const token = randomBytes(32).toString("base64url");
   await db.execute("DELETE FROM vip_cms_sessions WHERE expires_at <= UTC_TIMESTAMP()");
-  await db.execute(
+  const insertSession = (connection) => connection.execute(
     "INSERT INTO vip_cms_sessions (token_hash, email, role, expires_at) VALUES (?, ?, ?, DATE_ADD(UTC_TIMESTAMP(), INTERVAL 8 HOUR))",
     [sessionDigest(token), account.email, account.role],
   );
+  if (account.role === "staff") {
+    const created = await staffTransaction(db, async (connection) => {
+      const [[staff]] = await connection.execute(
+        "SELECT password_hash, active FROM vip_cms_staff WHERE email = ? FOR UPDATE",
+        [account.email],
+      );
+      if (!staff?.active || staff.password_hash !== account.passwordHash) return false;
+      await insertSession(connection);
+      return true;
+    });
+    if (!created) return false;
+  } else {
+    await insertSession(db);
+  }
   (await cookies()).set(sessionCookie, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -69,6 +83,7 @@ export async function createSession(account) {
     maxAge: 8 * 60 * 60,
     path: "/admin",
   });
+  return true;
 }
 
 export async function session() {
@@ -105,23 +120,17 @@ export async function destroySession() {
 
 export async function listStaff() {
   const db = await getDatabase();
-  const [rows] = await db.execute("SELECT email, active FROM vip_cms_staff ORDER BY email");
+  const [rows] = await db.execute("SELECT email, active FROM vip_cms_staff WHERE email <> ? ORDER BY email", [adminEmail()]);
   return rows;
 }
 
-export async function saveStaff(email, password) {
-  if (!email || email === adminEmail()) throw new Error("Enter a valid staff email address.");
-  const passwordHash = await hashPassword(password);
-  const db = await getDatabase();
+async function staffTransaction(db, work) {
   const connection = await db.getConnection();
   try {
     await connection.beginTransaction();
-    await connection.execute(`
-      INSERT INTO vip_cms_staff (email, password_hash) VALUES (?, ?)
-      ON DUPLICATE KEY UPDATE password_hash = VALUES(password_hash), active = TRUE
-    `, [email, passwordHash]);
-    await connection.execute("DELETE FROM vip_cms_sessions WHERE email = ? AND role = 'staff'", [email]);
+    const result = await work(connection);
     await connection.commit();
+    return result;
   } catch (error) {
     await connection.rollback();
     throw error;
@@ -130,7 +139,45 @@ export async function saveStaff(email, password) {
   }
 }
 
-export async function deactivateStaff(email) {
+export async function createStaff(email, password) {
   const db = await getDatabase();
-  await db.execute("UPDATE vip_cms_staff SET active = FALSE WHERE email = ?", [email]);
+  await db.execute("INSERT INTO vip_cms_staff (email, password_hash) VALUES (?, ?)", [email, await hashPassword(password)]);
+}
+
+export async function updateStaff(originalEmail, { email, password, active }) {
+  const db = await getDatabase();
+  const replacementHash = password ? await hashPassword(password) : null;
+
+  return staffTransaction(db, async (connection) => {
+    const [[staff]] = await connection.execute(
+      "SELECT email, active FROM vip_cms_staff WHERE email = ? FOR UPDATE",
+      [originalEmail],
+    );
+    if (!staff) return false;
+
+    await connection.execute(
+      "UPDATE vip_cms_staff SET email = ?, password_hash = COALESCE(?, password_hash), active = ? WHERE email = ?",
+      [email, replacementHash, active, originalEmail],
+    );
+
+    if (staff.email !== email || replacementHash || Boolean(staff.active) !== active) {
+      await removeStaffAccess(connection, originalEmail);
+    }
+    return true;
+  });
+}
+
+export async function deleteStaff(email) {
+  const db = await getDatabase();
+  return staffTransaction(db, async (connection) => {
+    const [result] = await connection.execute("DELETE FROM vip_cms_staff WHERE email = ?", [email]);
+    if (result.affectedRows === 0) return false;
+    await removeStaffAccess(connection, email);
+    return true;
+  });
+}
+
+async function removeStaffAccess(connection, email) {
+  await connection.execute("DELETE FROM vip_cms_sessions WHERE email = ? AND role = 'staff'", [email]);
+  await connection.execute("DELETE FROM vip_cms_attempts WHERE account_hash = ?", [hash(email)]);
 }

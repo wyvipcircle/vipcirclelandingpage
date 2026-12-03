@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
-  authenticate, cmsConfigured, createSession, deactivateStaff, destroySession,
-  emailAddress, requireSession, saveStaff,
+  authenticate, cmsConfigured, createSession, createStaff, deleteStaff, destroySession,
+  emailAddress, requireSession, updateStaff,
 } from "../cms/auth";
 import { cmsSections } from "../cms/fields";
 import { validPassword } from "../cms/password.mjs";
@@ -19,8 +19,9 @@ export async function signIn(_previous, form) {
   if (!cmsConfigured()) return { error: "The CMS is waiting for server configuration." };
   try {
     const user = await authenticate(form.get("email"), form.get("password"));
-    if (!user) return { error: "Sign-in was unsuccessful. Check your details or wait if you have tried several times." };
-    await createSession(user);
+    if (!user || !await createSession(user)) {
+      return { error: "Sign-in was unsuccessful. Check your details or wait if you have tried several times." };
+    }
   } catch (error) {
     return serviceError("sign in", error);
   }
@@ -52,27 +53,54 @@ export async function publish(section, _previous, form) {
   redirect(`/admin?section=${section}&saved=1`);
 }
 
-export async function changeStaff(_previous, form) {
-  await requireSession("admin");
-  const email = emailAddress(form.get("email"));
-  const password = form.get("password");
-  if (!email || email === emailAddress(process.env.CMS_ADMIN_EMAIL)) {
-    return { error: "Enter a valid staff email other than the owner’s." };
-  }
-  if (!validPassword(password)) return { error: "Use a password of 12–128 characters." };
-
-  try {
-    await saveStaff(email, password);
-  } catch (error) {
-    return serviceError("save staff", error);
-  }
-  revalidatePath("/admin/staff");
-  return { success: "Staff access updated. Share the password privately." };
+function staffError(operation, error) {
+  if (error.code === "ER_DUP_ENTRY") return { error: "An Admin account already uses this email." };
+  return serviceError(operation, error);
 }
 
-export async function disableStaff(form) {
-  await requireSession("admin");
+export async function saveAdmin(originalInput, _previous, form) {
+  const owner = await requireSession("admin");
+  const originalEmail = emailAddress(originalInput);
   const email = emailAddress(form.get("email"));
-  if (email) await deactivateStaff(email);
+  const password = form.get("password");
+  const editing = originalInput !== null;
+
+  if (editing && (!originalEmail || originalEmail === owner.email)) return { error: "Choose a valid Admin account." };
+  if (!email || email === owner.email) return { error: "Use a valid email address other than the Super Admin’s." };
+  if ((!editing || password !== "") && !validPassword(password)) return { error: "Use a password of 12–128 characters." };
+
+  const status = form.get("status");
+  if (editing && status !== "active" && status !== "inactive") return { error: "Choose an account status." };
+
+  try {
+    if (editing) {
+      const active = status === "active";
+      if (!await updateStaff(originalEmail, { email, password, active })) {
+        return { error: "This account no longer exists. Return to the account list and try again." };
+      }
+    } else {
+      await createStaff(email, password);
+    }
+  } catch (error) {
+    return staffError("save admin", error);
+  }
+
   revalidatePath("/admin/staff");
+  redirect(`/admin/staff?edit=${encodeURIComponent(email)}&saved=${editing ? "updated" : "created"}`);
+}
+
+export async function removeAdmin(emailInput, _previous, form) {
+  const owner = await requireSession("admin");
+  const email = emailAddress(emailInput);
+  if (!email || email === owner.email) return { error: "Choose a valid Admin account." };
+  if (form.get("confirm") !== "on") return { error: "Confirm that you want to delete this account." };
+
+  try {
+    if (!await deleteStaff(email)) return { error: "This account has already been removed." };
+  } catch (error) {
+    return serviceError("delete admin", error);
+  }
+
+  revalidatePath("/admin/staff");
+  redirect("/admin/staff?saved=deleted");
 }

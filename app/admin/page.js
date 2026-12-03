@@ -2,7 +2,8 @@ import Link from "next/link";
 import { requireSession } from "../cms/auth";
 import { cmsSections } from "../cms/fields";
 import { readSection } from "../cms/store";
-import { publish, signOut } from "./actions";
+import { publish } from "./actions";
+import { Dashboard, Icon } from "./dashboard";
 import { AdminForm } from "./form";
 
 function ContentField({ name, field, value }) {
@@ -39,34 +40,34 @@ function ContentField({ name, field, value }) {
 export default async function AdminPage({ searchParams }) {
   const user = await requireSession();
   const query = await searchParams;
-  const current = Object.hasOwn(cmsSections, query.section) ? query.section : "home";
+  const current = typeof query.section === "string" && Object.hasOwn(cmsSections, query.section) ? query.section : "home";
   const { title, path, groups } = cmsSections[current];
   const { values, revision } = await readSection(current);
+  const preview = Object.entries(groups[0].fields).find(([name, field]) => field.kind === "image" && values[name]);
 
   return (
-    <>
-      <header className="cms-header">
-        <div><p className="cms-kicker">VIPCIRCLE</p><h1>Website content</h1><p>{user.email}</p></div>
-        <div className="cms-top-actions">
-          {user.role === "admin" && <Link href="/admin/staff">Staff accounts</Link>}
-          <form action={signOut}><button type="submit">Sign out</button></form>
+    <Dashboard user={user} current={current}>
+      <header className="cms-page-heading">
+        <div>
+          <h1>{title}</h1>
+          <p>Manage the content your visitors see on the website.</p>
         </div>
+        <Link className="cms-button" href={path} target="_blank" rel="noopener">
+          <Icon name="external" /> View live website
+        </Link>
       </header>
-      <div className="cms-workspace">
-        <nav className="cms-nav" aria-label="Content sections">
-          {Object.entries(cmsSections).map(([key, section]) => (
-            <Link key={key} href={`/admin?section=${key}`} aria-current={key === current ? "page" : undefined}>{section.title}</Link>
-          ))}
-        </nav>
+      {query.saved === "1" && <p role="status" className="cms-success cms-notice">Published. The website now shows the updated content.</p>}
+      <div className="cms-content-grid">
         <section className="cms-card cms-editor" aria-labelledby="editor-title">
-          <div className="cms-editor-heading"><h2 id="editor-title">{title}</h2><Link href={path}>View website</Link></div>
-          {query.saved === "1" && <p role="status" className="cms-success">Published. The website now uses the updated content.</p>}
-          <p className="cms-note">Changes go live when you publish. Images may be up to 4 MB each and 8 MB per save.</p>
-          <AdminForm key={`${current}:${revision}`} action={publish.bind(null, current)} label="Publish changes" busyLabel="Publishing…" editor>
+          <div className="cms-card-header">
+            <h2 id="editor-title">Content editor</h2>
+            <p>Open a section below to edit its text or images.</p>
+          </div>
+          <AdminForm key={`${current}:${revision}`} action={publish.bind(null, current)} label="Publish changes" busyLabel="Publishing…" icon="publish" editor>
             <input type="hidden" name="revision" value={revision} />
             {groups.map(({ title: group, fields }, index) => (
               <details className="cms-fields" key={group} open={index === 0}>
-                <summary>{group}</summary>
+                <summary>{group}<Icon name="chevron" /></summary>
                 <div>{Object.entries(fields).map(([name, field]) => (
                   <ContentField key={name} name={name} field={field} value={values[name]} />
                 ))}</div>
@@ -74,7 +75,17 @@ export default async function AdminPage({ searchParams }) {
             ))}
           </AdminForm>
         </section>
+        <aside className="cms-card cms-publish-card" aria-labelledby="publish-title">
+          {preview && <img className="cms-page-preview" src={values[preview[0]]} alt="Current published page image" />}
+          <div className="cms-card-header">
+            <h2 id="publish-title">Publishing</h2>
+            <p>Changes appear on the live website as soon as you publish.</p>
+          </div>
+          <div className="cms-publish-tip">
+            <Icon name="image" /><p>Upload JPG, PNG, WebP or AVIF. Up to 4 MB per image and 8 MB per publish.</p>
+          </div>
+        </aside>
       </div>
-    </>
+    </Dashboard>
   );
 }
