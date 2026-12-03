@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
   authenticate, cmsConfigured, createSession, createStaff, deleteStaff, destroySession,
-  emailAddress, requireSession, updateStaff,
+  emailAddress, requireSession, superAdminEmail, updateStaff,
 } from "../cms/auth";
 import { cmsSections } from "../cms/fields";
 import { validPassword } from "../cms/password.mjs";
@@ -59,14 +59,15 @@ function staffError(operation, error) {
 }
 
 export async function saveAdmin(originalInput, _previous, form) {
-  const owner = await requireSession("admin");
+  await requireSession();
+  const protectedEmail = superAdminEmail();
   const originalEmail = emailAddress(originalInput);
   const email = emailAddress(form.get("email"));
   const password = form.get("password");
   const editing = originalInput !== null;
 
-  if (editing && (!originalEmail || originalEmail === owner.email)) return { error: "Choose a valid Admin account." };
-  if (!email || email === owner.email) return { error: "Use a valid email address other than the Super Admin’s." };
+  if (editing && (!originalEmail || originalEmail === protectedEmail)) return { error: "Choose a valid Admin account." };
+  if (!email || email === protectedEmail) return { error: "Use a valid email address other than the Super Admin’s." };
   if ((!editing || password !== "") && !validPassword(password)) return { error: "Use a password of 12–128 characters." };
 
   const status = form.get("status");
@@ -90,9 +91,10 @@ export async function saveAdmin(originalInput, _previous, form) {
 }
 
 export async function removeAdmin(emailInput, _previous, form) {
-  const owner = await requireSession("admin");
+  await requireSession();
+  const protectedEmail = superAdminEmail();
   const email = emailAddress(emailInput);
-  if (!email || email === owner.email) return { error: "Choose a valid Admin account." };
+  if (!email || email === protectedEmail) return { error: "Choose a valid Admin account." };
   if (form.get("confirm") !== "on") return { error: "Confirm that you want to delete this account." };
 
   try {

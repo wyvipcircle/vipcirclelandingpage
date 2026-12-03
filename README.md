@@ -19,7 +19,7 @@ The eight new editorial photos in `public/media` were created with built-in Imag
 
 ## Staff content management
 
-Open `/admin` on the same domain as the website. The Super Admin uses **Admin accounts** to create accounts, change emails, reset passwords, deactivate or reactivate access, and delete accounts. Admins sign in with their own email and password to edit and publish content. The content editor publishes one section at a time directly to the website. The existing layout and animations stay in place.
+Open `/admin` on the same domain as the website. The Super Admin and Admins use **Admin accounts** to create, edit, reset passwords, deactivate, reactivate, and delete Admin accounts. The Super Admin account is managed through the server environment settings. Admins sign in with their own email and password to edit and publish content. The content editor publishes one section at a time directly to the website. The existing layout and animations stay in place.
 
 The editor includes the hero and major text and image fields, eight client-logo slots, VIP Community cards, FAQ questions and answers, and footer contact information. The detailed partnership FAQs share content between the homepage and the FAQ page. Logos and photos accept JPEG, PNG, WebP, or AVIF up to 4 MB per image and 8 MB per save. Files are converted to WebP and stored in the database, so an app redeployment preserves them.
 

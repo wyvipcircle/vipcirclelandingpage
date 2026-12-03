@@ -30,14 +30,12 @@ export function Dashboard({ user, current, children }) {
               <Icon name={key} />{section.title}
             </Link>
           ))}
-          {owner && (
-            <div className="cms-nav-admin">
-              <p>Administration</p>
-              <Link href="/admin/staff" aria-current={accounts ? "page" : undefined}>
-                <Icon name="shield" />Admin accounts
-              </Link>
-            </div>
-          )}
+          <div className="cms-nav-admin">
+            <p>Administration</p>
+            <Link href="/admin/staff" aria-current={accounts ? "page" : undefined}>
+              <Icon name="shield" />Admin accounts
+            </Link>
+          </div>
         </nav>
       </aside>
       <div className="cms-dashboard-body">

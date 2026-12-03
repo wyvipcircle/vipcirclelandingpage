@@ -12,15 +12,15 @@ const messages = new Map([
 ]);
 
 export default async function StaffPage({ searchParams }) {
-  const owner = await requireSession("admin");
+  const user = await requireSession();
   const [staff, query] = await Promise.all([listStaff(), searchParams]);
   const selected = staff.find(({ email }) => email === emailAddress(query.edit));
   const creating = query.new === "1";
   const notice = messages.get(query.saved);
-  const accounts = [{ email: owner.email, active: true, owner: true }, ...staff];
+  const accounts = user.role === "admin" ? [{ email: user.email, active: true, owner: true }, ...staff] : staff;
 
   return (
-    <Dashboard user={owner} current="staff">
+    <Dashboard user={user} current="staff">
       <header className="cms-page-heading">
         <div>
           <h1>Admin accounts</h1>
@@ -36,7 +36,6 @@ export default async function StaffPage({ searchParams }) {
         <section className="cms-card" aria-labelledby="accounts-title">
           <div className="cms-card-header">
             <h2 id="accounts-title">All accounts</h2>
-            <p>Only the Super Admin can manage access.</p>
           </div>
           <ul className="cms-account-list">
             {accounts.map(({ email, active, owner: isOwner }) => {

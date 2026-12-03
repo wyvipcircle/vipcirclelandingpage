@@ -15,12 +15,12 @@ export function emailAddress(value) {
   return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : "";
 }
 
-function adminEmail() {
+export function superAdminEmail() {
   return emailAddress(process.env.CMS_ADMIN_EMAIL);
 }
 
 export function cmsConfigured() {
-  return dbConfigured() && Boolean(adminEmail()) && validPasswordHash(process.env.CMS_ADMIN_PASSWORD_HASH);
+  return dbConfigured() && Boolean(superAdminEmail()) && validPasswordHash(process.env.CMS_ADMIN_PASSWORD_HASH);
 }
 
 export async function authenticate(emailInput, password) {
@@ -28,7 +28,7 @@ export async function authenticate(emailInput, password) {
   if (!email || !validPassword(password)) return null;
 
   const db = await getDatabase();
-  const admin = email === adminEmail();
+  const admin = email === superAdminEmail();
   let passwordHash = process.env.CMS_ADMIN_PASSWORD_HASH;
 
   if (!admin) {
@@ -97,14 +97,13 @@ export async function session() {
     LEFT JOIN vip_cms_staff u ON u.email = s.email
     WHERE s.token_hash = ? AND s.expires_at > UTC_TIMESTAMP()
       AND ((s.role = 'admin' AND s.email = ?) OR (s.role = 'staff' AND u.active = TRUE))
-  `, [sessionDigest(token), adminEmail()]);
+  `, [sessionDigest(token), superAdminEmail()]);
   return account ?? null;
 }
 
-export async function requireSession(role) {
+export async function requireSession() {
   const account = await session();
   if (!account) redirect("/admin/login");
-  if (role && account.role !== role) redirect("/admin");
   return account;
 }
 
@@ -120,7 +119,7 @@ export async function destroySession() {
 
 export async function listStaff() {
   const db = await getDatabase();
-  const [rows] = await db.execute("SELECT email, active FROM vip_cms_staff WHERE email <> ? ORDER BY email", [adminEmail()]);
+  const [rows] = await db.execute("SELECT email, active FROM vip_cms_staff WHERE email <> ? ORDER BY email", [superAdminEmail()]);
   return rows;
 }
 
