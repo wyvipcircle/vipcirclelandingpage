@@ -349,7 +349,6 @@ a.world-card:hover { transform: translateY(-4px); background: #2c2618; }
 @media (max-width: 760px) {
   .hero { margin-top: 10px; padding-block: 72px 56px; }
   .hero-art { border-radius: 20px; }
-  .hero-home { min-height: 520px; aspect-ratio: auto; }
   .hero-about { min-height: 448px; aspect-ratio: auto; }
   .hero-faq { min-height: 300px; }
   .hero-home .hero-art { clip-path: polygon(0 0, 100% 0, 100% 86%, 98% 88%, 52% 99.5%, 50% 100%, 48% 99.5%, 2% 88%, 0 86%); }
@@ -366,9 +365,6 @@ a.world-card:hover { transform: translateY(-4px); background: #2c2618; }
   .button { min-height: 44px; gap: 9px; padding: 6px 16px; border-radius: 10px; font-size: .875rem; }
   .button-arrow { width: 28px; height: 28px; border-radius: 7px; }
   .hero-actions .button { padding-inline: 12px; }
-  .scroll-cue { bottom: 4%; }
-  .scroll-cue::before { height: 40px; }
-  .scroll-cue::after { bottom: 14px; }
   .section, #vision { margin-top: 67px; }
   .section-heading h2 { margin-top: 10px; font-size: clamp(1.875rem, 4.4vw, 2.2rem); }
   .section-description { margin-top: 13px; font-size: .9375rem; }
@@ -457,6 +453,30 @@ a.world-card:hover { transform: translateY(-4px); background: #2c2618; }
   .dialog-close { top: 8px; right: 8px; width: 44px; height: 44px; }
   .dialog-body form { gap: 11px; }
   .dialog-body :is(input, select, textarea) { min-height: 44px; font-size: max(16px, 1rem); }
+}
+
+@media (max-width: 760px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .hero-home {
+    --hero-top-gap: 10px;
+    min-height: calc(100vh - var(--hero-top-gap));
+    min-height: calc(100dvh - var(--hero-top-gap));
+    aspect-ratio: auto;
+    grid-template-rows: 1fr auto;
+    margin-top: var(--hero-top-gap);
+    padding-block: 72px 14px;
+  }
+  .hero-home .hero-copy { margin-top: 0; padding-top: 0; }
+  .hero-home .scroll-cue { position: relative; inset: auto; height: 44px; translate: none; }
+  .hero-home .scroll-cue::before { height: 34px; }
+  .hero-home .scroll-cue::after { bottom: 6px; }
+}
+
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 760px),
+       (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .hero-home { padding-block: 58px 8px; }
+  .hero-home .header { inset-block-start: 8px; }
+  .hero-home .hero-description { margin-top: 10px; }
+  .hero-home .hero-actions { margin-top: 12px; }
 }
 
 @media (max-width: 385px) {
