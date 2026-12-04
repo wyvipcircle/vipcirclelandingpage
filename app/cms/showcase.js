@@ -6,8 +6,15 @@ export function hasShowcase(section) {
 
 export function readShowcaseCards(section, stored = {}) {
   if (!hasShowcase(section)) return null;
+  if (section === "vip-community") {
+    const defaults = communityCreators.map((creator) => ({ ...creator, photo: `/media/creators/${creator.id}.webp` }));
+    if (!Array.isArray(stored.showcaseCards)) return defaults;
+    return stored.showcaseCards.map((card) => {
+      const original = defaults.find(({ id }) => id === card.id);
+      return card.photo === "" && original ? { ...card, photo: original.photo } : card;
+    });
+  }
   if (Array.isArray(stored.showcaseCards)) return stored.showcaseCards;
-  if (section === "vip-community") return communityCreators.map((creator) => ({ ...creator, photo: "" }));
 
   const previousValue = (key, fallback) => typeof stored[key] === "string" ? stored[key] : fallback;
   if (section === "vip-stay") {

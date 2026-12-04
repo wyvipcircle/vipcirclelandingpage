@@ -209,8 +209,8 @@ export async function saveShowcaseCard(section, id, form, account) {
     const current = cards[index];
     const original = readShowcaseCards(section).find((entry) => entry.id === id);
     card.photo = photo ? await writeMedia(connection, photo)
-      : isCommunity && form.get("photo-remove") === "on" ? ""
-      : form.get("photo-restore") === "on" && original ? original.photo : current?.photo ?? "";
+      : isCommunity && form.get("photo-remove") === "on" ? null
+      : form.get("photo-restore") === "on" && original ? original.photo : current ? current.photo : "";
     if (isCommunity) {
       Object.assign(card, creator);
     } else if (isStay) {
