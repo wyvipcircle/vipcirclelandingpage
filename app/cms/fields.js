@@ -1,4 +1,4 @@
-import { faqGroups, lifestyleFaqGroups, lifestyleRequirements, partners, propertyQuestions, showcase, vipStayFaqGroups, vipStayRequirements } from "../content";
+import { communityEvents, communityFaqGroups, communityRequirements, faqGroups, lifestyleFaqGroups, lifestyleRequirements, partners, propertyQuestions, showcase, vipStayFaqGroups, vipStayRequirements } from "../content";
 
 export const sampleBrands = [
   { name: "Arunelle", style: "serif" },
@@ -193,6 +193,28 @@ const vipLifestyle = [
   ...faqContentGroups(lifestyleFaqGroups),
 ];
 
+const vipCommunity = [
+  group("Hero", {
+    heroTitle: text("Heading before highlighted words", "Good trips start"),
+    heroAccent: text("Highlighted words", "with good people."),
+    heroDescription: long("Description", "Meet the creators telling Bali’s stories and get a first look at the gatherings that could bring the Circle together."),
+    heroImage: image("Hero image", "creator-friends.webp"),
+  }),
+  group("About VIP Community", heading("about", "About VIP Community", "Meet the people", "behind the trip.",
+    "VIP Community brings travel creators, local hosts, and experience partners together in Bali to share ideas, meet in person, and find ways to work together.")),
+  group("Creator requirements", Object.fromEntries(communityRequirements.flatMap(([title, copy], index) => [
+    [`requirement${index}Title`, text(`Requirement ${index + 1}`, title)],
+    [`requirement${index}Copy`, long(`Requirement ${index + 1} description`, copy)],
+  ]))),
+  ...communityEvents.map(({ name, type, image: file, description }, index) => group(`Example event ${index + 1}`, {
+    [`event${index}Name`]: text("Event title", name),
+    [`event${index}Type`]: text("Event type", type),
+    [`event${index}Description`]: long("Event description", description),
+    [`event${index}Photo`]: image("Event photo", file),
+  })),
+  ...faqContentGroups(communityFaqGroups),
+];
+
 export function applyFaqContent(groups, values) {
   return groups.map(({ title, items }, groupIndex) => ({
     title,
@@ -216,7 +238,7 @@ export const cmsSections = {
       [`brand${index}Sample`]: text("Show Sample brand label", index >= partners.length, "boolean"),
     })),
   ] },
-  community: { title: "VIP Community", path: "/#showcase", groups: [
+  community: { title: "Homepage creator showcase", path: "/#showcase", groups: [
     group("Section heading", {
       ...heading("heading", "VIP Community", "Let your next guests", "picture", "Give potential guests a closer look at the stays and experiences your property makes possible."),
       headingTail: text("Heading after highlighted words", "themselves here."),
@@ -230,6 +252,7 @@ export const cmsSections = {
   about: { title: "About Us", path: "/about-us", groups: about },
   "vip-stay": { title: "VIP Stay", path: "/vip-stay", groups: vipStay },
   "vip-lifestyle": { title: "VIP Lifestyle", path: "/vip-lifestyle", groups: vipLifestyle },
+  "vip-community": { title: "VIP Community", path: "/vip-community", groups: vipCommunity },
   faq: { title: "FAQ", path: "/faq", groups: faq },
   footer: { title: "Footer", path: "/", groups: [
     group("Contact and brand", {

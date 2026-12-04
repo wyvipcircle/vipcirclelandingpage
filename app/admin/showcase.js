@@ -9,7 +9,7 @@ const feedback = {
   deleted: "Card removed from the live showcase.",
 };
 
-function CardImage({ name, label, source, original, required, optional }) {
+function CardImage({ name, label, source, original, required, removeLabel }) {
   return (
     <div className="cms-image-field">
       {source && <img src={source} alt="" width="104" height="64" />}
@@ -21,8 +21,8 @@ function CardImage({ name, label, source, original, required, optional }) {
         {original && original !== source && (
           <label className="cms-check"><input type="checkbox" name={`${name}-restore`} /> Restore original image</label>
         )}
-        {optional && source && (
-          <label className="cms-check"><input type="checkbox" name={`${name}-remove`} /> Remove current logo</label>
+        {removeLabel && source && (
+          <label className="cms-check"><input type="checkbox" name={`${name}-remove`} /> {removeLabel}</label>
         )}
       </div>
     </div>
@@ -31,16 +31,23 @@ function CardImage({ name, label, source, original, required, optional }) {
 
 function CardForm({ section, revision, card, original }) {
   const isStay = section === "vip-stay";
+  const isCommunity = section === "vip-community";
   return (
     <AdminForm action={publishCard.bind(null, section, card?.id ?? null)} label={card ? "Save card" : "Publish card"} busyLabel="Publishing…" editor>
       <input type="hidden" name="revision" value={revision} />
-      <label>{isStay ? "Property name" : "Category name"}
+      <label>{isCommunity ? "Creator name" : isStay ? "Property name" : "Category name"}
         <input name="name" defaultValue={card?.name} maxLength={240} required />
       </label>
-      <CardImage name="photo" label={isStay ? "Property photo" : "Category photo"}
-        source={card?.photo} original={original?.photo} required={!card} />
-      {isStay ? (
-        <CardImage name="logo" label="Property logo (optional)" source={card?.logo} original={original?.logo} optional />
+      <CardImage name="photo" label={isCommunity ? "Creator photo (optional)" : isStay ? "Property photo" : "Category photo"}
+        source={card?.photo} original={original?.photo} required={!card && !isCommunity}
+        removeLabel={isCommunity ? "Remove current photo" : undefined} />
+      {isCommunity ? (
+        <>
+          <label>Specialty<input name="specialty" defaultValue={card?.specialty} maxLength={240} required /></label>
+          <label>Public profile link (optional)<input name="profileUrl" type="url" defaultValue={card?.profileUrl} maxLength={500} /></label>
+        </>
+      ) : isStay ? (
+        <CardImage name="logo" label="Property logo (optional)" source={card?.logo} original={original?.logo} removeLabel="Remove current logo" />
       ) : (
         <label>Vendor names
           <textarea name="vendors" defaultValue={card?.vendors} rows={4} maxLength={4000} required />
@@ -67,7 +74,7 @@ export function ShowcaseEditor({ section, revision, cards, notice }) {
       {cards.map((card) => (
         <details className="cms-fields" key={`${card.id}:${revision}`}>
           <summary>
-            <span><img className="cms-card-thumb" width="44" height="34" src={card.photo} alt="" />{card.name}</span>
+            <span>{card.photo && <img className="cms-card-thumb" width="44" height="34" src={card.photo} alt="" />}{card.name}</span>
             <Icon name="chevron" />
           </summary>
           <div>

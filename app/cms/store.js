@@ -169,12 +169,28 @@ export async function saveShowcaseCard(section, id, form, account) {
   if (!hasShowcase(section)) throw new CmsInputError("Choose a valid showcase.");
   const revision = formRevision(form);
   const isStay = section === "vip-stay";
+  const isCommunity = section === "vip-community";
   const input = form.get("name");
   const name = typeof input === "string" ? input.trim() : "";
   if (!name || name.length > 240) throw new CmsInputError("Enter a name up to 240 characters.");
 
   let vendors;
-  if (!isStay) {
+  let creator;
+  if (isCommunity) {
+    const specialty = form.get("specialty");
+    const profile = form.get("profileUrl");
+    if (typeof specialty !== "string" || specialty.trim().length > 240 || !specialty.trim()) {
+      throw new CmsInputError("Enter a creator specialty up to 240 characters.");
+    }
+    const profileUrl = typeof profile === "string" ? profile.trim() : "";
+    if (profileUrl) {
+      const url = URL.canParse(profileUrl) ? new URL(profileUrl) : null;
+      if (!url || url.protocol !== "https:" || url.username || url.password || profileUrl.length > 500) {
+        throw new CmsInputError("Enter a valid HTTPS profile link.");
+      }
+    }
+    creator = { specialty: specialty.trim(), profileUrl };
+  } else if (!isStay) {
     const value = form.get("vendors");
     if (typeof value !== "string" || value.length > 4000) {
       throw new CmsInputError("Enter the vendor list in up to 4,000 characters.");
@@ -184,7 +200,7 @@ export async function saveShowcaseCard(section, id, form, account) {
   }
   const photo = await readCardUpload(form, "photo", "Card photo");
   const logo = isStay ? await readCardUpload(form, "logo", "Property logo") : null;
-  if (!id && !photo) throw new CmsInputError("Choose a photo for the new card.");
+  if (!id && !photo && !isCommunity) throw new CmsInputError("Choose a photo for the new card.");
 
   await writeSection(section, revision, account, async ({ cards }, connection) => {
     const index = cards.findIndex((card) => card.id === id);
@@ -193,8 +209,11 @@ export async function saveShowcaseCard(section, id, form, account) {
     const current = cards[index];
     const original = readShowcaseCards(section).find((entry) => entry.id === id);
     card.photo = photo ? await writeMedia(connection, photo)
-      : form.get("photo-restore") === "on" && original ? original.photo : current.photo;
-    if (isStay) {
+      : isCommunity && form.get("photo-remove") === "on" ? ""
+      : form.get("photo-restore") === "on" && original ? original.photo : current?.photo ?? "";
+    if (isCommunity) {
+      Object.assign(card, creator);
+    } else if (isStay) {
       card.logo = logo ? await writeMedia(connection, logo)
         : form.get("logo-remove") === "on" ? ""
         : form.get("logo-restore") === "on" && original ? original.logo : current?.logo ?? "";

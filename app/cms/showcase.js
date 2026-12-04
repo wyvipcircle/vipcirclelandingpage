@@ -1,12 +1,13 @@
-import { lifestyleCategories, vipStayProperties } from "../content";
+import { communityCreators, lifestyleCategories, vipStayProperties } from "../content";
 
 export function hasShowcase(section) {
-  return section === "vip-stay" || section === "vip-lifestyle";
+  return section === "vip-stay" || section === "vip-lifestyle" || section === "vip-community";
 }
 
 export function readShowcaseCards(section, stored = {}) {
   if (!hasShowcase(section)) return null;
   if (Array.isArray(stored.showcaseCards)) return stored.showcaseCards;
+  if (section === "vip-community") return communityCreators.map((creator) => ({ ...creator, photo: "" }));
 
   const previousValue = (key, fallback) => typeof stored[key] === "string" ? stored[key] : fallback;
   if (section === "vip-stay") {

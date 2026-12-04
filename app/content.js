@@ -79,7 +79,7 @@ export const faqGroups = [
   { title: "General", items: [
     qa("What is VIPCIRCLE?", "VIPCIRCLE is a circle for creators, villa hosts and local vendors. We connect influential creators, exceptional properties and local experiences in one seamless booking and commission ecosystem. Born in Bali, managed by a U.S. company."),
     qa("How does it work?", "Properties list their stays, creators share them using tracked links, and travelers discover stays and experiences through people they trust."),
-    qa("What’s coming next to VIPCIRCLE?", "VIPCIRCLE starts with VIP Stay and VIP Lifestyle. VIP Community, VIP Pass and VIP Score are coming soon."),
+    qa("What’s coming next to VIPCIRCLE?", "Explore VIP Stay, VIP Lifestyle, and VIP Community. VIP Pass and VIP Score are coming soon."),
     qa("Where does VIPCIRCLE operate?", "VIPCIRCLE starts in Bali, Indonesia."),
     ...propertyQuestions,
   ] },
@@ -106,7 +106,7 @@ export const faqGroups = [
 ];
 
 export const worlds = [
-  { name: "Community", icon: "community", text: "Where creators, travelers, and like-minded people connect.", href: "/vip-community", soon: true },
+  { name: "Community", icon: "community", text: "Where creators, travelers, and like-minded people connect.", href: "/vip-community" },
   { name: "Stay", icon: "stay", text: "Extraordinary places to stay and discover.", href: "/vip-stay" },
   { name: "Lifestyle", icon: "lifestyle", text: "A curated world of wellness, fitness, dining, and unique experiences.", href: "/vip-lifestyle" },
   { name: "Pass", icon: "pass", text: "Your gateway to exclusive experiences and privileges.", href: "/vip-pass", soon: true },
@@ -173,6 +173,35 @@ export const lifestyleFaqGroups = [{
     qa("How do I arrange an experience?", "Ask your host for help or check directly with the provider. Confirm availability, pricing, and what’s included before you book."),
     qa("Who can apply as a vendor?", "Bali businesses that serve visitors can apply, including chefs, instructors, guides, studios, and other local service providers."),
     qa("How can I apply as a vendor?", "Choose “Join as a vendor” and share your business name, contact details, location, and the service you offer."),
+  ],
+}];
+
+export const communityCreators = [
+  { id: "joose-the-nomad", name: "Joose the Nomad", specialty: "Digital nomad life & community", profileUrl: "https://www.youtube.com/@JooseTheNomad" },
+  { id: "aylin-koster", name: "Aylin Koster", specialty: "Bali travel & hospitality", profileUrl: "https://www.instagram.com/aylinkko/" },
+  { id: "siobhan-odea", name: "Siobhan O’Dea", specialty: "Travel photography & boutique stays", profileUrl: "https://www.instagram.com/agirlwhoblooms/" },
+  { id: "laura-capel", name: "Laura Capel", specialty: "Bali itineraries & villa life", profileUrl: "https://www.instagram.com/laurastravl/" },
+  { id: "susanne-bastings", name: "Susanne Bastings", specialty: "Travel storytelling & local experiences", profileUrl: "https://www.youtube.com/@gypsyinsneakers" },
+];
+
+export const communityEvents = [
+  { name: "Creator Mixer", type: "Meetup", image: "creator-friends.webp", description: "Meet fellow creators and local hosts over coffee, then trade ideas for your next Bali shoot." },
+  { name: "Sunset Social", type: "Party", image: "lifestyle-club.webp", description: "Music, sunset views, and a chance to catch up with the Circle by the coast." },
+  { name: "The Creators’ Table", type: "Dinner", image: "host-dinner.webp", description: "A shared table for creators and local partners to swap stories and talk collaborations." },
+];
+
+export const communityRequirements = [
+  ["Create travel or lifestyle content", "Tell us what you cover and how you share it with your audience."],
+  ["Share a public creator profile", "Include a social link so we can see your published work and get to know your style."],
+  ["Tell us what you’d like to build", "Share the stays, experiences, or collaborations you’d like to explore with the Circle."],
+];
+
+export const communityFaqGroups = [{
+  title: "VIP Community",
+  items: [
+    qa("What is VIP Community?", "VIP Community connects creators, local hosts, and the people behind memorable stays and experiences in Bali."),
+    qa("How can I join as a creator?", "Select “Join as a creator” and send your profile and contact details. The VIPCIRCLE team reviews creator applications."),
+    qa("Can I RSVP for a gathering?", "The events shown here are examples. Event dates, venues, and RSVP details will be shared when confirmed."),
   ],
 }];
 

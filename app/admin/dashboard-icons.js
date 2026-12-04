@@ -22,7 +22,7 @@ const icons = {
 export function Icon({ name }) {
   return (
     <svg className="cms-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
-      <path d={icons[name]} />
+      <path d={icons[name === "vip-community" ? "community" : name]} />
     </svg>
   );
 }
