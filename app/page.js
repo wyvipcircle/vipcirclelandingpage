@@ -50,14 +50,14 @@ export default async function HomePage() {
           description={home.audienceDescription}>
           {home.audienceTitle} <em>{home.audienceAccent}</em> {home.audienceTail}
         </Heading>
-        <div className="audience-grid wide">
+        <Gallery className="audience-grid wide" label="Partnership options" mobileOnly>
           {[0, 1, 2].map((index) => (
             <article key={index} className="photo-card">
               <img src={home[`audience${index}Image`]} alt="" loading="lazy" />
               <div><h3>{home[`audience${index}Title`]}</h3><p>{home[`audience${index}Copy`]}</p></div>
             </article>
           ))}
-        </div>
+        </Gallery>
       </section>
 
       <section className="section" id="experiences" aria-labelledby="lifestyle-title">

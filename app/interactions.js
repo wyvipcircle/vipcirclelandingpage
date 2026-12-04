@@ -171,7 +171,7 @@ function moveGallery(gallery, direction, behavior) {
   gallery.scrollBy({ left: direction * step, behavior });
 }
 
-export function Gallery({ className, label, children }) {
+export function Gallery({ className, label, mobileOnly = false, children }) {
   const viewport = useRef(null);
   const drag = useRef(null);
   const touchPauseUntil = useRef(0);
@@ -182,12 +182,13 @@ export function Gallery({ className, label, children }) {
 
     function setInitialPosition() {
       gallery.scrollLeft = mobile.matches ? 0 : (gallery.scrollWidth - gallery.clientWidth) / 2;
+      if (mobileOnly) gallery.tabIndex = mobile.matches ? 0 : -1;
     }
 
     setInitialPosition();
     mobile.addEventListener("change", setInitialPosition);
     return () => mobile.removeEventListener("change", setInitialPosition);
-  }, []);
+  }, [mobileOnly]);
 
   useEffect(() => {
     const gallery = viewport.current;
@@ -228,10 +229,11 @@ export function Gallery({ className, label, children }) {
       className={`gallery ${className}`}
       role="region"
       aria-label={label}
-      tabIndex={0}
+      tabIndex={mobileOnly ? -1 : 0}
       ref={viewport}
       onKeyDown={(event) => {
         if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        if (event.currentTarget.scrollWidth <= event.currentTarget.clientWidth) return;
         event.preventDefault();
         const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
         moveGallery(event.currentTarget, event.key === "ArrowLeft" ? -1 : 1, behavior);
@@ -239,6 +241,7 @@ export function Gallery({ className, label, children }) {
       onPointerDown={(event) => {
         if (event.pointerType !== "mouse" || event.button !== 0) return;
         const gallery = event.currentTarget;
+        if (gallery.scrollWidth <= gallery.clientWidth) return;
         drag.current = { id: event.pointerId, x: event.clientX, left: gallery.scrollLeft };
         gallery.setPointerCapture(event.pointerId);
         gallery.classList.add("is-dragging");

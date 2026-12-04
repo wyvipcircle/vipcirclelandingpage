@@ -196,7 +196,7 @@ a.world-card:hover { transform: translateY(-4px); background: #2c2618; }
 .source-note { margin: 22px var(--gutter) 0; text-align: center; color: #666158; font-size: .8rem; }
 .source-note a:hover { text-decoration: underline; }
 
-.audience-grid, .roots-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2.5vw, 38px); margin-top: 44px; }
+.audience-grid, .roots-grid { --gallery-gap: clamp(14px, 2.5vw, 38px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gallery-gap); margin-top: 44px; }
 .photo-card { position: relative; isolation: isolate; overflow: hidden; border-radius: 12px; background: #4e5143; color: #fff; }
 .photo-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform .6s ease; }
 .photo-card::after { position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 40%, rgb(0 0 0 / .87)); content: ""; }
@@ -215,6 +215,7 @@ a.world-card:hover { transform: translateY(-4px); background: #2c2618; }
 .gallery::-webkit-scrollbar { display: none; }
 .gallery:focus-visible { outline-offset: -4px; }
 .gallery.is-dragging { cursor: grabbing; scroll-snap-type: none; }
+.gallery.audience-grid { display: grid; overflow: visible; cursor: auto; }
 
 .creator-gallery { --card-width: clamp(255px, 26.35vw, 450px); --gallery-gap: clamp(15px, 1.68vw, 28px); margin-top: 62px; }
 .creator-card { position: relative; isolation: isolate; flex: 0 0 var(--card-width); aspect-ratio: 380 / 576; overflow: hidden; border-radius: 12px; scroll-snap-align: center; user-select: none; background: #545a4e; color: #fff; }
@@ -397,8 +398,20 @@ a.world-card:hover { transform: translateY(-4px); background: #2c2618; }
   .stat-grid li { padding: 12px; }
   .stat-number { font-size: clamp(1.65rem, 6.9vw, 2.5rem); }
   .stat-grid li > p:last-child { font-size: .82rem; margin-top: 12px; }
-  .audience-grid, .roots-grid, .onboarding-grid { grid-template-columns: 1fr; gap: 13px; margin-top: 25px; }
-  .audience-grid .photo-card { aspect-ratio: 1.4; }
+  .roots-grid, .onboarding-grid { grid-template-columns: 1fr; gap: 13px; margin-top: 25px; }
+  .gallery.audience-grid {
+    --audience-card-width: clamp(220px, 76vw, 330px);
+    display: flex;
+    width: 100%;
+    gap: 13px;
+    margin-top: 25px;
+    padding-inline-end: calc(100% - var(--gutter) - var(--audience-card-width));
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    cursor: grab;
+  }
+  .gallery.audience-grid.is-dragging { cursor: grabbing; scroll-snap-type: none; }
+  .audience-grid .photo-card { flex: 0 0 var(--audience-card-width); min-width: 0; aspect-ratio: 4 / 5; scroll-snap-align: start; }
   .audience-grid .photo-card > div { padding-block: 20px 18px; }
   .lifestyle-photo { margin-top: 24px; aspect-ratio: 1.69; }
   .lifestyle-photo figcaption { padding-bottom: 13px; }
