@@ -347,17 +347,14 @@ a.world-card:hover { transform: translateY(-4px); background: #2c2618; }
 }
 
 @media (max-width: 760px) {
-  .hero { margin-top: 10px; padding-block: 72px 56px; }
   .hero-art { border-radius: 20px; }
-  .hero-about { min-height: 448px; aspect-ratio: auto; }
-  .hero-faq { min-height: 300px; }
   .hero-home .hero-art { clip-path: polygon(0 0, 100% 0, 100% 86%, 98% 88%, 52% 99.5%, 50% 100%, 48% 99.5%, 2% 88%, 0 86%); }
   .hero-home .hero-art img { object-position: 52%; }
   .header { inset: 10px 13px auto; min-height: 44px; }
   .header .brand-mark { width: 36px; }
   .menu-toggle { width: 44px; height: 44px; }
   .primary-nav a { min-height: 44px; display: flex; align-items: center; }
-  .hero .hero-copy { width: min(100% - 28px, 680px); margin-top: 0; padding-top: 0; }
+  .hero .hero-copy { width: min(100% - 28px, 680px); }
   .hero h1 { font-size: clamp(2.125rem, 5.25vw, 2.55rem); }
   .hero-faq h1 { font-size: clamp(2.4rem, 5.8vw, 3rem); margin-top: 16px; }
   .hero-description { margin-top: 14px; font-size: .9375rem; }
@@ -456,16 +453,16 @@ a.world-card:hover { transform: translateY(-4px); background: #2c2618; }
 }
 
 @media (max-width: 760px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
-  .hero-home {
+  .hero {
     --hero-top-gap: 10px;
     min-height: calc(100vh - var(--hero-top-gap));
     min-height: calc(100dvh - var(--hero-top-gap));
     aspect-ratio: auto;
-    grid-template-rows: 1fr auto;
     margin-top: var(--hero-top-gap);
-    padding-block: 72px 14px;
+    padding-block: 72px 56px;
   }
-  .hero-home .hero-copy { margin-top: 0; padding-top: 0; }
+  .hero .hero-copy { margin-top: 0; padding-top: 0; }
+  .hero-home { grid-template-rows: 1fr auto; padding-block-end: 14px; }
   .hero-home .scroll-cue { position: relative; inset: auto; height: 44px; translate: none; }
   .hero-home .scroll-cue::before { height: 34px; }
   .hero-home .scroll-cue::after { bottom: 6px; }
@@ -473,10 +470,10 @@ a.world-card:hover { transform: translateY(-4px); background: #2c2618; }
 
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 760px),
        (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
-  .hero-home { padding-block: 58px 8px; }
-  .hero-home .header { inset-block-start: 8px; }
-  .hero-home .hero-description { margin-top: 10px; }
-  .hero-home .hero-actions { margin-top: 12px; }
+  .hero { padding-block: 58px 8px; }
+  .hero .header { inset-block-start: 8px; }
+  .hero-description { margin-top: 10px; }
+  .hero-actions { margin-top: 12px; }
 }
 
 @media (max-width: 385px) {
