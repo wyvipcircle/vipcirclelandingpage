@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { cache } from "react";
 import { dbConfigured, getDatabase } from "./db";
 import { defaultValues, sectionFields } from "./fields";
+import { hasShowcase, readShowcaseCards } from "./showcase";
 import { emailAddress } from "./auth";
 
 const maxFile = 4 * 1024 * 1024;
@@ -20,7 +21,7 @@ function decodeRow(section, row) {
     if (Object.hasOwn(stored, key) && typeof stored[key] === typeof values[key]) values[key] = stored[key];
   }
 
-  return { values, revision: row?.revision ?? 0 };
+  return { values, cards: readShowcaseCards(section, stored), revision: row?.revision ?? 0 };
 }
 
 export async function readSection(section) {
@@ -31,12 +32,14 @@ export async function readSection(section) {
 }
 
 export const getContent = cache(async (section) => {
+  let content;
   try {
-    return (await readSection(section)).values;
+    content = await readSection(section);
   } catch (error) {
     console.error("VIPCIRCLE CMS could not read the published section", section, error.code || error.name);
-    return defaultValues(section);
+    content = decodeRow(section);
   }
+  return content.cards === null ? content.values : { ...content.values, showcaseCards: content.cards };
 });
 
 async function makeWebp(file, label) {
@@ -58,12 +61,56 @@ async function makeWebp(file, label) {
   }
 }
 
-export async function publishSection(section, form, account) {
-  const fields = sectionFields(section);
+async function writeMedia(connection, body) {
+  const id = randomUUID();
+  await connection.execute("INSERT INTO vip_cms_media (id, body) VALUES (?, ?)", [id, body]);
+  return `/cms-media/${id}`;
+}
+
+function formRevision(form) {
   const revision = form.get("revision");
-  if (!fields || typeof revision !== "string" || !/^\d{1,10}$/.test(revision)) {
+  if (typeof revision !== "string" || !/^\d{1,10}$/.test(revision)) {
     throw new CmsInputError("Refresh the editor and try again.");
   }
+  return Number(revision);
+}
+
+async function writeSection(section, revision, account, edit) {
+  const db = await getDatabase();
+  const connection = await db.getConnection();
+  try {
+    await connection.beginTransaction();
+    await connection.execute(`
+      INSERT INTO vip_cms_content (section, body, revision, updated_by) VALUES (?, '{}', 0, ?)
+      ON DUPLICATE KEY UPDATE section = section
+    `, [section, account.email]);
+    const [[row]] = await connection.execute("SELECT body, revision FROM vip_cms_content WHERE section = ? FOR UPDATE", [section]);
+    if (row.revision !== revision) {
+      throw new CmsInputError("Someone published this section after you opened it. Copy any unsaved changes, then refresh the editor.");
+    }
+
+    const content = decodeRow(section, row);
+    await edit(content, connection);
+    const fields = sectionFields(section);
+    const overrides = Object.fromEntries(Object.entries(content.values).filter(([key, value]) => value !== fields[key].value));
+    if (content.cards !== null) overrides.showcaseCards = content.cards;
+    await connection.execute(
+      "UPDATE vip_cms_content SET body = ?, revision = revision + 1, updated_by = ? WHERE section = ?",
+      [JSON.stringify(overrides), account.email, section],
+    );
+    await connection.commit();
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
+}
+
+export async function publishSection(section, form, account) {
+  const fields = sectionFields(section);
+  if (!fields) throw new CmsInputError("Refresh the editor and try again.");
+  const revision = formRevision(form);
 
   const values = {};
   const uploads = [];
@@ -97,43 +144,77 @@ export async function publishSection(section, form, account) {
 
   const media = [];
   for (const { key, file, label } of uploads) {
-    const id = randomUUID();
-    media.push({ key, id, body: await makeWebp(file, label) });
+    media.push({ key, body: await makeWebp(file, label) });
   }
 
-  const db = await getDatabase();
-  const connection = await db.getConnection();
-  try {
-    await connection.beginTransaction();
-    await connection.execute(`
-      INSERT INTO vip_cms_content (section, body, revision, updated_by) VALUES (?, '{}', 0, ?)
-      ON DUPLICATE KEY UPDATE section = section
-    `, [section, account.email]);
-    const [[row]] = await connection.execute("SELECT body, revision FROM vip_cms_content WHERE section = ? FOR UPDATE", [section]);
-    if (row.revision !== Number(revision)) {
-      throw new CmsInputError("Someone published this section after you opened it. Copy any unsaved changes, then refresh the editor.");
-    }
-
-    const published = { ...decodeRow(section, row).values, ...values };
+  await writeSection(section, revision, account, async ({ values: published }, connection) => {
+    Object.assign(published, values);
     for (const [key, field] of Object.entries(fields)) {
       if (field.kind === "image" && form.get(`${key}-restore`) === "on") published[key] = field.value;
     }
-    for (const { key, id, body } of media) {
-      await connection.execute("INSERT INTO vip_cms_media (id, body) VALUES (?, ?)", [id, body]);
-      published[key] = `/cms-media/${id}`;
+    for (const { key, body } of media) {
+      published[key] = await writeMedia(connection, body);
     }
-    const overrides = Object.fromEntries(Object.entries(published).filter(([key, value]) => value !== fields[key].value));
-    await connection.execute(
-      "UPDATE vip_cms_content SET body = ?, revision = revision + 1, updated_by = ? WHERE section = ?",
-      [JSON.stringify(overrides), account.email, section],
-    );
-    await connection.commit();
-  } catch (error) {
-    await connection.rollback();
-    throw error;
-  } finally {
-    connection.release();
+  });
+}
+
+async function readCardUpload(form, key, label) {
+  const file = form.get(key);
+  if (!file || typeof file === "string" || !file.size) return null;
+  if (file.size > maxFile) throw new CmsInputError(`${label}: choose an image up to 4 MB.`);
+  return makeWebp(file, label);
+}
+
+export async function saveShowcaseCard(section, id, form, account) {
+  if (!hasShowcase(section)) throw new CmsInputError("Choose a valid showcase.");
+  const revision = formRevision(form);
+  const isStay = section === "vip-stay";
+  const input = form.get("name");
+  const name = typeof input === "string" ? input.trim() : "";
+  if (!name || name.length > 240) throw new CmsInputError("Enter a name up to 240 characters.");
+
+  let vendors;
+  if (!isStay) {
+    const value = form.get("vendors");
+    if (typeof value !== "string" || value.length > 4000) {
+      throw new CmsInputError("Enter the vendor list in up to 4,000 characters.");
+    }
+    vendors = value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).join("\n");
+    if (!vendors) throw new CmsInputError("Enter at least one vendor name.");
   }
+  const photo = await readCardUpload(form, "photo", "Card photo");
+  const logo = isStay ? await readCardUpload(form, "logo", "Property logo") : null;
+  if (!id && !photo) throw new CmsInputError("Choose a photo for the new card.");
+
+  await writeSection(section, revision, account, async ({ cards }, connection) => {
+    const index = cards.findIndex((card) => card.id === id);
+    if (id && index < 0) throw new CmsInputError("This card is no longer available. Refresh the editor.");
+    const card = { id: id || randomUUID(), name };
+    const current = cards[index];
+    const original = readShowcaseCards(section).find((entry) => entry.id === id);
+    card.photo = photo ? await writeMedia(connection, photo)
+      : form.get("photo-restore") === "on" && original ? original.photo : current.photo;
+    if (isStay) {
+      card.logo = logo ? await writeMedia(connection, logo)
+        : form.get("logo-remove") === "on" ? ""
+        : form.get("logo-restore") === "on" && original ? original.logo : current?.logo ?? "";
+    } else {
+      card.vendors = vendors;
+    }
+    if (current) cards[index] = card;
+    else cards.push(card);
+  });
+}
+
+export async function deleteShowcaseCard(section, id, form, account) {
+  if (!hasShowcase(section)) throw new CmsInputError("Choose a valid showcase.");
+  const revision = formRevision(form);
+  if (form.get("confirm") !== "on") throw new CmsInputError("Confirm that you want to delete this card.");
+  await writeSection(section, revision, account, ({ cards }) => {
+    const index = cards.findIndex((card) => card.id === id);
+    if (index < 0) throw new CmsInputError("This card is no longer available. Refresh the editor.");
+    cards.splice(index, 1);
+  });
 }
 
 export async function getMedia(id) {

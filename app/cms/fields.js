@@ -1,4 +1,4 @@
-import { faqGroups, lifestyleCategories, lifestyleFaqGroups, lifestyleRequirements, partners, propertyQuestions, showcase, vipStayFaqGroups, vipStayProperties, vipStayRequirements } from "../content";
+import { faqGroups, lifestyleFaqGroups, lifestyleRequirements, partners, propertyQuestions, showcase, vipStayFaqGroups, vipStayRequirements } from "../content";
 
 export const sampleBrands = [
   { name: "Arunelle", style: "serif" },
@@ -174,11 +174,6 @@ const vipStay = [
   group("Showcase", {
     showcasePreview: text("Show showcase preview notice", true, "boolean"),
   }),
-  ...vipStayProperties.map(({ name, photo, logo }, index) => group(`Property card ${index + 1}`, {
-    [`property${index}Name`]: text("Property name", name),
-    [`property${index}Photo`]: image("Property photo", photo),
-    [`property${index}Logo`]: image("Property logo", logo),
-  })),
   ...faqContentGroups(vipStayFaqGroups),
 ];
 
@@ -195,11 +190,6 @@ const vipLifestyle = [
     [`requirement${index}Title`, text(`Requirement ${index + 1}`, title)],
     [`requirement${index}Copy`, long(`Requirement ${index + 1} description`, copy)],
   ]))),
-  ...lifestyleCategories.map(([title, key, vendors]) => group(title, {
-    [`${key}Title`]: text("Category name", title),
-    [`${key}Photo`]: image("Category photo", `lifestyle-${key}.webp`),
-    [`${key}Vendors`]: long("Vendor names, one per line", vendors.join("\n")),
-  })),
   ...faqContentGroups(lifestyleFaqGroups),
 ];
 

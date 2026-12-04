@@ -180,6 +180,14 @@
 .cms-fields[open] summary { color: var(--cms-accent-ink); }
 .cms-fields[open] summary .cms-icon { transform: rotate(90deg); color: var(--cms-accent-ink); }
 .cms-fields > div { display: grid; gap: 14px; padding: 2px 15px 15px; }
+.cms-showcase { display: grid; gap: 9px; margin-bottom: 20px; scroll-margin-top: 20px; }
+.cms-showcase .cms-card-header { margin-bottom: 7px; }
+.cms-showcase .cms-fields > summary > span { display: flex; align-items: center; gap: 10px; overflow-wrap: anywhere; }
+.cms-showcase .cms-fields > summary > .cms-icon { flex: none; }
+.cms-card-thumb { flex: none; object-fit: cover; border-radius: 5px; background: var(--cms-background); }
+.cms-showcase-add { background: var(--cms-yellow-soft); }
+.cms-showcase .cms-delete { margin-top: 0; }
+.cms-showcase .cms-delete > summary { padding: 0; color: #9c303b; }
 .cms-image-field { display: flex; align-items: start; flex-wrap: wrap; gap: 12px; }
 .cms-image-field > img { object-fit: contain; border: 1px solid var(--cms-border); border-radius: 8px; background: var(--cms-background); }
 .cms-image-field > div { min-width: 0; flex: 1 1 190px; }

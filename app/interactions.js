@@ -223,6 +223,7 @@ function moveGallery(gallery, direction, behavior) {
 export function Gallery({ className, label, mobileOnly = false, controls = false, children }) {
   const viewport = useRef(null);
   const galleryId = useId();
+  const [canBrowse, setCanBrowse] = useState(false);
   const drag = useRef(null);
   const touchPauseUntil = useRef(0);
 
@@ -237,7 +238,14 @@ export function Gallery({ className, label, mobileOnly = false, controls = false
 
     setInitialPosition();
     mobile.addEventListener("change", setInitialPosition);
-    return () => mobile.removeEventListener("change", setInitialPosition);
+    const observer = controls ? new ResizeObserver(() => {
+      setCanBrowse(gallery.scrollWidth - gallery.clientWidth > 2);
+    }) : null;
+    observer?.observe(gallery);
+    return () => {
+      mobile.removeEventListener("change", setInitialPosition);
+      observer?.disconnect();
+    };
   }, [controls, mobileOnly]);
 
   useEffect(() => {
@@ -326,7 +334,7 @@ export function Gallery({ className, label, mobileOnly = false, controls = false
 
   return (
     <>
-      <div className="gallery-controls">
+      <div className="gallery-controls" hidden={!canBrowse}>
         {[-1, 1].map((direction) => (
           <button type="button" key={direction} aria-controls={galleryId}
             aria-label={direction < 0 ? "Previous category" : "Next category"}

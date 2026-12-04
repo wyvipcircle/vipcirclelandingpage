@@ -5,6 +5,7 @@ import { readSection } from "../cms/store";
 import { publish } from "./actions";
 import { Dashboard, Icon } from "./dashboard";
 import { AdminForm } from "./form";
+import { ShowcaseEditor } from "./showcase";
 
 function ContentField({ name, field, value }) {
   if (field.kind === "image") {
@@ -42,7 +43,7 @@ export default async function AdminPage({ searchParams }) {
   const query = await searchParams;
   const current = typeof query.section === "string" && Object.hasOwn(cmsSections, query.section) ? query.section : "home";
   const { title, path, groups } = cmsSections[current];
-  const { values, revision } = await readSection(current);
+  const { values, revision, cards } = await readSection(current);
   const preview = Object.entries(groups[0].fields).find(([name, field]) => field.kind === "image" && values[name]);
 
   return (
@@ -57,6 +58,7 @@ export default async function AdminPage({ searchParams }) {
         </Link>
       </header>
       {query.saved === "1" && <p role="status" className="cms-success cms-notice">Published. The website now shows the updated content.</p>}
+      {cards !== null && <ShowcaseEditor section={current} revision={revision} cards={cards} notice={query.cardSaved} />}
       <div className="cms-content-grid">
         <section className="cms-card cms-editor" aria-labelledby="editor-title">
           <div className="cms-card-header">

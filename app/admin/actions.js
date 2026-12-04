@@ -8,7 +8,7 @@ import {
 } from "../cms/auth";
 import { cmsSections } from "../cms/fields";
 import { validPassword } from "../cms/password.mjs";
-import { CmsInputError, publishSection } from "../cms/store";
+import { CmsInputError, deleteShowcaseCard, publishSection, saveShowcaseCard } from "../cms/store";
 
 function serviceError(operation, error) {
   console.error("VIPCIRCLE CMS", operation, error.code || error.name);
@@ -45,12 +45,36 @@ export async function publish(section, _previous, form) {
   }
 
   if (section === "footer") {
-    for (const path of ["/", "/about-us", "/faq"]) revalidatePath(path);
+    for (const path of new Set(Object.values(cmsSections).map(({ path }) => path.split("#")[0]))) revalidatePath(path);
   } else {
     revalidatePath(cmsSections[section].path.split("#")[0]);
     if (section === "faq") revalidatePath("/");
   }
   redirect(`/admin?section=${section}&saved=1`);
+}
+
+export async function publishCard(section, id, _previous, form) {
+  const user = await requireSession();
+  try {
+    await saveShowcaseCard(section, id, form, user);
+  } catch (error) {
+    if (error instanceof CmsInputError) return { error: error.message };
+    return serviceError("publish card", error);
+  }
+  revalidatePath(cmsSections[section].path);
+  redirect(`/admin?section=${section}&cardSaved=${id ? "updated" : "added"}#showcase-cards`);
+}
+
+export async function removeCard(section, id, _previous, form) {
+  const user = await requireSession();
+  try {
+    await deleteShowcaseCard(section, id, form, user);
+  } catch (error) {
+    if (error instanceof CmsInputError) return { error: error.message };
+    return serviceError("delete card", error);
+  }
+  revalidatePath(cmsSections[section].path);
+  redirect(`/admin?section=${section}&cardSaved=deleted#showcase-cards`);
 }
 
 function staffError(operation, error) {

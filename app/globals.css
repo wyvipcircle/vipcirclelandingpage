@@ -298,6 +298,7 @@ a.world-card:hover { transform: translateY(-4px); background: #2c2618; }
 .stay-card figcaption { position: absolute; inset: auto 6% 6%; font-size: clamp(1.02rem, 1.7vw, 1.5rem); font-weight: 650; }
 .stay-gallery:focus-visible { outline-color: #ffdc77; }
 .gallery-controls { display: flex; justify-content: flex-end; gap: 8px; margin: 22px 0 10px; }
+.gallery-controls[hidden] { display: none; }
 .gallery-controls button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #ffffff5c; border-radius: 50%; color: #fff; background: transparent; }
 .gallery-controls button:hover { background: #ffffff20; }
 .gallery-controls button:focus-visible, .lifestyle-gallery:focus-visible { outline-color: #ffdc77; }
