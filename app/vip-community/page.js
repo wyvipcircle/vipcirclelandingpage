@@ -32,7 +32,7 @@ export default async function VipCommunityPage() {
           {community.showcaseCards.length === 0 && <p className="section-description">Creator profiles are coming soon.</p>}
         </div>
         {community.showcaseCards.length > 0 && (
-          <Gallery className="lifestyle-gallery community-gallery" label="Featured creators" controls>
+          <Gallery className="lifestyle-gallery community-gallery" label="Featured creators">
             {community.showcaseCards.map(({ id, name, specialty, photo, profileUrl }) => {
               const words = name.trim().split(/\s+/);
               const initials = words.length > 1 ? words[0][0] + words.at(-1)[0] : words[0].slice(0, 2);
@@ -44,7 +44,10 @@ export default async function VipCommunityPage() {
                     <p>{specialty}</p>
                     {profileUrl && (
                       <a href={profileUrl} target="_blank" rel="noopener noreferrer" aria-label={`View profile for ${name}`}>
-                        View profile <span aria-hidden="true">↗</span>
+                        View profile
+                        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                          <path d="M5 15 15 5m-7 0h7v7" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
                       </a>
                     )}
                   </div>

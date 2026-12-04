@@ -232,7 +232,7 @@ section[id] { scroll-margin-top: 20px; }
 .gallery.audience-grid { display: grid; overflow: visible; cursor: auto; }
 
 .creator-gallery { --card-width: clamp(255px, 26.35vw, 450px); --gallery-gap: clamp(15px, 1.68vw, 28px); margin-top: 62px; }
-.creator-card { position: relative; isolation: isolate; flex: 0 0 var(--card-width); aspect-ratio: 380 / 576; overflow: hidden; border-radius: 12px; scroll-snap-align: center; user-select: none; background: #545a4e; color: #fff; }
+.creator-card { position: relative; isolation: isolate; flex: 0 0 var(--card-width); aspect-ratio: 380 / 576; overflow: hidden; border-radius: 12px; scroll-snap-align: start; user-select: none; background: #545a4e; color: #fff; }
 .card-photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; pointer-events: none; transition: transform .5s ease; }
 .creator-card::after { position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 49%, rgb(0 0 0 / .69)); content: ""; }
 .creator-card:hover .card-photo { transform: scale(1.035); }
@@ -298,14 +298,8 @@ section[id] { scroll-margin-top: 20px; }
 .stay-card-logo { width: 66%; height: 28%; object-fit: contain; filter: brightness(0) invert(1) drop-shadow(0 2px 7px #0006); }
 .stay-card figcaption { position: absolute; inset: auto 6% 6%; font-size: clamp(1.02rem, 1.7vw, 1.5rem); font-weight: 650; }
 .stay-gallery:focus-visible { outline-color: #ffdc77; }
-.gallery-controls { display: flex; justify-content: flex-end; gap: 8px; margin: 22px 0 10px; }
-.gallery-controls[hidden] { display: none; }
-.gallery-controls button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #ffffff5c; border-radius: 50%; color: #fff; background: transparent; }
-.gallery-controls button:hover { background: #ffffff20; }
-.gallery-controls button:focus-visible, .lifestyle-gallery:focus-visible { outline-color: #ffdc77; }
-.gallery-controls svg { width: 20px; }
-.gallery-controls button:first-child svg { transform: rotate(180deg); }
-.gallery.lifestyle-gallery { --gallery-gap: clamp(12px, 1.7vw, 24px); justify-content: start; scroll-snap-type: x mandatory; }
+.lifestyle-gallery:focus-visible { outline-color: #ffdc77; }
+.gallery.lifestyle-gallery { --gallery-gap: clamp(12px, 1.7vw, 24px); justify-content: start; margin-top: clamp(22px, 3vw, 40px); scroll-snap-type: x mandatory; }
 .gallery.lifestyle-gallery.is-dragging { scroll-snap-type: none; }
 .lifestyle-card { flex: 0 0 clamp(235px, 27vw, 370px); min-width: 0; overflow: hidden; scroll-snap-align: start; border-radius: 16px; background: #352b21; }
 .lifestyle-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #514535; }
@@ -500,7 +494,6 @@ section[id] { scroll-margin-top: 20px; }
     width: 100%;
     gap: 13px;
     margin-top: 25px;
-    padding-inline-end: calc(100% - var(--gutter) - var(--audience-card-width));
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     cursor: grab;
@@ -514,7 +507,6 @@ section[id] { scroll-margin-top: 20px; }
   .gallery { justify-content: start; padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
   .program-about { grid-template-columns: 1fr; }
   :is(.stay-showcase, .lifestyle-showcase) { padding-inline: 0; border-radius: 20px; }
-  .lifestyle-showcase .gallery-controls { margin-inline: var(--gutter); }
   .lifestyle-card { flex-basis: clamp(205px, 67vw, 290px); }
   .lifestyle-card-copy { padding: 16px; }
   .community-event-grid { grid-template-columns: 1fr; margin-top: 25px; }
@@ -522,7 +514,6 @@ section[id] { scroll-margin-top: 20px; }
   .gallery.stay-gallery {
     --stay-card-width: clamp(185px, 66vw, 300px);
     display: flex;
-    padding-inline-end: calc(100% - var(--gutter) - var(--stay-card-width));
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     cursor: grab;
@@ -530,7 +521,6 @@ section[id] { scroll-margin-top: 20px; }
   .gallery.stay-gallery.is-dragging { cursor: grabbing; scroll-snap-type: none; }
   .stay-card { flex: 0 0 var(--stay-card-width); scroll-snap-align: start; }
   .creator-gallery { --card-width: clamp(182px, 56vw, 280px); --gallery-gap: 12px; margin-top: 26px; }
-  .creator-card { scroll-snap-align: start; }
   .creator-card figcaption { inset: auto 14px 18px; font-size: .9375rem; }
   .social-marks { top: 13px; left: 13px; gap: 8px; padding: 6px 10px; }
   .onboarding { border-radius: 24px; }

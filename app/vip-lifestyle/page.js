@@ -32,7 +32,7 @@ export default async function VipLifestylePage() {
           <h2 id="lifestyle-showcase-title">VIP Lifestyle <em>Showcase</em></h2>
           <p className="section-description">Browse the vendor directory for stays at Uluviu Villa. Confirm availability with the provider.</p>
         </div>
-        <Gallery className="lifestyle-gallery" label="VIP Lifestyle vendor categories" controls>
+        <Gallery className="lifestyle-gallery" label="VIP Lifestyle vendor categories">
           {cards.map(({ id, name, photo, vendors }) => (
             <article className="lifestyle-card" key={id}>
               <img src={photo} alt="" loading="lazy" />

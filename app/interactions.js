@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { Children, cloneElement, createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { submitApplication } from "./application-actions";
 import { ApplicationFields } from "./application-fields";
@@ -218,95 +218,92 @@ function moveGallery(gallery, direction, behavior) {
   gallery.scrollBy({ left: direction * step, behavior });
 }
 
-export function Gallery({ className, label, mobileOnly = false, controls = false, children }) {
+export function Gallery({ className, label, mobileOnly = false, children }) {
   const viewport = useRef(null);
-  const galleryId = useId();
-  const [canBrowse, setCanBrowse] = useState(false);
   const drag = useRef(null);
-  const touchPauseUntil = useRef(0);
+  const pauseUntil = useRef(0);
+  const [copyCount, setCopyCount] = useState(0);
+  const cards = Children.toArray(children);
+  const cardCount = cards.length;
 
   useLayoutEffect(() => {
     const gallery = viewport.current;
     const mobile = window.matchMedia("(max-width: 760px)");
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    function setInitialPosition() {
-      gallery.scrollLeft = controls || mobile.matches ? 0 : (gallery.scrollWidth - gallery.clientWidth) / 2;
-      if (mobileOnly) gallery.tabIndex = mobile.matches ? 0 : -1;
+    function measure() {
+      const first = gallery.firstElementChild?.getBoundingClientRect();
+      const last = gallery.children[cardCount - 1]?.getBoundingClientRect();
+      const styles = getComputedStyle(gallery);
+      const gap = parseFloat(styles.columnGap) || 0;
+      const width = gallery.clientWidth - parseFloat(styles.paddingLeft) - parseFloat(styles.paddingRight);
+      const scrollable = first && last && (!mobileOnly || mobile.matches) && last.right - first.left > width + 1;
+      gallery.tabIndex = scrollable ? 0 : -1;
+      setCopyCount(scrollable && !motion.matches ? Math.min(cardCount, Math.ceil((width + gap) / (first.width + gap))) : 0);
     }
 
-    setInitialPosition();
-    mobile.addEventListener("change", setInitialPosition);
-    const observer = controls ? new ResizeObserver(() => {
-      setCanBrowse(gallery.scrollWidth - gallery.clientWidth > 2);
-    }) : null;
-    observer?.observe(gallery);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(gallery);
+    mobile.addEventListener("change", measure);
+    motion.addEventListener("change", measure);
     return () => {
-      mobile.removeEventListener("change", setInitialPosition);
-      observer?.disconnect();
+      observer.disconnect();
+      mobile.removeEventListener("change", measure);
+      motion.removeEventListener("change", measure);
     };
-  }, [controls, mobileOnly]);
+  }, [cardCount, mobileOnly]);
 
   useEffect(() => {
+    if (!copyCount) return;
     const gallery = viewport.current;
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let direction = 1;
-
     const interval = window.setInterval(() => {
-      const end = gallery.scrollWidth - gallery.clientWidth;
-      if (
-        end <= 2 ||
-        motion.matches ||
-        document.hidden ||
-        drag.current ||
-        performance.now() < touchPauseUntil.current ||
-        gallery.matches(":focus-within")
-      ) return;
-
-      if (gallery.scrollLeft >= end - 2) direction = -1;
-      if (gallery.scrollLeft <= 2) direction = 1;
-      moveGallery(gallery, direction, "smooth");
+      if (document.hidden || drag.current || performance.now() < pauseUntil.current ||
+        gallery.matches(":focus-within")) return;
+      moveGallery(gallery, 1, "smooth");
     }, GALLERY_INTERVAL);
 
     return () => window.clearInterval(interval);
-  }, []);
+  }, [copyCount]);
+
+  function pauseAfterInteraction() {
+    pauseUntil.current = performance.now() + GALLERY_INTERVAL;
+  }
 
   function stopDrag(event) {
     if (drag.current?.id !== event.pointerId) return;
     drag.current = null;
     event.currentTarget.classList.remove("is-dragging");
-  }
-
-  function pauseAfterInteraction() {
-    touchPauseUntil.current = performance.now() + GALLERY_INTERVAL;
-  }
-
-  function browse(direction) {
-    const gallery = viewport.current;
-    const end = gallery.scrollWidth - gallery.clientWidth;
-    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
     pauseAfterInteraction();
-    if (direction > 0 && gallery.scrollLeft >= end - 2) gallery.scrollTo({ left: 0, behavior });
-    else if (direction < 0 && gallery.scrollLeft <= 2) gallery.scrollTo({ left: end, behavior });
-    else moveGallery(gallery, direction, behavior);
   }
 
-  const track = (
+  return (
     <div
       className={`gallery ${className}`}
-      id={controls ? galleryId : undefined}
       role="region"
       aria-label={label}
-      tabIndex={mobileOnly ? -1 : 0}
+      tabIndex={-1}
       ref={viewport}
+      onScroll={(event) => {
+        const gallery = event.currentTarget;
+        const nextCopy = gallery.children[cardCount];
+        if (!nextCopy || drag.current || nextCopy.offsetWidth === 0) return;
+        const loopStart = nextCopy.getBoundingClientRect().left - gallery.firstElementChild.getBoundingClientRect().left;
+        // Both positions show the same cards, so the reset is invisible.
+        if (gallery.scrollLeft >= loopStart - 1) {
+          gallery.scrollTo({ left: Math.max(0, gallery.scrollLeft - loopStart), behavior: "instant" });
+        }
+      }}
       onKeyDown={(event) => {
         if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
         if (event.currentTarget.scrollWidth <= event.currentTarget.clientWidth) return;
         event.preventDefault();
         const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+        pauseAfterInteraction();
         moveGallery(event.currentTarget, event.key === "ArrowLeft" ? -1 : 1, behavior);
       }}
       onPointerDown={(event) => {
-        if (event.pointerType !== "mouse" || event.button !== 0) return;
+        if (event.pointerType !== "mouse" || event.button !== 0 || event.target.closest("a, button")) return;
         const gallery = event.currentTarget;
         if (gallery.scrollWidth <= gallery.clientWidth) return;
         drag.current = { id: event.pointerId, x: event.clientX, left: gallery.scrollLeft };
@@ -320,31 +317,15 @@ export function Gallery({ className, label, mobileOnly = false, controls = false
       onLostPointerCapture={stopDrag}
       onPointerUp={stopDrag}
       onPointerCancel={stopDrag}
-      onTouchStart={() => { touchPauseUntil.current = Infinity; }}
+      onTouchStart={() => { pauseUntil.current = Infinity; }}
       onTouchEnd={pauseAfterInteraction}
       onTouchCancel={pauseAfterInteraction}
     >
-      {children}
+      {cards}
+      {cards.slice(0, copyCount).map((card) => cloneElement(card, {
+        key: `copy-${card.key}`, inert: true, "aria-hidden": true, "data-gallery-copy": "",
+      }))}
     </div>
-  );
-
-  if (!controls) return track;
-
-  return (
-    <>
-      <div className="gallery-controls" hidden={!canBrowse}>
-        {[-1, 1].map((direction) => (
-          <button type="button" key={direction} aria-controls={galleryId}
-            aria-label={direction < 0 ? "Previous category" : "Next category"}
-            onClick={() => browse(direction)}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-              <path d="M4 12h15m-6-6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
-        ))}
-      </div>
-      {track}
-    </>
   );
 }
 
