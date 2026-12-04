@@ -127,11 +127,36 @@ export function InterestProvider({ children }) {
 
 export function Header({ current }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [circleOpen, setCircleOpen] = useState(false);
+  const header = useRef(null);
+  const circleMenu = useRef(null);
+  const circleButton = useRef(null);
   const menuButton = useRef(null);
+  const circleId = useId();
+
+  function closeNavigation() {
+    setCircleOpen(false);
+    setMenuOpen(false);
+  }
+
+  useEffect(() => {
+    if (!circleOpen && !menuOpen) return;
+    function dismiss(event) {
+      if (!header.current.contains(event.target)) closeNavigation();
+      else if (!circleMenu.current.contains(event.target)) setCircleOpen(false);
+    }
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, [circleOpen, menuOpen]);
+
   return (
-    <header className="header" onKeyDown={(event) => {
-      if (menuOpen && event.key === "Escape") {
-        setMenuOpen(false);
+    <header ref={header} className="header" onKeyDown={(event) => {
+      if (event.key !== "Escape") return;
+      if (circleOpen) {
+        setCircleOpen(false);
+        circleButton.current.focus();
+      } else if (menuOpen) {
+        closeNavigation();
         menuButton.current.focus();
       }
     }}>
@@ -140,17 +165,41 @@ export function Header({ current }) {
       </Link>
       <button className="menu-toggle" type="button" aria-label={menuOpen ? "Close menu" : "Open menu"}
         aria-expanded={menuOpen} aria-controls="primary-navigation" ref={menuButton}
-        onClick={() => setMenuOpen(!menuOpen)}>
+        onClick={() => menuOpen ? closeNavigation() : setMenuOpen(true)}>
         <span aria-hidden="true" />
       </button>
       <nav className={`primary-nav${menuOpen ? " is-open" : ""}`} id="primary-navigation" aria-label="Main navigation">
         <ul>
-          {navigation.map(({ href, label }) => (
-            <li key={href}>
-              <Link href={href} aria-current={current === href ? "page" : undefined} onClick={() => setMenuOpen(false)}>
-                {label}
-              </Link>
-            </li>
+          {navigation.map(({ href, label, items }) => (
+            items ? (
+              <li className="circle-nav" key={label} ref={circleMenu} onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) setCircleOpen(false);
+              }}>
+                <button type="button" className="circle-toggle" ref={circleButton}
+                  aria-expanded={circleOpen} aria-controls={circleId}
+                  data-current={items.some((item) => item.href === current) || undefined}
+                  onClick={() => setCircleOpen(!circleOpen)}>
+                  {label}<span className="circle-chevron" aria-hidden="true" />
+                </button>
+                <ul className="circle-nav-list" id={circleId} hidden={!circleOpen}>
+                  {items.map((item) => (
+                    <li key={item.icon}>
+                      {item.href ? (
+                        <Link href={item.href} aria-current={item.href === current ? "page" : undefined} onClick={closeNavigation}>VIP {item.name}</Link>
+                      ) : (
+                        <span className="circle-coming">VIP {item.name}<small>Coming soon</small></span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ) : (
+              <li key={href}>
+                <Link href={href} aria-current={current === href ? "page" : undefined} onClick={closeNavigation}>
+                  {label}
+                </Link>
+              </li>
+            )
           ))}
         </ul>
         <div className="mobile-partner">

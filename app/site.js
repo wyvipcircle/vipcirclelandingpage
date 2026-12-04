@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getContent } from "./cms/store";
-import { worlds } from "./content";
+import { circleWorlds, worlds } from "./content";
 import { Arrow, Header, InterestButton, InterestProvider } from "./interactions";
 
 export function Join({ intent = "circle", children, secondary = false, arrow = false }) {
@@ -11,13 +11,13 @@ export function Join({ intent = "circle", children, secondary = false, arrow = f
   );
 }
 
-export function Hero({ variant, heading, description, children, image }) {
+export function Hero({ variant, label = variant === "faq" ? "FAQ" : undefined, heading, description, children, image }) {
   return (
     <section className={`hero hero-${variant}`} id="home" aria-labelledby="hero-title">
       <div className="hero-art"><img src={image} alt="" fetchPriority="high" /></div>
-      <Header current={{ home: "/", about: "/about-us", faq: "/faq" }[variant]} />
+      <Header current={{ home: "/", about: "/about-us", faq: "/faq", "vip-stay": "/vip-stay" }[variant]} />
       <div className="hero-copy">
-        {variant === "faq" && <p className="eyebrow">FAQ</p>}
+        {label && <p className="eyebrow">{label}</p>}
         <h1 id="hero-title">{heading}</h1>
         <p className="hero-description">{description}</p>
         {children && <div className="hero-actions">{children}</div>}
@@ -105,7 +105,7 @@ function Footer({ content }) {
         <nav aria-label="Ecosystem">
           <h2>Ecosystem</h2>
           <ul>
-            {[worlds[1], worlds[2], worlds[0], worlds[3], worlds[4]].map(({ name, soon, href }) => (
+            {circleWorlds.map(({ name, href }) => (
               <li key={name}>{href ? <Link href={href}>VIP {name}</Link> : <>VIP {name} <span className="soon">Coming soon</span></>}</li>
             ))}
           </ul>

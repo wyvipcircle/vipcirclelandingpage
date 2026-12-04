@@ -1,11 +1,3 @@
-export const navigation = [
-  { label: "Homepage", href: "/" },
-  { label: "How It Works", href: "/#how-it-works" },
-  { label: "About Us", href: "/about-us" },
-  { label: "Experiences", href: "/#experiences" },
-  { label: "FAQ", href: "/faq" },
-];
-
 export const partners = [
   { name: "Panorama Landscape Hotel Tahko", image: "panorama.webp", width: 230 },
   { name: "V8 Hotel Motorworld Region Stuttgart", image: "v8-hotel.webp", width: 163 },
@@ -115,11 +107,45 @@ export const faqGroups = [
 
 export const worlds = [
   { name: "Community", icon: "community", text: "Where creators, travelers, and like-minded people connect.", soon: true },
-  { name: "Stay", icon: "stay", text: "Extraordinary places to stay and discover.", href: "/#for-properties" },
+  { name: "Stay", icon: "stay", text: "Extraordinary places to stay and discover.", href: "/vip-stay" },
   { name: "Lifestyle", icon: "lifestyle", text: "A curated world of wellness, fitness, dining, and unique experiences.", href: "/#experiences" },
   { name: "Pass", icon: "pass", text: "Your gateway to exclusive experiences and privileges.", soon: true },
   { name: "Score", icon: "score", text: "Every experience brings you closer to your next privilege.", soon: true },
 ];
+
+export const circleWorlds = ["stay", "lifestyle", "community", "pass", "score"]
+  .map((icon) => worlds.find((world) => world.icon === icon));
+
+export const navigation = [
+  { label: "Homepage", href: "/" },
+  { label: "How It Works", href: "/#how-it-works" },
+  { label: "About Us", href: "/about-us" },
+  { label: "Our Circle", items: circleWorlds },
+  { label: "FAQ", href: "/faq" },
+];
+
+export const vipStayRequirements = [
+  ["Operate a stay in Bali", "Apply with a villa, hotel, or resort and a point of contact for your property."],
+  ["Prepare your property details", "Have current photos, room or villa details, and a way for guests to book directly with you."],
+  ["Agree on how referrals work", "Be open to working with travel creators and reviewing the booking, tracking, and commission terms together."],
+];
+
+export const vipStayProperties = [
+  { name: "Villa Palem", photo: "villa-palem.webp", logo: "villa-palem-logo.webp" },
+  { name: "Uluviu", photo: "uluviu.webp", logo: "uluviu-logo.webp" },
+  { name: "Nor Hood", photo: "nor-hood.webp", logo: "nor-hood-logo.webp" },
+];
+
+export const vipStayFaqGroups = [{
+  title: "VIP Stay",
+  items: [
+    qa("Who can apply to VIP Stay?", "Villa, hotel, and resort operators in Bali can apply. The VIPCIRCLE team reviews each application and gets in touch about next steps."),
+    propertyQuestions[0],
+    propertyQuestions[2],
+    qa("How do guests book a VIP Stay?", "Travelers can discover properties through creator recommendations and follow the property’s booking link. Rates, availability, and booking confirmation come from the property."),
+    qa("How do I apply with my property?", "Select “List your property” and share your property name, contact details, location, and property type. Add your booking website if you have one."),
+  ],
+}];
 
 export const interestOptions = {
   circle: { title: "Join the Circle", description: "Choose how you’d like to join VIPCIRCLE." },

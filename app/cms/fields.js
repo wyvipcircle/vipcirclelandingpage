@@ -1,4 +1,4 @@
-import { faqGroups, partners, propertyQuestions, showcase } from "../content";
+import { faqGroups, partners, propertyQuestions, showcase, vipStayFaqGroups, vipStayProperties, vipStayRequirements } from "../content";
 
 export const sampleBrands = [
   { name: "Arunelle", style: "serif" },
@@ -132,14 +132,8 @@ function faqKey(item, groupIndex, index) {
   return shared >= 0 ? `partnership${shared}` : `q${groupIndex}item${index}`;
 }
 
-const faq = [
-  group("Hero", {
-    heroTitle: text("Heading before highlighted words", "Questions,"),
-    heroAccent: text("Highlighted words", "answered"),
-    heroDescription: long("Description", faqCopy[0]),
-    heroImage: image("Hero image", "faq-party.webp"),
-  }),
-  ...faqGroups.map(({ title, items }, groupIndex) => group(title, Object.fromEntries(
+function faqContentGroups(groups) {
+  return groups.map(({ title, items }, groupIndex) => group(title, Object.fromEntries(
     items.flatMap((item, index) => {
       const key = faqKey(item, groupIndex, index);
       return [
@@ -149,7 +143,43 @@ const faq = [
         ]),
       ];
     }),
-  ))),
+  )));
+}
+
+const faq = [
+  group("Hero", {
+    heroTitle: text("Heading before highlighted words", "Questions,"),
+    heroAccent: text("Highlighted words", "answered"),
+    heroDescription: long("Description", faqCopy[0]),
+    heroImage: image("Hero image", "faq-party.webp"),
+  }),
+  ...faqContentGroups(faqGroups),
+];
+
+const vipStay = [
+  group("Hero", {
+    heroTitle: text("Heading before highlighted words", "Exceptional stays."),
+    heroAccent: text("Highlighted words", "Discovered through creators."),
+    heroDescription: long("Description", "VIP Stay connects Bali’s villas, hotels, and resorts with travel creators who help guests find and book their next stay."),
+    heroImage: image("Hero image", "villa-palem.webp"),
+  }),
+  group("About VIP Stay", heading("about", "About VIP Stay", "From a creator’s recommendation", "to a direct booking.",
+    "Creators introduce their audiences to participating properties through stories, videos, and tracked links. Guests book directly with the property, and qualifying referrals are tracked under the partnership terms.")),
+  group("Property requirements", {
+    ...Object.fromEntries(vipStayRequirements.flatMap(([title, copy], index) => [
+      [`requirement${index}Title`, text(`Requirement ${index + 1}`, title)],
+      [`requirement${index}Copy`, long(`Requirement ${index + 1} description`, copy)],
+    ])),
+  }),
+  group("Showcase", {
+    showcasePreview: text("Show showcase preview notice", true, "boolean"),
+  }),
+  ...vipStayProperties.map(({ name, photo, logo }, index) => group(`Property card ${index + 1}`, {
+    [`property${index}Name`]: text("Property name", name),
+    [`property${index}Photo`]: image("Property photo", photo),
+    [`property${index}Logo`]: image("Property logo", logo),
+  })),
+  ...faqContentGroups(vipStayFaqGroups),
 ];
 
 export function applyFaqContent(groups, values) {
@@ -187,6 +217,7 @@ export const cmsSections = {
     })),
   ] },
   about: { title: "About Us", path: "/about-us", groups: about },
+  "vip-stay": { title: "VIP Stay", path: "/vip-stay", groups: vipStay },
   faq: { title: "FAQ", path: "/faq", groups: faq },
   footer: { title: "Footer", path: "/", groups: [
     group("Contact and brand", {
