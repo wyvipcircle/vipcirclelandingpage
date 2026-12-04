@@ -11,11 +11,14 @@ export function Join({ intent = "circle", children, secondary = false, arrow = f
   );
 }
 
-export function Hero({ variant, label = variant === "faq" ? "FAQ" : undefined, heading, description, children, image }) {
+export function Hero({
+  variant, current = { home: "/", about: "/about-us", faq: "/faq", "vip-stay": "/vip-stay", "vip-lifestyle": "/vip-lifestyle" }[variant],
+  label = variant === "faq" ? "FAQ" : undefined, heading, description, children, image,
+}) {
   return (
     <section className={`hero hero-${variant}`} id="home" aria-labelledby="hero-title">
       <div className="hero-art"><img src={image} alt="" fetchPriority="high" /></div>
-      <Header current={{ home: "/", about: "/about-us", faq: "/faq", "vip-stay": "/vip-stay", "vip-lifestyle": "/vip-lifestyle" }[variant]} />
+      <Header current={current} />
       <div className="hero-copy">
         {label && <p className="eyebrow">{label}</p>}
         <h1 id="hero-title">{heading}</h1>
@@ -73,22 +76,24 @@ export function Ecosystem() {
     <div className="ecosystem">
       <div className="orbit" aria-hidden="true"><i /><i /><i /><i /><i /></div>
       <div className="ecosystem-center" aria-hidden="true"><span className="brand-mark" /></div>
-      {worlds.map(({ name, icon, text, soon, href }, index) => {
-        const Card = href ? Link : "div";
-        return (
-          <Card key={name} href={href} className={`world-card world-${icon}`}>
-            <div className="world-top">
-              <span className="world-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icons[icon]} /></svg>
-              </span>
-              {soon && <span className="soon">Coming soon</span>}
-              <span className="world-number" aria-hidden="true">0{index + 1}</span>
-            </div>
-            <h3>VIP <em>{name}</em></h3>
-            <p>{text}</p>
-          </Card>
-        );
-      })}
+      {worlds.map(({ name, icon, text, soon, href }) => (
+        <Link key={name} href={href} className={`world-card world-${icon}`}
+          aria-label={`Explore VIP ${name}${soon ? " (Coming soon)" : ""}`}>
+          <div className="world-top">
+            <span className="world-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icons[icon]} /></svg>
+            </span>
+            {soon && <span className="soon">Coming soon</span>}
+            <span className="world-open" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 10h11m-4-4 4 4-4 4" />
+              </svg>
+            </span>
+          </div>
+          <h3>VIP <em>{name}</em></h3>
+          <p>{text}</p>
+        </Link>
+      ))}
     </div>
   );
 }
@@ -128,8 +133,8 @@ function Footer({ content }) {
         <nav aria-label="Ecosystem">
           <h2>Ecosystem</h2>
           <ul>
-            {circleWorlds.map(({ name, href }) => (
-              <li key={name}>{href ? <Link href={href}>VIP {name}</Link> : <>VIP {name} <span className="soon">Coming soon</span></>}</li>
+            {circleWorlds.map(({ name, href, soon }) => (
+              <li key={name}><Link href={href}>VIP {name}{soon && <span className="soon">Coming soon</span>}</Link></li>
             ))}
           </ul>
         </nav>

@@ -106,11 +106,11 @@ export const faqGroups = [
 ];
 
 export const worlds = [
-  { name: "Community", icon: "community", text: "Where creators, travelers, and like-minded people connect.", soon: true },
+  { name: "Community", icon: "community", text: "Where creators, travelers, and like-minded people connect.", href: "/vip-community", soon: true },
   { name: "Stay", icon: "stay", text: "Extraordinary places to stay and discover.", href: "/vip-stay" },
   { name: "Lifestyle", icon: "lifestyle", text: "A curated world of wellness, fitness, dining, and unique experiences.", href: "/vip-lifestyle" },
-  { name: "Pass", icon: "pass", text: "Your gateway to exclusive experiences and privileges.", soon: true },
-  { name: "Score", icon: "score", text: "Every experience brings you closer to your next privilege.", soon: true },
+  { name: "Pass", icon: "pass", text: "Your gateway to exclusive experiences and privileges.", href: "/vip-pass", soon: true },
+  { name: "Score", icon: "score", text: "Every experience brings you closer to your next privilege.", href: "/vip-score", soon: true },
 ];
 
 export const circleWorlds = ["stay", "lifestyle", "community", "pass", "score"]

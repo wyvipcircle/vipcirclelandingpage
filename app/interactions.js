@@ -184,11 +184,9 @@ export function Header({ current }) {
                 <ul className="circle-nav-list" id={circleId} hidden={!circleOpen}>
                   {items.map((item) => (
                     <li key={item.icon}>
-                      {item.href ? (
-                        <Link href={item.href} aria-current={item.href === current ? "page" : undefined} onClick={closeNavigation}>VIP {item.name}</Link>
-                      ) : (
-                        <span className="circle-coming">VIP {item.name}<small>Coming soon</small></span>
-                      )}
+                      <Link href={item.href} aria-current={item.href === current ? "page" : undefined} onClick={closeNavigation}>
+                        VIP {item.name}{item.soon && <small>Coming soon</small>}
+                      </Link>
                     </li>
                   ))}
                 </ul>
