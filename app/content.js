@@ -108,7 +108,7 @@ export const faqGroups = [
 export const worlds = [
   { name: "Community", icon: "community", text: "Where creators, travelers, and like-minded people connect.", soon: true },
   { name: "Stay", icon: "stay", text: "Extraordinary places to stay and discover.", href: "/vip-stay" },
-  { name: "Lifestyle", icon: "lifestyle", text: "A curated world of wellness, fitness, dining, and unique experiences.", href: "/#experiences" },
+  { name: "Lifestyle", icon: "lifestyle", text: "A curated world of wellness, fitness, dining, and unique experiences.", href: "/vip-lifestyle" },
   { name: "Pass", icon: "pass", text: "Your gateway to exclusive experiences and privileges.", soon: true },
   { name: "Score", icon: "score", text: "Every experience brings you closer to your next privilege.", soon: true },
 ];
@@ -144,6 +144,35 @@ export const vipStayFaqGroups = [{
     propertyQuestions[2],
     qa("How do guests book a VIP Stay?", "Travelers can discover properties through creator recommendations and follow the property’s booking link. Rates, availability, and booking confirmation come from the property."),
     qa("How do I apply with my property?", "Select “List your property” and share your property name, contact details, location, and property type. Add your booking website if you have one."),
+  ],
+}];
+
+export const lifestyleCategories = [
+  ["Photography & Videography", "photography", ["Bali Photo Spot", "BaliLens", "Senjalight"]],
+  ["Restaurants & Private Dining", "dining", ["myCHEF", "di Mare at Karma Kandara", "Gooseberry"]],
+  ["Excursions", "excursions", ["Parahu", "Manta Snorkeling Penida", "Ubud Bali Rafting"]],
+  ["Tours & Guides", "tours", ["Bali Golden Tour", "Explore Bali with Made", "BaliTours"]],
+  ["Surf", "surf", ["Dreamland Surf School", "Froggy Surf School", "Uluwatu Surf School"]],
+  ["Nightlife & Events", "nightlife", ["FINNS Beach Club", "Ulu Cliffhouse", "Savaya Bali"]],
+  ["Spa & Massage", "spa", ["Rika Spa", "Laniakea Spa", "Spring Spa Uluwatu"]],
+  ["Yoga", "yoga", ["BaliPrivateYoga", "Alchemy Yoga & Meditation Center", "Morning Light Yoga"]],
+  ["Gyms", "fitness", ["Bambu Fitness", "360 Move Uluwatu", "Jaya Gym"]],
+  ["Coworking", "coworking", ["BWORK Uluwatu", "The Space Bali", "Uluwatu Hub"]],
+];
+
+export const lifestyleRequirements = [
+  ["Serve guests in Bali", "Offer a local experience or service and share where guests can find you."],
+  ["Describe what guests can book", "Share your service, what’s included, and how guests can check availability."],
+  ["Be ready to discuss referrals", "Tell us how you handle bookings so we can discuss how referrals would work for your business."],
+];
+
+export const lifestyleFaqGroups = [{
+  title: "VIP Lifestyle",
+  items: [
+    qa("What can I find through VIP Lifestyle?", "Explore local vendors for private dining, surf lessons, spa treatments, guided tours, and more. The directory currently focuses on services for guests staying at Uluviu Villa."),
+    qa("How do I arrange an experience?", "Ask your host for help or check directly with the provider. Confirm availability, pricing, and what’s included before you book."),
+    qa("Who can apply as a vendor?", "Bali businesses that serve visitors can apply, including chefs, instructors, guides, studios, and other local service providers."),
+    qa("How can I apply as a vendor?", "Choose “Join as a vendor” and share your business name, contact details, location, and the service you offer."),
   ],
 }];
 

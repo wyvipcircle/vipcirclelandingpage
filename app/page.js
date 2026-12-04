@@ -68,7 +68,7 @@ export default async function HomePage() {
           <img src={home.experienceImage} alt={home.experienceAlt} loading="lazy" />
           <figcaption>{home.experienceCaption} <small>{home.experienceNote}</small></figcaption>
         </figure>
-        <div className="center-action"><Link href="/#showcase" className="button button-primary">{home.experienceButton} <Arrow /></Link></div>
+        <div className="center-action"><Link href="/vip-lifestyle" className="button button-primary">{home.experienceButton} <Arrow /></Link></div>
       </section>
 
       <section className="section showcase" id="showcase" aria-labelledby="showcase-title">

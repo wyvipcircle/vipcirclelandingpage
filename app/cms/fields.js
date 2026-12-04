@@ -1,4 +1,4 @@
-import { faqGroups, partners, propertyQuestions, showcase, vipStayFaqGroups, vipStayProperties, vipStayRequirements } from "../content";
+import { faqGroups, lifestyleCategories, lifestyleFaqGroups, lifestyleRequirements, partners, propertyQuestions, showcase, vipStayFaqGroups, vipStayProperties, vipStayRequirements } from "../content";
 
 export const sampleBrands = [
   { name: "Arunelle", style: "serif" },
@@ -182,6 +182,27 @@ const vipStay = [
   ...faqContentGroups(vipStayFaqGroups),
 ];
 
+const vipLifestyle = [
+  group("Hero", {
+    heroTitle: text("Heading before highlighted words", "Experience Bali."),
+    heroAccent: text("Highlighted words", "Like a local."),
+    heroDescription: long("Description", "Discover the people and places that make a stay in Bali memorable, from private dinners and surf lessons to spa days and island adventures."),
+    heroImage: image("Hero image", "lifestyle-surf.webp"),
+  }),
+  group("About VIP Lifestyle", heading("about", "About VIP Lifestyle", "Local experiences", "throughout your stay.",
+    "VIP Lifestyle brings local experiences and services into one place. Explore the directory for stays at Uluviu Villa, then ask your host or check with the provider to arrange an experience.")),
+  group("Vendor requirements", Object.fromEntries(lifestyleRequirements.flatMap(([title, copy], index) => [
+    [`requirement${index}Title`, text(`Requirement ${index + 1}`, title)],
+    [`requirement${index}Copy`, long(`Requirement ${index + 1} description`, copy)],
+  ]))),
+  ...lifestyleCategories.map(([title, key, vendors]) => group(title, {
+    [`${key}Title`]: text("Category name", title),
+    [`${key}Photo`]: image("Category photo", `lifestyle-${key}.webp`),
+    [`${key}Vendors`]: long("Vendor names, one per line", vendors.join("\n")),
+  })),
+  ...faqContentGroups(lifestyleFaqGroups),
+];
+
 export function applyFaqContent(groups, values) {
   return groups.map(({ title, items }, groupIndex) => ({
     title,
@@ -218,6 +239,7 @@ export const cmsSections = {
   ] },
   about: { title: "About Us", path: "/about-us", groups: about },
   "vip-stay": { title: "VIP Stay", path: "/vip-stay", groups: vipStay },
+  "vip-lifestyle": { title: "VIP Lifestyle", path: "/vip-lifestyle", groups: vipLifestyle },
   faq: { title: "FAQ", path: "/faq", groups: faq },
   footer: { title: "Footer", path: "/", groups: [
     group("Contact and brand", {

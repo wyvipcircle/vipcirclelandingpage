@@ -15,7 +15,7 @@ export function Hero({ variant, label = variant === "faq" ? "FAQ" : undefined, h
   return (
     <section className={`hero hero-${variant}`} id="home" aria-labelledby="hero-title">
       <div className="hero-art"><img src={image} alt="" fetchPriority="high" /></div>
-      <Header current={{ home: "/", about: "/about-us", faq: "/faq", "vip-stay": "/vip-stay" }[variant]} />
+      <Header current={{ home: "/", about: "/about-us", faq: "/faq", "vip-stay": "/vip-stay", "vip-lifestyle": "/vip-lifestyle" }[variant]} />
       <div className="hero-copy">
         {label && <p className="eyebrow">{label}</p>}
         <h1 id="hero-title">{heading}</h1>
@@ -34,6 +34,29 @@ export function Heading({ id, label, children, description }) {
       <h2 id={id}>{children}</h2>
       {description && <p className="section-description">{description}</p>}
     </div>
+  );
+}
+
+export function ProgramAbout({ id, content, requirements }) {
+  return (
+    <section className="section program-about wide" aria-labelledby={id}>
+      <Heading id={id} label={content.aboutLabel} description={content.aboutDescription}>
+        {content.aboutTitle} <em>{content.aboutAccent}</em>
+      </Heading>
+      <div className="program-requirements">
+        <h3>What you’ll need to apply</h3>
+        <ul>
+          {requirements.map(([title], index) => (
+            <li key={title}>
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="m5 10 3.3 3.3L15 6.7" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <div><h4>{content[`requirement${index}Title`]}</h4><p>{content[`requirement${index}Copy`]}</p></div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }
 
@@ -71,7 +94,7 @@ export function Ecosystem() {
 }
 
 const explore = [
-  ["How It Works", "/#how-it-works"], ["For Properties", "/#for-properties"], ["Experiences", "/#experiences"], ["FAQ", "/faq"],
+  ["How It Works", "/#how-it-works"], ["For Properties", "/#for-properties"], ["Experiences", "/vip-lifestyle"], ["FAQ", "/faq"],
 ];
 
 export async function PublicPage({ children }) {

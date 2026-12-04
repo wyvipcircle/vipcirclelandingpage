@@ -3,7 +3,7 @@ import { applyFaqContent } from "../cms/fields";
 import { getContent } from "../cms/store";
 import { vipStayFaqGroups, vipStayProperties, vipStayRequirements } from "../content";
 import { FAQ, Gallery } from "../interactions";
-import { Heading, Hero, Join, PublicPage } from "../site";
+import { Heading, Hero, Join, ProgramAbout, PublicPage } from "../site";
 
 export const metadata = {
   title: "VIP Stay",
@@ -24,24 +24,7 @@ export default async function VipStayPage() {
         <a href="#stay-showcase" className="button button-glass">Explore the showcase</a>
       </Hero>
 
-      <section className="section stay-about wide" aria-labelledby="stay-about-title">
-        <Heading label={stay.aboutLabel} id="stay-about-title" description={stay.aboutDescription}>
-          {stay.aboutTitle} <em>{stay.aboutAccent}</em>
-        </Heading>
-        <div className="stay-requirements">
-          <h3>What you’ll need to apply</h3>
-          <ul>
-            {vipStayRequirements.map(([title], index) => (
-              <li key={title}>
-                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                  <path d="m5 10 3.3 3.3L15 6.7" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                <div><h4>{stay[`requirement${index}Title`]}</h4><p>{stay[`requirement${index}Copy`]}</p></div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      <ProgramAbout id="stay-about-title" content={stay} requirements={vipStayRequirements} />
 
       <section className="section stay-showcase" id="stay-showcase" aria-labelledby="stay-showcase-title">
         <div className="section-heading">

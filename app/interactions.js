@@ -220,8 +220,9 @@ function moveGallery(gallery, direction, behavior) {
   gallery.scrollBy({ left: direction * step, behavior });
 }
 
-export function Gallery({ className, label, mobileOnly = false, children }) {
+export function Gallery({ className, label, mobileOnly = false, controls = false, children }) {
   const viewport = useRef(null);
+  const galleryId = useId();
   const drag = useRef(null);
   const touchPauseUntil = useRef(0);
 
@@ -230,14 +231,14 @@ export function Gallery({ className, label, mobileOnly = false, children }) {
     const mobile = window.matchMedia("(max-width: 760px)");
 
     function setInitialPosition() {
-      gallery.scrollLeft = mobile.matches ? 0 : (gallery.scrollWidth - gallery.clientWidth) / 2;
+      gallery.scrollLeft = controls || mobile.matches ? 0 : (gallery.scrollWidth - gallery.clientWidth) / 2;
       if (mobileOnly) gallery.tabIndex = mobile.matches ? 0 : -1;
     }
 
     setInitialPosition();
     mobile.addEventListener("change", setInitialPosition);
     return () => mobile.removeEventListener("change", setInitialPosition);
-  }, [mobileOnly]);
+  }, [controls, mobileOnly]);
 
   useEffect(() => {
     const gallery = viewport.current;
@@ -269,13 +270,24 @@ export function Gallery({ className, label, mobileOnly = false, children }) {
     event.currentTarget.classList.remove("is-dragging");
   }
 
-  function finishTouch() {
+  function pauseAfterInteraction() {
     touchPauseUntil.current = performance.now() + GALLERY_INTERVAL;
   }
 
-  return (
+  function browse(direction) {
+    const gallery = viewport.current;
+    const end = gallery.scrollWidth - gallery.clientWidth;
+    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+    pauseAfterInteraction();
+    if (direction > 0 && gallery.scrollLeft >= end - 2) gallery.scrollTo({ left: 0, behavior });
+    else if (direction < 0 && gallery.scrollLeft <= 2) gallery.scrollTo({ left: end, behavior });
+    else moveGallery(gallery, direction, behavior);
+  }
+
+  const track = (
     <div
       className={`gallery ${className}`}
+      id={controls ? galleryId : undefined}
       role="region"
       aria-label={label}
       tabIndex={mobileOnly ? -1 : 0}
@@ -303,11 +315,30 @@ export function Gallery({ className, label, mobileOnly = false, children }) {
       onPointerUp={stopDrag}
       onPointerCancel={stopDrag}
       onTouchStart={() => { touchPauseUntil.current = Infinity; }}
-      onTouchEnd={finishTouch}
-      onTouchCancel={finishTouch}
+      onTouchEnd={pauseAfterInteraction}
+      onTouchCancel={pauseAfterInteraction}
     >
       {children}
     </div>
+  );
+
+  if (!controls) return track;
+
+  return (
+    <>
+      <div className="gallery-controls">
+        {[-1, 1].map((direction) => (
+          <button type="button" key={direction} aria-controls={galleryId}
+            aria-label={direction < 0 ? "Previous category" : "Next category"}
+            onClick={() => browse(direction)}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+              <path d="M4 12h15m-6-6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        ))}
+      </div>
+      {track}
+    </>
   );
 }
 
