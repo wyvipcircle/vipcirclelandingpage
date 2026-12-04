@@ -1,5 +1,7 @@
 "use server";
 
+import { propertyOtaOptions } from "./property-application-options";
+
 const applicationKinds = { stay: "stay", creator: "influencer", vendor: "vendor", partner: "property" };
 const unavailable = "We couldn’t submit your application. Please try again later.";
 
@@ -38,6 +40,21 @@ export async function submitApplication(intent, form) {
   }
   if (kind === "property") {
     const bookingUrl = text(form, "booking_url", 500);
+    const ota = form.get("primary_ota");
+    if (ota && !propertyOtaOptions.includes(ota)) return { error: "Choose an OTA from the list." };
+    const companyInput = form.get("property_management_company");
+    if (companyInput !== null && (typeof companyInput !== "string" || companyInput.trim().length > 160)) {
+      return { error: "Enter a property management company name up to 160 characters." };
+    }
+    const company = companyInput?.trim();
+    if (ota || company) {
+      details.profile_details = {
+        onboarding: {
+          ...(ota && { primary_ota: ota }),
+          ...(company && { property_management_company: company }),
+        },
+      };
+    }
     details.property_type = text(form, "property_type", 12);
     if (!["Villa", "Hotel", "Resort"].includes(details.property_type)) {
       return { error: "Choose a property type." };

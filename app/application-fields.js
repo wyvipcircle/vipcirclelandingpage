@@ -1,3 +1,5 @@
+import { propertyOtaOptions } from "./property-application-options";
+
 export function ApplicationFields({ intent }) {
   const business = intent === "partner" || intent === "vendor";
   const nameLabel = intent === "partner" ? "Property name" : business ? "Business name" : "Name";
@@ -17,6 +19,17 @@ export function ApplicationFields({ intent }) {
             </select>
           </label>
           <label>Booking website (optional)<input name="booking_url" type="url" maxLength={500} /></label>
+          <label>
+            Which OTA do you primarily use? (optional)
+            <select name="primary_ota" defaultValue="">
+              <option value="">Select a booking platform</option>
+              {propertyOtaOptions.map((option) => <option key={option} value={option}>{option}</option>)}
+            </select>
+          </label>
+          <label>
+            Which property management company do you use? (optional)
+            <input name="property_management_company" maxLength={160} placeholder="Company name or Self-managed" />
+          </label>
         </>
       )}
       {intent === "vendor" && <label>Service offered<input name="service" maxLength={120} required /></label>}
