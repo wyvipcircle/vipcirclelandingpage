@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { baliToday, codePattern, httpsUrl, stayRpc } from "../stay-data";
 import { StayBooking, StayGallery } from "./stay-interactions";
+import { StayIcon } from "./stay-icon";
 import "./stay.css";
 
 const loadStay = cache(async (code) => codePattern.test(code)
@@ -24,13 +25,14 @@ function CreatorCard({ creator }) {
   return <article className="stay-creator">
     <div className="stay-creator-head">
       {photo ? <img src={photo} alt="" width="48" height="48" loading="lazy" referrerPolicy="no-referrer" />
-        : <span className="stay-creator-initial" aria-hidden="true">{creator.name.trim().charAt(0).toUpperCase()}</span>}
+        : <span className="stay-creator-initial" aria-hidden="true">{creator.name.trim().slice(0, 1).toUpperCase()}</span>}
       <div><h3>{creator.name}</h3>{creator.handle && <p>{creator.handle}</p>}</div>
+      {creator.featured && <span className="stay-featured">Campaign creator</span>}
     </div>
-    {creator.recommendation && <p className="stay-creator-quote">{creator.recommendation}</p>}
+    {creator.recommendation && <blockquote>{creator.recommendation}</blockquote>}
     {video && <a className="stay-video" href={video} target="_blank" rel="noopener noreferrer">
-      <span aria-hidden="true">▶</span> Watch property video <span aria-hidden="true">↗</span>
-      <span className="stay-sr-only"> by {creator.name}</span>
+      <span className="stay-play"><StayIcon name="play" /></span> Watch property video
+      <span className="stay-sr-only"> by {creator.name}</span><StayIcon name="external" />
     </a>}
   </article>;
 }
@@ -44,42 +46,75 @@ export default async function StayPage({ params }) {
   const featured = stay.creators.find((creator) => creator.featured);
   const unavailable = stay.starts_on > today ? "Booking through this link opens on " + stay.starts_on + " (Bali time)."
     : stay.ends_on && stay.ends_on < today ? "This campaign has ended." : "Booking is currently unavailable through this link.";
+  const facts = [
+    ["house", "Property type", stay.type],
+    ["bed", "Rooms or units", stay.room_count],
+    ["users", "Guests", stay.max_guests ? `Up to ${stay.max_guests}` : null],
+  ].filter(([, , value]) => value != null && value !== "");
+  const map = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(stay.location);
 
   return <div className="stay-site">
+    <a className="skip-link" href="#stay-main">Skip to stay details</a>
     <header className="stay-top">
-      <div className="stay-wrap"><a href="/" aria-label="VIP Circle home"><img src="/media/vipcircle-navy.webp" width="114" height="26" alt="VIP Circle" /></a>
-        <span>VIP Stay</span></div>
+      <div className="stay-wrap stay-top-inner">
+        <a className="stay-brand" href="/" aria-label="VIP Circle home"><span className="brand-mark" aria-hidden="true" />VIPCIRCLE</a>
+        <nav className="stay-nav" aria-label="Stay navigation">
+          <a href="/vip-stay">VIP Stay</a><a href="#details">Stay details</a>
+          {stay.creators.length > 0 && <a href="#recommendations">Creators</a>}
+        </nav>
+        {stay.bookable && <a href="#availability" className="stay-top-action">Check availability <StayIcon name="arrow" /></a>}
+      </div>
     </header>
-    <main className="stay-wrap stay-main">
+    <main className="stay-wrap stay-main" id="stay-main">
       <div className="stay-heading">
-        <div><p className="stay-location">{stay.type} <span aria-hidden="true">·</span> {stay.location}</p><h1>{stay.name}</h1>
-          {featured && <a className="stay-recommended" href="#recommendations"><span aria-hidden="true">✦</span> Recommended by {featured.name}</a>}</div>
-        {stay.bookable && <a href="#availability" className="stay-hero-action">Check availability <span aria-hidden="true">↘</span></a>}
+        <div>
+          <p className="stay-program"><span aria-hidden="true" />VIP Stay</p>
+          <h1>{stay.name}</h1>
+          {stay.location && <a href="#location" className="stay-location"><StayIcon name="pin" />{stay.location}</a>}
+        </div>
+        {featured && <a className="stay-recommended" href="#recommendations">
+          <span>Recommended by</span><strong>{featured.name} <StayIcon name="right" /></strong>
+        </a>}
       </div>
       <StayGallery photos={photos} name={stay.name} />
       <div className="stay-body-grid">
-        <div className="stay-story">
-          {(stay.description || stay.highlight || stay.room_count || stay.max_guests) && <section className="stay-section">
+        <div className="stay-story" id="details">
+          {(stay.description || stay.highlight) && <section className="stay-section">
             <h2>About the stay</h2>
             {stay.highlight && <p className="stay-highlight">{stay.highlight}</p>}
             {stay.description && <p className="stay-copy">{stay.description}</p>}
-            {(stay.room_count || stay.max_guests) && <dl className="stay-facts">
-              {stay.room_count != null && <div><dt>Rooms or units</dt><dd>{stay.room_count}</dd></div>}
-              {stay.max_guests != null && <div><dt>Guests</dt><dd>Up to {stay.max_guests}</dd></div>}
-            </dl>}
           </section>}
-          {stay.creators.length > 0 && <section className="stay-section" id="recommendations">
-            <h2>Recommended by</h2>
-            <div className="stay-creators">{stay.creators.map((creator) => <CreatorCard key={creator.handle || creator.name} creator={creator} />)}</div>
+          {facts.length > 0 && <section className="stay-section">
+            <h2>Property details</h2>
+            <dl className="stay-facts">{facts.map(([icon, label, value]) => <div key={label}>
+              <StayIcon name={icon} /><div><dt>{label}</dt><dd>{value}</dd></div>
+            </div>)}</dl>
           </section>}
-          {stay.amenities.length > 0 && <section className="stay-section"><h2>Amenities</h2>
-            <ul className="stay-amenities">{stay.amenities.map((amenity, index) => <li key={index}><span aria-hidden="true">✓</span>{amenity}</li>)}</ul>
+          {stay.amenities.length > 0 && <section className="stay-section">
+            <h2>Amenities</h2>
+            <ul className="stay-amenities">{stay.amenities.map((amenity, index) => <li key={index}><StayIcon name="check" />{amenity}</li>)}</ul>
           </section>}
           {stay.guest_notes && <section className="stay-section"><h2>Good to know</h2><p className="stay-copy">{stay.guest_notes}</p></section>}
         </div>
         <StayBooking key={stay.code} code={stay.code} bookable={stay.bookable} canPassDates={stay.can_pass_dates} maxGuests={stay.max_guests} today={today} unavailable={unavailable} />
       </div>
+      {stay.location && <section className="stay-section stay-location-section" id="location">
+        <h2>Location</h2>
+        <div className="stay-location-panel">
+          <span className="stay-location-icon"><StayIcon name="pin" /></span><p>{stay.location}</p>
+          <a href={map} target="_blank" rel="noopener noreferrer">View area on map <StayIcon name="external" /></a>
+        </div>
+      </section>}
+      {stay.creators.length > 0 && <section className="stay-section stay-recommendations" id="recommendations">
+        <h2>Recommended by</h2>
+        <div className="stay-creators">{stay.creators.map((creator) => <CreatorCard key={creator.handle || creator.name} creator={creator} />)}</div>
+      </section>}
     </main>
-    <footer className="stay-wrap stay-footer"><a href="/">VIP Circle</a><span>{stay.location}</span></footer>
+    <footer className="stay-footer">
+      <div className="stay-wrap">
+        <a className="stay-brand" href="/" aria-label="VIP Circle home"><span className="brand-mark" aria-hidden="true" />VIPCIRCLE</a>
+        <nav aria-label="Footer navigation"><a href="/vip-stay">VIP Stay</a><a href="/faq">FAQ</a></nav>
+      </div>
+    </footer>
   </div>;
 }

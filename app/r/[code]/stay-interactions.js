@@ -1,22 +1,52 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { StayIcon } from "./stay-icon";
 
 export function StayGallery({ photos, name }) {
   const gallery = useRef(null);
+  const [selected, setSelected] = useState(0);
   if (!photos.length) return null;
+  const visible = photos.slice(0, 4);
+  const more = photos.length - visible.length;
+
+  function open(index) {
+    setSelected(index);
+    gallery.current?.showModal();
+  }
+  function step(offset) {
+    setSelected((index) => (index + offset + photos.length) % photos.length);
+  }
+
   return <section className="stay-gallery-section" aria-label="Property photos">
-    <div className={`stay-gallery stay-gallery-${Math.min(photos.length, 4)}`}>
-      {photos.slice(0, 4).map((url, index) => <img key={url} src={url} alt={`${name} · photo ${index + 1}`}
-        loading={index === 0 ? "eager" : "lazy"} referrerPolicy="no-referrer" />)}
-      {photos.length > 1 && <button type="button" className="stay-gallery-button" onClick={() => gallery.current?.showModal()}>
-        View all {photos.length} photos
+    <div className={`stay-gallery stay-gallery-${visible.length}`}>
+      {visible.map((url, index) => <button type="button" className="stay-photo-tile" key={url}
+        aria-label={index === 3 && more > 0 ? `View ${more} more property photos` : `Open property photo ${index + 1}`}
+        onClick={() => open(index === 3 && more > 0 ? visible.length : index)}>
+        <img src={url} alt={`${name} · photo ${index + 1}`}
+          loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : undefined} referrerPolicy="no-referrer" />
+        {index === 3 && more > 0 && <span className="stay-photo-more" aria-hidden="true">+{more}</span>}
+      </button>)}
+      {photos.length > 1 && <button type="button" className="stay-gallery-button" onClick={() => open(0)}>
+        <StayIcon name="grid" /> View all {photos.length} photos
       </button>}
     </div>
-    {photos.length > 1 && <dialog className="stay-photo-dialog" ref={gallery} aria-label={`${name} photo gallery`}>
-      <div><h2>{name}</h2><form method="dialog"><button type="submit">Close</button></form></div>
-      {photos.map((url, index) => <img key={url} src={url} alt={`${name} · photo ${index + 1}`} loading="lazy" referrerPolicy="no-referrer" />)}
-    </dialog>}
+    <dialog className="stay-photo-dialog" ref={gallery} aria-label={`${name} photo gallery`} onKeyDown={(event) => {
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        step(event.key === "ArrowLeft" ? -1 : 1);
+      }
+    }}>
+      <div className="stay-gallery-toolbar"><h2>{name}</h2><form method="dialog">
+        <button type="submit" aria-label="Close gallery"><StayIcon name="close" /></button>
+      </form></div>
+      <img src={photos[selected]} alt={`${name} · photo ${selected + 1}`} loading="lazy" referrerPolicy="no-referrer" />
+      {photos.length > 1 && <div className="stay-gallery-controls">
+        <button type="button" aria-label="Previous photo" onClick={() => step(-1)}><StayIcon name="left" /></button>
+        <p aria-live="polite">{selected + 1} / {photos.length}</p>
+        <button type="button" aria-label="Next photo" onClick={() => step(1)}><StayIcon name="right" /></button>
+      </div>}
+    </dialog>
   </section>;
 }
 
@@ -68,14 +98,14 @@ export function StayBooking({ code, bookable, canPassDates, maxGuests, today, un
   }
 
   return <aside className="stay-reserve" id="availability" aria-label="Booking availability">
-    <h2>Plan your stay</h2>
+    <div className="stay-reserve-head"><h2>Plan your stay</h2></div>
     {bookable ? <form onSubmit={book}>
       <p>{canPassDates ? "Choose dates to check live rates and availability with the property." : "Choose dates and check availability on the property’s booking page."}</p>
       {canPassDates && <><div className="stay-date-grid">
         <label>Check-in<input name="checkIn" type="date" min={today} required value={checkIn} onChange={(event) => setCheckIn(event.target.value)} /></label>
         <label>Check-out<input name="checkOut" type="date" min={checkIn || today} required /></label>
       </div><label>Guests<input name="guests" type="number" min="1" max={maxGuests || 100} defaultValue={maxGuests === 1 ? 1 : 2} required /></label></>}
-      <button type="submit" className="stay-cta" disabled={pending}>{pending ? "Opening booking page…" : "Check availability"} <span aria-hidden="true">↗</span></button>
+      <button type="submit" className="stay-cta" disabled={pending}>{pending ? "Opening booking page…" : "Check availability"} <StayIcon name="arrow" /></button>
       <p className="stay-reserve-note">The property confirms your rate and reservation.</p>
       {error && <p role="alert" className="stay-error">{error}</p>}
     </form> : <p>{unavailable}</p>}
