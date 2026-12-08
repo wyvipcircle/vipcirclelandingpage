@@ -22,7 +22,7 @@ export default async function HomePage() {
   const partnership = applyFaqContent(faqGroups, faq)[0].items.slice(-propertyQuestions.length);
   return (
     <PublicPage>
-      <Hero variant="home" image={home.heroImage} heading={<><em>{home.heroAccent}</em><span>{home.heroTitle}</span></>}
+      <Hero variant="home" image={home.heroImage} video={home.heroVideoUrl} heading={<><em>{home.heroAccent}</em><span>{home.heroTitle}</span></>}
         description={home.heroDescription}>
         <Join intent="stay">{home.heroStay}</Join>
         <Join intent="creator" secondary>{home.heroCreator}</Join>

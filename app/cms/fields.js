@@ -63,6 +63,7 @@ const home = [
     heroTitle: text("Second line", "Isn’t Searched. It’s Followed."),
     heroDescription: long("Description", "Influencers are reshaping how travelers discover destinations, book exceptional stays, and experience the world."),
     heroImage: image("Hero image", "home-coast.webp"),
+    heroVideoUrl: text("Hero video URL (optional)", "", "video-url"),
     heroStay: text("Stay button", "Join VIP Stay"),
     heroCreator: text("Creator button", "Join as a VIP Influencer"),
   }),

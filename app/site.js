@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getContent } from "./cms/store";
 import { circleWorlds, worlds } from "./content";
+import { HeroVideo } from "./hero-video";
 import { Arrow, Header, InterestButton, InterestProvider } from "./interactions";
 
 export function Join({ intent = "circle", children, secondary = false, arrow = false }) {
@@ -13,11 +14,14 @@ export function Join({ intent = "circle", children, secondary = false, arrow = f
 
 export function Hero({
   variant, current = { home: "/", about: "/about-us", faq: "/faq", "vip-stay": "/vip-stay", "vip-lifestyle": "/vip-lifestyle" }[variant],
-  label = variant === "faq" ? "FAQ" : undefined, heading, description, children, image,
+  label = variant === "faq" ? "FAQ" : undefined, heading, description, children, image, video,
 }) {
   return (
     <section className={`hero hero-${variant}`} id="home" aria-labelledby="hero-title">
-      <div className="hero-art"><img src={image} alt="" fetchPriority="high" /></div>
+      <div className="hero-art">
+        <img src={image} alt="" fetchPriority="high" />
+        {video && <HeroVideo key={video} src={video} poster={image} />}
+      </div>
       <Header current={current} />
       <div className="hero-copy">
         {label && <p className="eyebrow">{label}</p>}

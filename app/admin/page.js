@@ -32,6 +32,16 @@ function ContentField({ name, field, value }) {
     return <VideoField name={name} label={field.label} source={value} />;
   }
 
+  if (field.kind === "video-url") {
+    return (
+      <label>
+        {field.label}
+        <input type="url" name={name} defaultValue={value} maxLength={2048} placeholder="https://cdn.example.com/hero.mp4" />
+        <small>Paste a public HTTPS link directly to an MP4 or WebM file. The video plays on mute and loops. Clear this field to show the hero image.</small>
+      </label>
+    );
+  }
+
   if (field.kind === "boolean") {
     return <label className="cms-check"><input name={name} type="checkbox" defaultChecked={value} /> {field.label}</label>;
   }

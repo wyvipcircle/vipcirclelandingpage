@@ -155,6 +155,21 @@ export async function publishSection(section, form, account) {
     }
 
     const value = form.get(key);
+    if (kind === "video-url") {
+      if (value === null) continue;
+      const link = typeof value === "string" ? value.trim() : null;
+      if (link === "") {
+        values[key] = "";
+        continue;
+      }
+      const url = link && link.length <= 2048 && URL.canParse(link) ? new URL(link) : null;
+      if (!url || url.protocol !== "https:" || url.username || url.password || !/\.(mp4|webm)$/i.test(url.pathname)) {
+        throw new CmsInputError(`${label}: use a direct HTTPS link to an MP4 or WebM file.`);
+      }
+      values[key] = link;
+      continue;
+    }
+
     const limit = kind === "long" ? 4000 : 240;
     if (typeof value !== "string" || !value.trim() || value.trim().length > limit) {
       throw new CmsInputError(`${label}: enter between 1 and ${limit} characters.`);
