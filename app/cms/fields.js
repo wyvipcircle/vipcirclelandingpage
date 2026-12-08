@@ -182,7 +182,7 @@ const vipLifestyle = [
     heroTitle: text("Heading before highlighted words", "Experience Bali."),
     heroAccent: text("Highlighted words", "Like a local."),
     heroDescription: long("Description", "Discover the people and places that make a stay in Bali memorable, from private dinners and surf lessons to spa days and island adventures."),
-    heroImage: image("Hero image", "lifestyle-surf.webp"),
+    heroImage: image("Hero image", "lifestyle-club.webp"),
   }),
   group("About VIP Lifestyle", heading("about", "About VIP Lifestyle", "Local experiences", "throughout your stay.",
     "VIP Lifestyle brings local experiences and services into one place. Explore the directory for stays at Uluviu Villa, then ask your host or check with the provider to arrange an experience.")),

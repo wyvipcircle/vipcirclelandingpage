@@ -1,8 +1,8 @@
 export const partners = [
-  { name: "Panorama Landscape Hotel Tahko", image: "panorama.webp", width: 230 },
-  { name: "V8 Hotel Motorworld Region Stuttgart", image: "v8-hotel.webp", width: 163 },
-  { name: "Regatta Spa Hotel", image: "regatta.webp", width: 121 },
-  { name: "RUNO", image: "runo.webp", width: 145 },
+  { name: "Panorama Landscape Hotel Tahko", image: "panorama.webp" },
+  { name: "V8 Hotel Motorworld Region Stuttgart", image: "v8-hotel.webp" },
+  { name: "Regatta Spa Hotel", image: "regatta.webp" },
+  { name: "RUNO", image: "runo.webp" },
 ];
 
 export const showcase = [

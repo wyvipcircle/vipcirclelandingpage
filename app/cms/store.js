@@ -9,6 +9,12 @@ const maxFile = 4 * 1024 * 1024;
 const maxVideo = 6 * 1024 * 1024;
 const maxBatch = 8 * 1024 * 1024;
 const maxEncodedFile = 2 * 1024 * 1024;
+const standardImageSize = { width: 1920, height: 1600, quality: 86 };
+const heroImageSizes = [
+  { width: 3840, height: 3200, quality: 90 },
+  { width: 2560, height: 2400, quality: 86 },
+  standardImageSize,
+];
 const permittedFormats = new Set(["jpeg", "png", "webp", "avif", "heif"]);
 const mediaId = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 
@@ -43,23 +49,21 @@ export const getContent = cache(async (section) => {
   return content.cards === null ? content.values : { ...content.values, showcaseCards: content.cards };
 });
 
-async function makeWebp(file, label) {
+async function makeWebp(file, label, hero = false) {
   try {
     const { default: sharp } = await import("sharp");
     const photo = sharp(Buffer.from(await file.arrayBuffer()), { limitInputPixels: 30_000_000 });
     const metadata = await photo.metadata();
     if (!permittedFormats.has(metadata.format)) throw new Error("Unsupported image format");
-    const body = await photo.rotate().resize({
-      width: 1920,
-      height: 1600,
-      fit: "inside",
-      withoutEnlargement: true,
-    }).webp({ quality: 86 }).toBuffer();
-    if (body.length > maxEncodedFile) throw new Error("Image is too large");
-    return body;
+    for (const { width, height, quality } of hero ? heroImageSizes : [standardImageSize]) {
+      const body = await photo.clone().rotate().resize({ width, height, fit: "inside", withoutEnlargement: true })
+        .webp({ quality }).toBuffer();
+      if (body.length <= maxEncodedFile) return body;
+    }
   } catch {
     throw new CmsInputError(`${label}: use a valid JPG, PNG, WebP, or AVIF image under 4 MB.`);
   }
+  throw new CmsInputError(`${label}: this image is too large after conversion. Choose a smaller image.`);
 }
 
 async function writeMedia(connection, body) {
@@ -162,7 +166,7 @@ export async function publishSection(section, form, account) {
 
   const media = [];
   for (const { key, file, label, kind } of uploads) {
-    const body = kind === "video" ? await readVideoUpload(file, label) : await makeWebp(file, label);
+    const body = kind === "video" ? await readVideoUpload(file, label) : await makeWebp(file, label, key === "heroImage");
     media.push({ key, body, kind });
   }
 

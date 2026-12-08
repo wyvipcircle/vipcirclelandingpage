@@ -14,7 +14,12 @@ function ContentField({ name, field, value }) {
       <div className="cms-image-field">
         {value && <img src={value} alt="" width="128" height="72" />}
         <div>
-          <label>{field.label}<input type="file" name={name} accept="image/jpeg,image/png,image/webp,image/avif" /></label>
+          <label>
+            {field.label}
+            <input type="file" name={name} accept="image/jpeg,image/png,image/webp,image/avif" />
+            {name === "heroImage" && <small>Use a landscape photo, ideally 3840 × 2160 px. Select Publish changes to update the live hero.</small>}
+            {/^brand\d+Image$/.test(name) && <small>For wordmarks, use a transparent PNG or WebP around 600 × 200 px with a little space around the artwork.</small>}
+          </label>
           {value !== field.value && (
             <label className="cms-check"><input type="checkbox" name={`${name}-restore`} /> Restore original image</label>
           )}
