@@ -131,3 +131,14 @@
   .stay-top-action svg { width: 14px; }
   .stay-facts, .stay-amenities { grid-template-columns: 1fr; }
 }
+
+.stay-whatsapp-action { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:11px 12px; border:1px solid var(--stay-line); border-radius:6px; background:#fff; color:var(--stay-text); font-size:.84rem; font-weight:700; }
+.stay-whatsapp-action:hover { background:var(--stay-cream); }
+.stay-booking-dialog { width:min(430px,calc(100% - 32px)); max-height:calc(100dvh - 32px); color:var(--stay-text); background:#fff; padding:20px; border:1px solid var(--stay-line); border-radius:12px; }
+.stay-booking-dialog::backdrop { background:#15141085; }
+.stay-booking-dialog h2 { margin:0 38px 8px 0; }
+.stay-reserve .stay-booking-close { position:absolute; top:12px; right:12px; }
+.stay-booking-close button { display:grid; place-items:center; width:34px; height:34px; border:1px solid var(--stay-line); border-radius:6px; background:white; }
+.stay-request-summary { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:14px 0; padding:10px; background:var(--stay-surface); border-radius:6px; }
+.stay-request-summary dt { color:var(--stay-muted); font-size:.73rem; }
+.stay-request-summary dd { margin:2px 0 0; font-size:.85rem; font-weight:650; overflow-wrap:anywhere; }

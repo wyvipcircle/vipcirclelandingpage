@@ -94,7 +94,7 @@ export default async function StayPage({ params }) {
           </section>}
           {stay.guest_notes && <section className="stay-section"><h2>Good to know</h2><p className="stay-copy">{stay.guest_notes}</p></section>}
         </div>
-        <StayBooking key={stay.code} code={stay.code} bookable={stay.bookable} canPassDates={stay.can_pass_dates} maxGuests={stay.max_guests} today={today} unavailable={unavailable} />
+        <StayBooking key={stay.code} code={stay.code} property={stay.name} bookable={stay.bookable} whatsapp={stay.whatsapp} maxGuests={stay.max_guests} today={today} unavailable={unavailable} />
       </div>
       {stay.location && <section className="stay-section stay-location-section" id="location">
         <h2>Location</h2>

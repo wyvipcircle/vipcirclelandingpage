@@ -83,64 +83,88 @@ export function StayVideoPreview({ url, poster, creator }) {
     : <a className="stay-video-preview" href={url} target="_blank" rel="noopener noreferrer">{contents}</a>;
 }
 
-async function sendBooking(code, details) {
-  const response = await fetch(`/r/${encodeURIComponent(code)}/booking`, {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(details),
-  });
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error || "Booking is temporarily unavailable.");
-  return result;
+const dateLabel = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const utcDate = (date) => new Date(date + "T00:00:00Z");
+function nextDay(date) {
+  const value = utcDate(date);
+  value.setUTCDate(value.getUTCDate() + 1);
+  return value.toISOString().slice(0, 10);
 }
 
-export function StayBooking({ code, bookable, canPassDates, maxGuests, today, unavailable }) {
-  const visit = useRef(null);
-  const busy = useRef(false);
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
-  const [checkIn, setCheckIn] = useState("");
+function whatsappLink(number, property, code, checkIn, checkOut, guests) {
+  const message = [
+    "Hello! I’d like to verify my VIP Circle Community membership and check availability for this stay.",
+    "",
+    `Property: ${property}`,
+    `VIP Circle campaign code: ${code.toUpperCase()}`,
+    `Check-in: ${dateLabel.format(utcDate(checkIn))}`,
+    `Check-out: ${dateLabel.format(utcDate(checkOut))}`,
+    `Guests: ${guests}`,
+    "",
+    "Could you confirm availability, the rate, and any VIP Community benefits I’m eligible for? Please let me know what you need to verify my membership. Thank you!",
+  ].join("\n");
+  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+}
 
-  function startVisit() {
-    visit.current ||= sendBooking(code, { action: "visit" }).then(({ token }) => token, () => null);
-    return visit.current;
-  }
+export function StayBooking({ code, property, bookable, whatsapp, maxGuests, today, unavailable }) {
+  const modal = useRef(null);
+  const recorded = useRef(false);
+  const [selection, setSelection] = useState(null);
+  const [checkIn, setCheckIn] = useState("");
+  const contact = /^[1-9][0-9]{7,14}$/.test(whatsapp ?? "") ? whatsapp : null;
+  const checkoutMin = nextDay(checkIn || today);
 
   useEffect(() => {
-    if (bookable) {
-      visit.current ||= sendBooking(code, { action: "visit" }).then(({ token }) => token, () => null);
-    }
+    if (!bookable || recorded.current) return;
+    recorded.current = true;
+    fetch(`/r/${encodeURIComponent(code)}/booking`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "visit" }),
+    }).catch(() => {});
   }, [bookable, code]);
 
-  async function book(event) {
+  function handleRequest(event) {
     event.preventDefault();
-    if (busy.current) return;
-    busy.current = true;
-    setError("");
-    setPending(true);
-    const form = new FormData(event.currentTarget);
-    try {
-      const { destination } = await sendBooking(code, {
-        action: "book", token: await startVisit(), checkIn: form.get("checkIn"),
-        checkOut: form.get("checkOut"), guests: Number(form.get("guests")),
-      });
-      window.location.assign(destination);
-    } catch (err) {
-      setError(err.message);
-      setPending(false);
-      busy.current = false;
+    const fields = new FormData(event.currentTarget);
+    const arrival = fields.get("checkIn");
+    const departure = fields.get("checkOut");
+    const guests = Number(fields.get("guests"));
+    const link = contact ? whatsappLink(contact, property, code, arrival, departure, guests) : null;
+    if (event.nativeEvent.submitter?.value === "whatsapp" && link) {
+      window.location.assign(link);
+      return;
     }
+    setSelection({ arrival, departure, guests, link });
+    modal.current?.showModal();
   }
 
   return <aside className="stay-reserve" id="availability" aria-label="Booking availability">
     <div className="stay-reserve-head"><h2>Plan your stay</h2></div>
-    {bookable ? <form onSubmit={book}>
-      <p>{canPassDates ? "Choose dates to check live rates and availability with the property." : "Choose dates and check availability on the property’s booking page."}</p>
-      {canPassDates && <><div className="stay-date-grid">
-        <label>Check-in<input name="checkIn" type="date" min={today} required value={checkIn} onChange={(event) => setCheckIn(event.target.value)} /></label>
-        <label>Check-out<input name="checkOut" type="date" min={checkIn || today} required /></label>
-      </div><label>Guests<input name="guests" type="number" min="1" max={maxGuests || 100} defaultValue={maxGuests === 1 ? 1 : 2} required /></label></>}
-      <button type="submit" className="stay-cta" disabled={pending}>{pending ? "Opening booking page…" : "Check availability"} <StayIcon name="arrow" /></button>
-      <p className="stay-reserve-note">The property confirms your rate and reservation.</p>
-      {error && <p role="alert" className="stay-error">{error}</p>}
-    </form> : <p>{unavailable}</p>}
+    {bookable ? <>
+      <form onSubmit={handleRequest}>
+        <p>Choose your dates and guest count to request availability and VIP Community benefits.</p>
+        <div className="stay-date-grid">
+          <label>Check-in<input name="checkIn" type="date" min={today} required value={checkIn} onChange={(event) => setCheckIn(event.target.value)} /></label>
+          <label>Check-out<input name="checkOut" type="date" min={checkoutMin} required /></label>
+        </div>
+        <label>Guests<input name="guests" type="number" min="1" max={maxGuests || 100} defaultValue={maxGuests === 1 ? 1 : 2} required /></label>
+        <button type="submit" className="stay-cta" value="availability">Check availability <StayIcon name="arrow" /></button>
+        {contact && <button type="submit" className="stay-whatsapp-action" value="whatsapp">Verify via WhatsApp <StayIcon name="external" /></button>}
+      </form>
+      <dialog className="stay-booking-dialog" ref={modal} aria-labelledby="stay-maintenance-title">
+        <form method="dialog" className="stay-booking-close"><button type="submit" aria-label="Close booking message"><StayIcon name="close" /></button></form>
+        <h2 id="stay-maintenance-title">Online availability is under maintenance</h2>
+        <p>{contact ? "Continue on WhatsApp to confirm availability and verify your VIP Community membership for eligible benefits."
+          : "This property’s WhatsApp contact is not available yet. Please try again later."}</p>
+        {selection && <dl className="stay-request-summary">
+          <div><dt>Check-in</dt><dd>{dateLabel.format(utcDate(selection.arrival))}</dd></div>
+          <div><dt>Check-out</dt><dd>{dateLabel.format(utcDate(selection.departure))}</dd></div>
+          <div><dt>Guests</dt><dd>{selection.guests}</dd></div>
+          <div><dt>Campaign code</dt><dd>{code.toUpperCase()}</dd></div>
+        </dl>}
+        {selection?.link && <a className="stay-cta" href={selection.link} target="_blank" rel="noopener noreferrer">
+          Verify via WhatsApp <StayIcon name="external" />
+        </a>}
+      </dialog>
+    </> : <p>{unavailable}</p>}
   </aside>;
 }
