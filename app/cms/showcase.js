@@ -1,4 +1,5 @@
 import { communityCreators, lifestyleCategories, vipStayProperties } from "../content";
+import { withCreatorHandles } from "../creator-socials";
 
 export function hasShowcase(section) {
   return section === "vip-stay" || section === "vip-lifestyle" || section === "vip-community";
@@ -7,11 +8,13 @@ export function hasShowcase(section) {
 export function readShowcaseCards(section, stored = {}) {
   if (!hasShowcase(section)) return null;
   if (section === "vip-community") {
-    const defaults = communityCreators.map((creator) => ({ ...creator, photo: `/media/creators/${creator.id}.webp` }));
+    const defaults = communityCreators.map((creator) => withCreatorHandles({ ...creator, photo: `/media/creators/${creator.id}.webp` }));
     if (!Array.isArray(stored.showcaseCards)) return defaults;
     return stored.showcaseCards.map((card) => {
       const original = defaults.find(({ id }) => id === card.id);
-      return card.photo === "" && original ? { ...card, photo: original.photo } : card;
+      const sameProfile = original && original.name === card.name && original.profileUrl === card.profileUrl;
+      const photo = card.photo === "" && original ? original.photo : card.photo;
+      return withCreatorHandles({ ...card, photo }, sameProfile ? original : undefined);
     });
   }
   if (Array.isArray(stored.showcaseCards)) return stored.showcaseCards;

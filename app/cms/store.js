@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { cache } from "react";
+import { creatorPlatforms, normalizeCreatorHandle } from "../creator-socials";
 import { parseHeroVideoUrl } from "../hero-video-source";
 import { dbConfigured, getDatabase } from "./db";
 import { defaultValues, sectionFields } from "./fields";
@@ -214,21 +215,15 @@ export async function saveShowcaseCard(section, id, form, account) {
   if (!name || name.length > 240) throw new CmsInputError("Enter a name up to 240 characters.");
 
   let vendors;
-  let creator;
+  const creatorHandles = {};
   if (isCommunity) {
-    const specialty = form.get("specialty");
-    const profile = form.get("profileUrl");
-    if (typeof specialty !== "string" || specialty.trim().length > 240 || !specialty.trim()) {
-      throw new CmsInputError("Enter a creator specialty up to 240 characters.");
+    for (const platform of creatorPlatforms) {
+      const input = form.get(platform.key);
+      if (input === null) continue;
+      const handle = normalizeCreatorHandle(input, platform);
+      if (handle === null) throw new CmsInputError(`Enter a valid ${platform.name} username, such as @yourname.`);
+      creatorHandles[platform.key] = handle;
     }
-    const profileUrl = typeof profile === "string" ? profile.trim() : "";
-    if (profileUrl) {
-      const url = URL.canParse(profileUrl) ? new URL(profileUrl) : null;
-      if (!url || url.protocol !== "https:" || url.username || url.password || profileUrl.length > 500) {
-        throw new CmsInputError("Enter a valid HTTPS profile link.");
-      }
-    }
-    creator = { specialty: specialty.trim(), profileUrl };
   } else if (!isStay) {
     const value = form.get("vendors");
     if (typeof value !== "string" || value.length > 4000) {
@@ -257,7 +252,9 @@ export async function saveShowcaseCard(section, id, form, account) {
       : isCommunity && form.get("photo-remove") === "on" ? null
       : form.get("photo-restore") === "on" && original ? original.photo : current ? current.photo : "";
     if (isCommunity) {
-      Object.assign(card, creator);
+      if (current?.specialty) card.specialty = current.specialty;
+      if (current?.profileUrl) card.profileUrl = current.profileUrl;
+      for (const { key } of creatorPlatforms) card[key] = creatorHandles[key] ?? current?.[key] ?? "";
       card.video = video ? await writeVideo(connection, video)
         : form.get("video-remove") === "on" ? "" : current?.video ?? "";
     } else if (isStay) {

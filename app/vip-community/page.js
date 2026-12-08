@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { applyFaqContent } from "../cms/fields";
 import { getContent } from "../cms/store";
 import { communityEvents, communityFaqGroups, communityRequirements } from "../content";
+import { creatorPlatforms } from "../creator-socials";
 import { FAQ, Gallery } from "../interactions";
 import { ShowcaseVideo } from "../showcase-video";
 import { Heading, Hero, Join, ProgramAbout, PublicPage } from "../site";
@@ -10,6 +11,28 @@ export const metadata = {
   title: "VIP Community",
   description: "Meet VIPCIRCLE’s featured travel creators and preview the kinds of gatherings we’re planning in Bali.",
 };
+
+function CreatorSocialLinks({ creator }) {
+  const accounts = creatorPlatforms.filter(({ key }) => creator[key]);
+  if (!accounts.length) return null;
+
+  return (
+    <ul className="creator-social-links" aria-label={`Social media for ${creator.name}`}>
+      {accounts.map(({ key, name, origin, prefix }) => (
+        <li key={key}>
+          <a href={`${origin}${prefix}${encodeURIComponent(creator[key])}`} target="_blank" rel="noopener noreferrer" aria-label={`${name} @${creator[key]}`}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinejoin="round" aria-hidden="true">
+              {key === "youtubeHandle" ? <><rect x="2" y="5" width="20" height="14" rx="4" /><path d="m10 9 5 3-5 3z" /></> : (
+                <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.7" r="1" fill="currentColor" stroke="none" /></>
+              )}
+            </svg>
+            <span>@{creator[key]}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default async function VipCommunityPage() {
   await connection();
@@ -27,31 +50,24 @@ export default async function VipCommunityPage() {
 
       <ProgramAbout id="community-about-title" content={community} requirements={communityRequirements} />
 
-      <section className="section lifestyle-showcase community-showcase" aria-labelledby="community-creators-title">
+      <section className="section community-showcase" aria-labelledby="community-creators-title">
         <div className="section-heading">
           <h2 id="community-creators-title">Featured <em>creators</em></h2>
           {community.showcaseCards.length === 0 && <p className="section-description">Creator profiles are coming soon.</p>}
         </div>
         {community.showcaseCards.length > 0 && (
           <Gallery className="lifestyle-gallery community-gallery" label="Featured creators">
-            {community.showcaseCards.map(({ id, name, specialty, photo, video, profileUrl }) => {
+            {community.showcaseCards.map((creator) => {
+              const { id, name, photo, video } = creator;
               const words = name.trim().split(/\s+/);
               const initials = words.length > 1 ? words[0][0] + words.at(-1)[0] : words[0].slice(0, 2);
               const fallback = photo ? <img src={photo} alt="" loading="lazy" /> : <div className="creator-initials" aria-hidden="true">{initials}</div>;
               return (
                 <article key={id} className="lifestyle-card community-creator">
                   {video ? <ShowcaseVideo key={video} src={video} poster={photo} title={name} fallback={fallback} /> : fallback}
-                  <div className="lifestyle-card-copy">
+                  <div className="creator-caption">
                     <h3>{name}</h3>
-                    <p>{specialty}</p>
-                    {profileUrl && (
-                      <a href={profileUrl} target="_blank" rel="noopener noreferrer" aria-label={`View profile for ${name}`}>
-                        View profile
-                        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-                          <path d="M5 15 15 5m-7 0h7v7" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                      </a>
-                    )}
+                    <CreatorSocialLinks creator={creator} />
                   </div>
                 </article>
               );

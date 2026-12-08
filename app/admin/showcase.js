@@ -1,4 +1,5 @@
 import { readShowcaseCards } from "../cms/showcase";
+import { creatorPlatforms } from "../creator-socials";
 import { publishCard, removeCard } from "./actions";
 import { Icon } from "./dashboard-icons";
 import { AdminForm } from "./form";
@@ -45,8 +46,12 @@ function CardForm({ section, revision, card, original }) {
       {isCommunity ? (
         <>
           <VideoField name="video" label="Creator video (optional)" source={card?.video} />
-          <label>Specialty<input name="specialty" defaultValue={card?.specialty} maxLength={240} required /></label>
-          <label>Public profile link (optional)<input name="profileUrl" type="url" defaultValue={card?.profileUrl} maxLength={500} /></label>
+          {creatorPlatforms.map(({ key, name, maxLength }) => (
+            <label key={key}>{name} username (optional)
+              <input name={key} defaultValue={card?.[key] ? `@${card[key]}` : ""} maxLength={maxLength + 1} autoCapitalize="none" spellCheck={false} />
+              <small>Enter the username with or without @. Leave empty to hide this account.</small>
+            </label>
+          ))}
         </>
       ) : isStay ? (
         <CardImage name="logo" label="Property logo (optional)" source={card?.logo} original={original?.logo} removeLabel="Remove current logo" />

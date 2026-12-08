@@ -177,11 +177,11 @@ export const lifestyleFaqGroups = [{
 }];
 
 export const communityCreators = [
-  { id: "joose-the-nomad", name: "Joose the Nomad", specialty: "Digital nomad life & community", profileUrl: "https://www.youtube.com/@JooseTheNomad" },
-  { id: "aylin-koster", name: "Aylin Koster", specialty: "Bali travel & hospitality", profileUrl: "https://www.instagram.com/aylinkko/" },
+  { id: "joose-the-nomad", name: "Joose the Nomad", specialty: "Digital nomad life & community", profileUrl: "https://www.youtube.com/@JooseTheNomad", instagramHandle: "joosethenomad" },
+  { id: "aylin-koster", name: "Aylin Koster", specialty: "Bali travel & hospitality", profileUrl: "https://www.instagram.com/aylinkko/", youtubeHandle: "aylinkko" },
   { id: "siobhan-odea", name: "Siobhan O’Dea", specialty: "Travel photography & boutique stays", profileUrl: "https://www.instagram.com/agirlwhoblooms/" },
   { id: "laura-capel", name: "Laura Capel", specialty: "Bali itineraries & villa life", profileUrl: "https://www.instagram.com/laurastravl/" },
-  { id: "susanne-bastings", name: "Susanne Bastings", specialty: "Travel storytelling & local experiences", profileUrl: "https://www.youtube.com/@gypsyinsneakers" },
+  { id: "susanne-bastings", name: "Susanne Bastings", specialty: "Travel storytelling & local experiences", profileUrl: "https://www.youtube.com/@gypsyinsneakers", instagramHandle: "gypsyinsneakers" },
 ];
 
 export const communityEvents = [
