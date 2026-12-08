@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { baliToday, codePattern, httpsUrl, stayRpc } from "../stay-data";
-import { StayBooking, StayGallery } from "./stay-interactions";
+import { StayBooking, StayGallery, StayVideoPreview } from "./stay-interactions";
 import { StayIcon } from "./stay-icon";
 import "./stay.css";
 
@@ -19,21 +19,19 @@ export async function generateMetadata({ params }) {
     openGraph: { title, description, ...(cover && { images: [{ url: cover, alt: stay.name }] }) } };
 }
 
-function CreatorCard({ creator }) {
+function CreatorCard({ creator, poster }) {
   const photo = httpsUrl(creator.photo_url);
   const video = httpsUrl(creator.video_url);
   return <article className="stay-creator">
+    {video && <StayVideoPreview url={video} poster={poster} creator={creator.name} />}
     <div className="stay-creator-head">
       {photo ? <img src={photo} alt="" width="48" height="48" loading="lazy" referrerPolicy="no-referrer" />
-        : <span className="stay-creator-initial" aria-hidden="true">{creator.name.trim().slice(0, 1).toUpperCase()}</span>}
+        : <span className="stay-creator-initial" aria-hidden="true">{(creator.name.replace(/^\[TEST\]\s*/i, "").trim().charAt(0) || "?").toUpperCase()}</span>}
       <div><h3>{creator.name}</h3>{creator.handle && <p>{creator.handle}</p>}</div>
       {creator.featured && <span className="stay-featured">Campaign creator</span>}
     </div>
     {creator.recommendation && <blockquote>{creator.recommendation}</blockquote>}
-    {video && <a className="stay-video" href={video} target="_blank" rel="noopener noreferrer">
-      <span className="stay-play"><StayIcon name="play" /></span> Watch property video
-      <span className="stay-sr-only"> by {creator.name}</span><StayIcon name="external" />
-    </a>}
+
   </article>;
 }
 
@@ -107,7 +105,7 @@ export default async function StayPage({ params }) {
       </section>}
       {stay.creators.length > 0 && <section className="stay-section stay-recommendations" id="recommendations">
         <h2>Recommended by</h2>
-        <div className="stay-creators">{stay.creators.map((creator) => <CreatorCard key={creator.handle || creator.name} creator={creator} />)}</div>
+        <div className="stay-creators">{stay.creators.map((creator, index) => <CreatorCard key={creator.handle || creator.name} creator={creator} poster={photos[index] || photos[0]} />)}</div>
       </section>}
     </main>
     <footer className="stay-footer">

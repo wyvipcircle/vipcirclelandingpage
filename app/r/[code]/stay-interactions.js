@@ -50,6 +50,39 @@ export function StayGallery({ photos, name }) {
   </section>;
 }
 
+export function StayVideoPreview({ url, poster, creator }) {
+  const [playing, setPlaying] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const source = new URL(url);
+  const host = source.hostname.replace(/^www\./, "");
+  const isYouTube = host === "youtube.com" || host === "m.youtube.com" || host === "youtu.be";
+  const segments = source.pathname.split("/").filter(Boolean);
+  const youtubeId = host === "youtu.be" ? segments[0] : source.searchParams.get("v")
+    || (["shorts", "embed", "live"].includes(segments[0]) ? segments[1] : "");
+  const thumbnail = isYouTube && /^[A-Za-z0-9_-]{11}$/.test(youtubeId)
+    ? `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg` : poster;
+  const native = /\.(mp4|webm)$/i.test(source.pathname);
+  const platform = isYouTube ? "YouTube" : host === "instagram.com" ? "Instagram"
+    : host === "tiktok.com" || host.endsWith(".tiktok.com") ? "TikTok" : "Video";
+  if (native && playing && !failed) {
+    return <div className="stay-video-preview">
+      <video src={url} poster={thumbnail} aria-label={`Property video by ${creator}`} controls autoPlay playsInline onError={() => setFailed(true)} />
+    </div>;
+  }
+  const contents = <>
+    {thumbnail && <img src={thumbnail} alt="" loading="lazy" referrerPolicy="no-referrer"
+      onError={thumbnail !== poster && poster ? (event) => {
+        if (event.currentTarget.getAttribute("src") !== poster) event.currentTarget.src = poster;
+      } : undefined} />}
+    <span className="stay-video-platform">{platform}</span>
+    <span className="stay-video-play"><StayIcon name="play" /></span>
+    <span className="stay-video-caption">{failed ? "Open video" : "Watch property video"}<span className="stay-sr-only"> by {creator}</span></span>
+  </>;
+  return native && !failed
+    ? <button className="stay-video-preview" type="button" onClick={() => setPlaying(true)}>{contents}</button>
+    : <a className="stay-video-preview" href={url} target="_blank" rel="noopener noreferrer">{contents}</a>;
+}
+
 async function sendBooking(code, details) {
   const response = await fetch(`/r/${encodeURIComponent(code)}/booking`, {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(details),
