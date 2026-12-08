@@ -2,6 +2,7 @@ import { readShowcaseCards } from "../cms/showcase";
 import { publishCard, removeCard } from "./actions";
 import { Icon } from "./dashboard-icons";
 import { AdminForm } from "./form";
+import { VideoField } from "./video-field";
 
 const feedback = {
   added: "Card added to the live showcase.",
@@ -43,6 +44,7 @@ function CardForm({ section, revision, card, original }) {
         removeLabel={isCommunity ? "Remove current photo" : undefined} />
       {isCommunity ? (
         <>
+          <VideoField name="video" label="Creator video (optional)" source={card?.video} />
           <label>Specialty<input name="specialty" defaultValue={card?.specialty} maxLength={240} required /></label>
           <label>Public profile link (optional)<input name="profileUrl" type="url" defaultValue={card?.profileUrl} maxLength={500} /></label>
         </>

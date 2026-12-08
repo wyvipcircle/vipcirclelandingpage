@@ -6,6 +6,7 @@ import { publish } from "./actions";
 import { Dashboard, Icon } from "./dashboard";
 import { AdminForm } from "./form";
 import { ShowcaseEditor } from "./showcase";
+import { VideoField } from "./video-field";
 
 function ContentField({ name, field, value }) {
   if (field.kind === "image") {
@@ -20,6 +21,10 @@ function ContentField({ name, field, value }) {
         </div>
       </div>
     );
+  }
+
+  if (field.kind === "video") {
+    return <VideoField name={name} label={field.label} source={value} />;
   }
 
   if (field.kind === "boolean") {
@@ -63,7 +68,7 @@ export default async function AdminPage({ searchParams }) {
         <section className="cms-card cms-editor" aria-labelledby="editor-title">
           <div className="cms-card-header">
             <h2 id="editor-title">Content editor</h2>
-            <p>Open a section below to edit its text or images.</p>
+            <p>{current === "community" ? "Open a card below to edit its text, photo, or video." : "Open a section below to edit its text or images."}</p>
           </div>
           <AdminForm key={`${current}:${revision}`} action={publish.bind(null, current)} label="Publish changes" busyLabel="Publishing…" icon="publish" editor>
             <input type="hidden" name="revision" value={revision} />

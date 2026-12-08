@@ -6,6 +6,7 @@ import { hasShowcase, readShowcaseCards } from "./showcase";
 import { emailAddress } from "./auth";
 
 const maxFile = 4 * 1024 * 1024;
+const maxVideo = 6 * 1024 * 1024;
 const maxBatch = 8 * 1024 * 1024;
 const maxEncodedFile = 2 * 1024 * 1024;
 const permittedFormats = new Set(["jpeg", "png", "webp", "avif", "heif"]);
@@ -67,6 +68,22 @@ async function writeMedia(connection, body) {
   return `/cms-media/${id}`;
 }
 
+async function readVideoUpload(file, label) {
+  if (!file || typeof file === "string" || !file.size) return null;
+  if (file.size > maxVideo) throw new CmsInputError(`${label}: choose a video up to 6 MB.`);
+  const bytes = Buffer.from(await file.arrayBuffer());
+  if (!/\.mp4$/i.test(file.name) || bytes.length < 16 || bytes.toString("ascii", 4, 8) !== "ftyp") {
+    throw new CmsInputError(`${label}: choose a valid MP4 video.`);
+  }
+  return bytes;
+}
+
+async function writeVideo(connection, body) {
+  const id = randomUUID();
+  await connection.execute("INSERT INTO vip_cms_videos (id, body) VALUES (?, ?)", [id, body]);
+  return `/cms-video/${id}`;
+}
+
 function formRevision(form) {
   const revision = form.get("revision");
   if (typeof revision !== "string" || !/^\d{1,10}$/.test(revision)) {
@@ -116,14 +133,15 @@ export async function publishSection(section, form, account) {
   const uploads = [];
   let totalSize = 0;
   for (const [key, { kind, label }] of Object.entries(fields)) {
-    if (kind === "image") {
+    if (kind === "image" || kind === "video") {
       const file = form.get(key);
       if (!file || typeof file === "string" || file.size === 0) continue;
       totalSize += file.size;
-      if (file.size > maxFile || totalSize > maxBatch) {
-        throw new CmsInputError("Use at most 4 MB per image and 8 MB across one save.");
+      if (kind === "image" && file.size > maxFile) {
+        throw new CmsInputError(`${label}: choose an image up to 4 MB.`);
       }
-      uploads.push({ key, file, label });
+      if (totalSize > maxBatch) throw new CmsInputError("Upload up to 8 MB per save. Publish large files separately.");
+      uploads.push({ key, file, label, kind });
       continue;
     }
 
@@ -143,17 +161,19 @@ export async function publishSection(section, form, account) {
   }
 
   const media = [];
-  for (const { key, file, label } of uploads) {
-    media.push({ key, body: await makeWebp(file, label) });
+  for (const { key, file, label, kind } of uploads) {
+    const body = kind === "video" ? await readVideoUpload(file, label) : await makeWebp(file, label);
+    media.push({ key, body, kind });
   }
 
   await writeSection(section, revision, account, async ({ values: published }, connection) => {
     Object.assign(published, values);
     for (const [key, field] of Object.entries(fields)) {
       if (field.kind === "image" && form.get(`${key}-restore`) === "on") published[key] = field.value;
+      if (field.kind === "video" && form.get(`${key}-remove`) === "on") published[key] = "";
     }
-    for (const { key, body } of media) {
-      published[key] = await writeMedia(connection, body);
+    for (const { key, body, kind } of media) {
+      published[key] = kind === "video" ? await writeVideo(connection, body) : await writeMedia(connection, body);
     }
   });
 }
@@ -198,6 +218,12 @@ export async function saveShowcaseCard(section, id, form, account) {
     vendors = value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).join("\n");
     if (!vendors) throw new CmsInputError("Enter at least one vendor name.");
   }
+  const videoFile = isCommunity ? form.get("video") : null;
+  const photoFile = form.get("photo");
+  if (isCommunity && (videoFile?.size ?? 0) + (photoFile?.size ?? 0) > maxBatch) {
+    throw new CmsInputError("Upload up to 8 MB per save. Publish large files separately.");
+  }
+  const video = await readVideoUpload(videoFile, "Creator video");
   const photo = await readCardUpload(form, "photo", "Card photo");
   const logo = isStay ? await readCardUpload(form, "logo", "Property logo") : null;
   if (!id && !photo && !isCommunity) throw new CmsInputError("Choose a photo for the new card.");
@@ -213,6 +239,8 @@ export async function saveShowcaseCard(section, id, form, account) {
       : form.get("photo-restore") === "on" && original ? original.photo : current ? current.photo : "";
     if (isCommunity) {
       Object.assign(card, creator);
+      card.video = video ? await writeVideo(connection, video)
+        : form.get("video-remove") === "on" ? "" : current?.video ?? "";
     } else if (isStay) {
       card.logo = logo ? await writeMedia(connection, logo)
         : form.get("logo-remove") === "on" ? ""
@@ -240,5 +268,12 @@ export async function getMedia(id) {
   if (!dbConfigured() || !mediaId.test(id)) return null;
   const db = await getDatabase();
   const [[row]] = await db.execute("SELECT body FROM vip_cms_media WHERE id = ?", [id]);
+  return row?.body ?? null;
+}
+
+export async function getVideo(id) {
+  if (!dbConfigured() || !mediaId.test(id)) return null;
+  const db = await getDatabase();
+  const [[row]] = await db.execute("SELECT body FROM vip_cms_videos WHERE id = ?", [id]);
   return row?.body ?? null;
 }

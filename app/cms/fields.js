@@ -246,6 +246,7 @@ export const cmsSections = {
     ...showcase.map(({ title, image: file, description }, index) => group(title, {
       [`card${index}Title`]: text("Card title", title),
       [`card${index}Image`]: image("Card photo", file),
+      [`card${index}Video`]: text("Card video (optional)", "", "video"),
       [`card${index}Alt`]: text("Image description", description),
     })),
   ] },

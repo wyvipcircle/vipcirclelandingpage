@@ -3,6 +3,7 @@ import { applyFaqContent } from "../cms/fields";
 import { getContent } from "../cms/store";
 import { communityEvents, communityFaqGroups, communityRequirements } from "../content";
 import { FAQ, Gallery } from "../interactions";
+import { ShowcaseVideo } from "../showcase-video";
 import { Heading, Hero, Join, ProgramAbout, PublicPage } from "../site";
 
 export const metadata = {
@@ -33,12 +34,13 @@ export default async function VipCommunityPage() {
         </div>
         {community.showcaseCards.length > 0 && (
           <Gallery className="lifestyle-gallery community-gallery" label="Featured creators">
-            {community.showcaseCards.map(({ id, name, specialty, photo, profileUrl }) => {
+            {community.showcaseCards.map(({ id, name, specialty, photo, video, profileUrl }) => {
               const words = name.trim().split(/\s+/);
               const initials = words.length > 1 ? words[0][0] + words.at(-1)[0] : words[0].slice(0, 2);
+              const fallback = photo ? <img src={photo} alt="" loading="lazy" /> : <div className="creator-initials" aria-hidden="true">{initials}</div>;
               return (
                 <article key={id} className="lifestyle-card community-creator">
-                  {photo ? <img src={photo} alt="" loading="lazy" /> : <div className="creator-initials" aria-hidden="true">{initials}</div>}
+                  {video ? <ShowcaseVideo key={video} src={video} poster={photo} title={name} fallback={fallback} /> : fallback}
                   <div className="lifestyle-card-copy">
                     <h3>{name}</h3>
                     <p>{specialty}</p>

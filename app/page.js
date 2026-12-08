@@ -1,3 +1,4 @@
+import { ShowcaseVideo } from "./showcase-video";
 import Link from "next/link";
 import { faqGroups, propertyQuestions, showcase } from "./content";
 import { connection } from "next/server";
@@ -76,13 +77,19 @@ export default async function HomePage() {
           {community.headingTitle}<br /><em>{community.headingAccent}</em> {community.headingTail}
         </Heading>
         <Gallery className="creator-gallery" label="Creator showcase">
-          {showcase.map(({ image }, index) => (
-            <figure className="creator-card" key={image}>
-              <img className="card-photo" src={community[`card${index}Image`]} alt={community[`card${index}Alt`]} loading="lazy" />
-              <SocialMarks />
-              <figcaption>{community[`card${index}Title`]}</figcaption>
-            </figure>
-          ))}
+          {showcase.map(({ image }, index) => {
+            const photo = community[`card${index}Image`];
+            const video = community[`card${index}Video`];
+            const title = community[`card${index}Title`];
+            const fallback = <img className="card-photo" src={photo} alt={community[`card${index}Alt`]} loading="lazy" />;
+            return (
+              <figure className="creator-card" key={image}>
+                {video ? <ShowcaseVideo key={video} src={video} poster={photo} className="card-photo" title={title} fallback={fallback} /> : fallback}
+                <SocialMarks />
+                <figcaption>{title}</figcaption>
+              </figure>
+            );
+          })}
         </Gallery>
       </section>
 

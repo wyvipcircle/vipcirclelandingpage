@@ -189,7 +189,7 @@
 .cms-showcase .cms-delete { margin-top: 0; }
 .cms-showcase .cms-delete > summary { padding: 0; color: #9c303b; }
 .cms-image-field { display: flex; align-items: start; flex-wrap: wrap; gap: 12px; }
-.cms-image-field > img { object-fit: contain; border: 1px solid var(--cms-border); border-radius: 8px; background: var(--cms-background); }
+.cms-image-field > :is(img, video) { object-fit: contain; border: 1px solid var(--cms-border); border-radius: 8px; background: var(--cms-background); }
 .cms-image-field > div { min-width: 0; flex: 1 1 190px; }
 .cms-image-field .cms-check { margin-top: 8px; }
 .cms-error, .cms-success { padding: 11px 13px; border-radius: 8px; line-height: 1.45; }
