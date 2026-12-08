@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { cache } from "react";
+import { parseHeroVideoUrl } from "../hero-video-source";
 import { dbConfigured, getDatabase } from "./db";
 import { defaultValues, sectionFields } from "./fields";
 import { hasShowcase, readShowcaseCards } from "./showcase";
@@ -162,9 +163,8 @@ export async function publishSection(section, form, account) {
         values[key] = "";
         continue;
       }
-      const url = link && link.length <= 2048 && URL.canParse(link) ? new URL(link) : null;
-      if (!url || url.protocol !== "https:" || url.username || url.password || !/\.(mp4|webm)$/i.test(url.pathname)) {
-        throw new CmsInputError(`${label}: use a direct HTTPS link to an MP4 or WebM file.`);
+      if (!parseHeroVideoUrl(link)) {
+        throw new CmsInputError(`${label}: use a YouTube video link or a direct HTTPS link to an MP4 or WebM file.`);
       }
       values[key] = link;
       continue;

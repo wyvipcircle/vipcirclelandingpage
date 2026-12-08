@@ -36,8 +36,8 @@ function ContentField({ name, field, value }) {
     return (
       <label>
         {field.label}
-        <input type="url" name={name} defaultValue={value} maxLength={2048} placeholder="https://cdn.example.com/hero.mp4" />
-        <small>Paste a public HTTPS link directly to an MP4 or WebM file. The video plays on mute and loops. Clear this field to show the hero image.</small>
+        <input type="url" name={name} defaultValue={value} maxLength={2048} />
+        <small>Paste a YouTube link to show a player below the hero, or a direct MP4 or WebM link for a video background. Use HTTPS. Clear the field to remove the video.</small>
       </label>
     );
   }

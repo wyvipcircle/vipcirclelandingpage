@@ -7,6 +7,8 @@ import { getContent } from "./cms/store";
 import PartnerMarquee from "./partner-marquee";
 import { Arrow, FAQ, Gallery, SocialMarks } from "./interactions";
 import { Ecosystem, Heading, Hero, Join, PublicPage } from "./site";
+import { parseHeroVideoUrl } from "./hero-video-source";
+import { YouTubeHeroVideo } from "./youtube-hero-video";
 
 const stats = [
   [73, "Say influencer recommendations influenced their travel booking decisions."],
@@ -20,13 +22,15 @@ export default async function HomePage() {
     ["home", "brands", "community", "faq"].map(getContent),
   );
   const partnership = applyFaqContent(faqGroups, faq)[0].items.slice(-propertyQuestions.length);
+  const heroVideo = parseHeroVideoUrl(home.heroVideoUrl);
   return (
     <PublicPage>
-      <Hero variant="home" image={home.heroImage} video={home.heroVideoUrl} heading={<><em>{home.heroAccent}</em><span>{home.heroTitle}</span></>}
+      <Hero variant="home" image={home.heroImage} video={heroVideo?.src} heading={<><em>{home.heroAccent}</em><span>{home.heroTitle}</span></>}
         description={home.heroDescription}>
         <Join intent="stay">{home.heroStay}</Join>
         <Join intent="creator" secondary>{home.heroCreator}</Join>
       </Hero>
+      {heroVideo?.youtubeId && <YouTubeHeroVideo key={heroVideo.youtubeId} id={heroVideo.youtubeId} />}
 
       <PartnerMarquee content={brands} />
 
