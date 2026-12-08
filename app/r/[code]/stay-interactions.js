@@ -65,9 +65,8 @@ export function StayVideoPreview({ url, poster, creator }) {
   const platform = isYouTube ? "YouTube" : host === "instagram.com" ? "Instagram"
     : host === "tiktok.com" || host.endsWith(".tiktok.com") ? "TikTok" : "Video";
   if (native && playing && !failed) {
-    return <div className="stay-video-preview">
-      <video src={url} poster={thumbnail} aria-label={`Property video by ${creator}`} controls autoPlay playsInline onError={() => setFailed(true)} />
-    </div>;
+    return <video className="stay-video-player" src={url} poster={thumbnail}
+      aria-label={`Property video by ${creator}`} controls autoPlay playsInline onError={() => setFailed(true)} />;
   }
   const contents = <>
     {thumbnail && <img src={thumbnail} alt="" loading="lazy" referrerPolicy="no-referrer"
