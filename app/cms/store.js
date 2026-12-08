@@ -192,6 +192,7 @@ export async function publishSection(section, form, account) {
       if (field.kind === "image" && form.get(`${key}-restore`) === "on") published[key] = field.value;
       if (field.kind === "video" && form.get(`${key}-remove`) === "on") published[key] = "";
     }
+    if (section === "home" && form.get("heroImage-remove") === "on") published.heroImage = "";
     for (const { key, body, kind } of media) {
       published[key] = kind === "video" ? await writeVideo(connection, body) : await writeMedia(connection, body);
     }

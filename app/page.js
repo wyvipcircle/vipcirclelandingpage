@@ -25,12 +25,13 @@ export default async function HomePage() {
   const heroVideo = parseHeroVideoUrl(home.heroVideoUrl);
   return (
     <PublicPage>
-      <Hero variant="home" image={home.heroImage} video={heroVideo?.src} heading={<><em>{home.heroAccent}</em><span>{home.heroTitle}</span></>}
+      <Hero variant="home" image={home.heroImage} video={heroVideo?.src}
+        player={heroVideo?.youtubeId && <YouTubeHeroVideo key={heroVideo.youtubeId} id={heroVideo.youtubeId} />}
+        heading={<><em>{home.heroAccent}</em><span>{home.heroTitle}</span></>}
         description={home.heroDescription}>
         <Join intent="stay">{home.heroStay}</Join>
         <Join intent="creator" secondary>{home.heroCreator}</Join>
       </Hero>
-      {heroVideo?.youtubeId && <YouTubeHeroVideo key={heroVideo.youtubeId} id={heroVideo.youtubeId} />}
 
       <PartnerMarquee content={brands} />
 
