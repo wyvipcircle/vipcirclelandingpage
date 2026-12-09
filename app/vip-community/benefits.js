@@ -1,4 +1,3 @@
-import { Gallery } from "../interactions";
 import { IllustratedCard } from "../illustrated-card";
 
 const benefits = [
@@ -26,11 +25,11 @@ export function CommunityBenefits() {
         <h2 id="community-benefits-title">Inside <em>the Circle.</em></h2>
       </div>
 
-      <Gallery className="community-benefit-grid wide" label="Inside the Circle" mobileOnly>
+      <div className="illustrated-grid wide">
         {benefits.map((benefit) => (
-          <IllustratedCard key={benefit.image} className="community-benefit" {...benefit} />
+          <IllustratedCard key={benefit.image} {...benefit} />
         ))}
-      </Gallery>
+      </div>
     </section>
   );
 }

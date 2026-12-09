@@ -214,7 +214,7 @@ section[id] { scroll-margin-top: 20px; }
 .source-note { margin: 22px var(--gutter) 0; text-align: center; color: #666158; font-size: .8rem; }
 .source-note a:hover { text-decoration: underline; }
 
-.audience-grid, .roots-grid { --gallery-gap: clamp(14px, 2.5vw, 38px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gallery-gap); margin-top: 44px; }
+.roots-grid, .illustrated-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2.5vw, 38px); margin-top: 44px; }
 .photo-card { position: relative; isolation: isolate; overflow: hidden; border-radius: 12px; background: #4e5143; color: #fff; }
 .photo-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform .6s ease; }
 .photo-card::after { position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 40%, rgb(0 0 0 / .87)); content: ""; }
@@ -235,7 +235,6 @@ section[id] { scroll-margin-top: 20px; }
 .gallery::-webkit-scrollbar { display: none; }
 .gallery:focus-visible { outline-offset: -4px; }
 .gallery.is-dragging { cursor: grabbing; scroll-snap-type: none; }
-.gallery.audience-grid { display: grid; overflow: visible; cursor: auto; }
 
 .creator-gallery { --card-width: clamp(255px, 26.35vw, 450px); --gallery-gap: clamp(15px, 1.68vw, 28px); margin-top: 62px; }
 .creator-card { position: relative; isolation: isolate; flex: 0 0 var(--card-width); aspect-ratio: 380 / 576; overflow: hidden; border-radius: 12px; scroll-snap-align: start; user-select: none; background: #545a4e; color: #fff; }
@@ -297,8 +296,8 @@ section[id] { scroll-margin-top: 20px; }
 .program-requirements h4 { font-size: 1rem; font-weight: 650; }
 .program-requirements p { margin-top: 4px; color: var(--muted); font-size: .94rem; line-height: 1.5; }
 .community-benefits .section-heading h2 { margin-top: 0; }
-.gallery.community-benefit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.75vw, 25px); margin-top: clamp(24px, 3.6vw, 48px); overflow: visible; cursor: auto; }
-.community-benefit h3 { text-wrap: balance; }
+.community-benefits .illustrated-grid { gap: clamp(12px, 1.75vw, 25px); margin-top: clamp(24px, 3.6vw, 48px); }
+.community-benefits .illustrated-card h3 { text-wrap: balance; }
 :is(.stay-showcase, .lifestyle-showcase, .community-showcase) { width: min(100% - 2 * var(--gutter), 1680px); padding-inline: clamp(14px, 4vw, 68px); }
 .lifestyle-showcase { padding-block: clamp(30px, 5vw, 75px); border-radius: 30px; background: #211a14; color: #fff; }
 .lifestyle-showcase .section-description { color: #ffdc77; }
@@ -512,26 +511,12 @@ section[id] { scroll-margin-top: 20px; }
   .stat-number { font-size: clamp(1.65rem, 6.9vw, 2.5rem); }
   .stat-grid li > p:last-child { font-size: .82rem; margin-top: 12px; }
   .roots-grid, .onboarding-grid { grid-template-columns: 1fr; gap: 13px; margin-top: 25px; }
-  .gallery.audience-grid {
-    --audience-card-width: clamp(220px, 76vw, 330px);
-    display: flex;
-    width: 100%;
-    gap: 13px;
-    margin-top: 25px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    cursor: grab;
-  }
-  .gallery.audience-grid.is-dragging { cursor: grabbing; scroll-snap-type: none; }
-  .audience-card { flex: 0 0 var(--audience-card-width); scroll-snap-align: start; }
+  .illustrated-grid, .community-benefits .illustrated-grid { grid-template-columns: minmax(0, 360px); justify-content: center; gap: 32px; margin-top: 24px; }
   .lifestyle-photo { margin-top: 24px; aspect-ratio: 1.69; }
   .lifestyle-photo figcaption { padding-bottom: 13px; }
   .center-action { margin-top: 19px; }
   .gallery { justify-content: start; padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
   .program-about { grid-template-columns: 1fr; }
-  .gallery.community-benefit-grid { display: flex; justify-content: start; width: 100%; overflow-x: auto; scroll-snap-type: x mandatory; cursor: grab; }
-  .gallery.community-benefit-grid.is-dragging { scroll-snap-type: none; cursor: grabbing; }
-  .community-benefit { flex: 0 0 min(83%, 350px); scroll-snap-align: start; }
   :is(.stay-showcase, .lifestyle-showcase, .community-showcase) { padding-inline: 0; }
   .lifestyle-showcase { border-radius: 20px; }
   .lifestyle-card { flex-basis: clamp(205px, 67vw, 290px); }
