@@ -2,7 +2,7 @@ import { communityCreators, lifestyleCategories, vipStayProperties } from "../co
 import { withCreatorHandles } from "../creator-socials";
 
 export function hasShowcase(section) {
-  return section === "vip-stay" || section === "vip-lifestyle" || section === "vip-community";
+  return section === "vip-stay" || section === "vip-lifestyle" || section === "vip-community" || section === "community-gallery";
 }
 
 export function readShowcaseCards(section, stored = {}) {
@@ -18,6 +18,17 @@ export function readShowcaseCards(section, stored = {}) {
     });
   }
   if (Array.isArray(stored.showcaseCards)) return stored.showcaseCards;
+
+  if (section === "community-gallery") {
+    return [
+      ["creator-friends.webp", "A group of friends taking a photo together in Bali"],
+      ["villa-palem.webp", "A villa pool surrounded by coconut palms"],
+      ["host-dinner.webp", "Guests gathered around a table for dinner"],
+      ["surf-bali.webp", "A surfer riding a wave in Bali"],
+      ["lifestyle-club.webp", "Friends sharing a meal at a Bali beach club"],
+      ["about-cabana.webp", "Friends spending the afternoon in a cabana"],
+    ].map(([file, name]) => ({ id: file, name, photo: `/media/${file}` }));
+  }
 
   const previousValue = (key, fallback) => typeof stored[key] === "string" ? stored[key] : fallback;
   if (section === "vip-stay") {

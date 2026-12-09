@@ -9,7 +9,7 @@ export default async function AboutPage() {
   const about = await getContent("about");
   return (
     <PublicPage>
-      <Hero variant="about" image={about.heroImage} heading={<><em>{about.heroAccent}</em><span>{about.heroTitle}</span></>}
+      <Hero variant="about" image={about.heroImage} heading={<><span><em>{about.heroAccent}</em></span><span>{about.heroTitle}</span></>}
         description={about.heroDescription}>
         <Join>Join the Circle</Join>
         <a href="#vision" className="button button-glass">See our vision</a>

@@ -255,6 +255,10 @@ export const cmsSections = {
   "vip-stay": { title: "VIP Stay", path: "/vip-stay", groups: vipStay },
   "vip-lifestyle": { title: "VIP Lifestyle", path: "/vip-lifestyle", groups: vipLifestyle },
   "vip-community": { title: "VIP Community", path: "/vip-community", groups: vipCommunity },
+  "community-gallery": { title: "VIP Community Gallery", path: "/vip-community#community-gallery", groups: [
+    group("Gallery heading", heading("heading", "Community gallery", "Bali, through", "our lens.",
+      "A closer look at the places, people, and moments that give the Circle its character.")),
+  ] },
   faq: { title: "FAQ", path: "/faq", groups: faq },
   footer: { title: "Footer", path: "/", groups: [
     group("Contact and brand", {

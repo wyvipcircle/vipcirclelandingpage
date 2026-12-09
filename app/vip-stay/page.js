@@ -19,7 +19,7 @@ export default async function VipStayPage() {
   return (
     <PublicPage>
       <Hero variant="vip-stay" label="VIP Stay" image={stay.heroImage}
-        heading={<><span>{stay.heroTitle}</span> <em>{stay.heroAccent}</em></>}
+        heading={<><span>{stay.heroTitle}</span><span><em>{stay.heroAccent}</em></span></>}
         description={stay.heroDescription}>
         <Join intent="partner">List your property</Join>
         {cards.length > 0 && <a href="#stay-showcase" className="button button-glass">Explore the showcase</a>}

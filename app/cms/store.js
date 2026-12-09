@@ -225,7 +225,7 @@ export async function saveShowcaseCard(section, id, form, account) {
       if (handle === null) throw new CmsInputError(`Enter a valid ${platform.name} username, such as @yourname.`);
       creatorHandles[platform.key] = handle;
     }
-  } else if (!isStay) {
+  } else if (section === "vip-lifestyle") {
     const value = form.get("vendors");
     if (typeof value !== "string" || value.length > 4000) {
       throw new CmsInputError("Enter the vendor list in up to 4,000 characters.");
@@ -262,7 +262,7 @@ export async function saveShowcaseCard(section, id, form, account) {
       card.logo = logo ? await writeMedia(connection, logo)
         : form.get("logo-remove") === "on" ? ""
         : form.get("logo-restore") === "on" && original ? original.logo : current?.logo ?? "";
-    } else {
+    } else if (section === "vip-lifestyle") {
       card.vendors = vendors;
     }
     if (current) cards[index] = card;

@@ -6,9 +6,9 @@ import { AdminForm } from "./form";
 import { VideoField } from "./video-field";
 
 const feedback = {
-  added: "Card added to the live showcase.",
-  updated: "Card updated on the live showcase.",
-  deleted: "Card removed from the live showcase.",
+  added: "added to",
+  updated: "updated on",
+  deleted: "removed from",
 };
 
 function CardImage({ name, label, source, original, required, removeLabel }) {
@@ -34,13 +34,15 @@ function CardImage({ name, label, source, original, required, removeLabel }) {
 function CardForm({ section, revision, card, original }) {
   const isStay = section === "vip-stay";
   const isCommunity = section === "vip-community";
+  const isGallery = section === "community-gallery";
+  const item = isGallery ? "photo" : "card";
   return (
-    <AdminForm action={publishCard.bind(null, section, card?.id ?? null)} label={card ? "Save card" : "Publish card"} busyLabel="Publishing…" editor>
+    <AdminForm action={publishCard.bind(null, section, card?.id ?? null)} label={`${card ? "Save" : "Publish"} ${item}`} busyLabel="Publishing…" editor>
       <input type="hidden" name="revision" value={revision} />
-      <label>{isCommunity ? "Creator name" : isStay ? "Property name" : "Category name"}
+      <label>{isCommunity ? "Creator name" : isStay ? "Property name" : isGallery ? "Photo description" : "Category name"}
         <input name="name" defaultValue={card?.name} maxLength={240} required />
       </label>
-      <CardImage name="photo" label={isCommunity ? "Creator photo (optional)" : isStay ? "Property photo" : "Category photo"}
+      <CardImage name="photo" label={isCommunity ? "Creator photo (optional)" : isStay ? "Property photo" : isGallery ? "Gallery image" : "Category photo"}
         source={card?.photo} original={original?.photo} required={!card && !isCommunity}
         removeLabel={isCommunity ? "Remove current photo" : undefined} />
       {isCommunity ? (
@@ -55,7 +57,7 @@ function CardForm({ section, revision, card, original }) {
         </>
       ) : isStay ? (
         <CardImage name="logo" label="Property logo (optional)" source={card?.logo} original={original?.logo} removeLabel="Remove current logo" />
-      ) : (
+      ) : !isGallery && (
         <label>Vendor names
           <textarea name="vendors" defaultValue={card?.vendors} rows={4} maxLength={4000} required />
           <small>Enter one vendor name per line.</small>
@@ -67,15 +69,18 @@ function CardForm({ section, revision, card, original }) {
 
 export function ShowcaseEditor({ section, revision, cards, notice }) {
   const originalCards = readShowcaseCards(section);
+  const isGallery = section === "community-gallery";
+  const item = isGallery ? "photo" : "card";
+  const destination = isGallery ? "gallery" : "showcase";
   return (
     <section className="cms-card cms-showcase" id="showcase-cards" aria-labelledby="showcase-editor-title">
       <div className="cms-card-header">
-        <h2 id="showcase-editor-title">Showcase cards</h2>
-        <p>Add cards or select an existing card to edit or delete it. Card changes publish separately from the content editor.</p>
+        <h2 id="showcase-editor-title">{isGallery ? "Gallery photos" : "Showcase cards"}</h2>
+        <p>Add {item}s or select an existing {item} to edit or delete it. Changes publish separately from the content editor.</p>
       </div>
-      {Object.hasOwn(feedback, notice) && <p role="status" className="cms-success">{feedback[notice]}</p>}
+      {Object.hasOwn(feedback, notice) && <p role="status" className="cms-success">{isGallery ? "Photo" : "Card"} {feedback[notice]} the live {destination}.</p>}
       <details className="cms-fields cms-showcase-add" key={revision}>
-        <summary><span><Icon name="plus" /> Add card</span><Icon name="chevron" /></summary>
+        <summary><span><Icon name="plus" /> Add {item}</span><Icon name="chevron" /></summary>
         <div><CardForm section={section} revision={revision} /></div>
       </details>
       {cards.map((card) => (
@@ -87,16 +92,16 @@ export function ShowcaseEditor({ section, revision, cards, notice }) {
           <div>
             <CardForm section={section} revision={revision} card={card} original={originalCards.find((entry) => entry.id === card.id)} />
             <details className="cms-delete">
-              <summary><Icon name="trash" /> Delete card</summary>
-              <AdminForm action={removeCard.bind(null, section, card.id)} label="Delete from showcase" busyLabel="Deleting…" danger>
+              <summary><Icon name="trash" /> Delete {item}</summary>
+              <AdminForm action={removeCard.bind(null, section, card.id)} label={`Delete from ${destination}`} busyLabel="Deleting…" danger>
                 <input type="hidden" name="revision" value={revision} />
-                <label className="cms-check"><input name="confirm" type="checkbox" required /> Confirm removal from the live showcase</label>
+                <label className="cms-check"><input name="confirm" type="checkbox" required /> Confirm removal from the live {destination}</label>
               </AdminForm>
             </details>
           </div>
         </details>
       ))}
-      {!cards.length && <p className="cms-empty-note">No cards are published yet.</p>}
+      {!cards.length && <p className="cms-empty-note">No {item}s are published yet.</p>}
     </section>
   );
 }

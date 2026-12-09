@@ -13,7 +13,7 @@ export default async function FAQPage() {
   const groups = applyFaqContent(faqGroups, faq);
   return (
     <PublicPage>
-      <Hero variant="faq" image={faq.heroImage} heading={<>{faq.heroTitle} <span className="faq-title-accent"><em>{faq.heroAccent}</em>.</span></>}
+      <Hero variant="faq" image={faq.heroImage} heading={<>{faq.heroTitle} <span className="faq-title-accent"><em>{faq.heroAccent}.</em></span></>}
         description={faq.heroDescription} />
       <div className="faq-groups">
         {groups.map(({ title, items }, index) => (

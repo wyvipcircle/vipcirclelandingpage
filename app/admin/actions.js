@@ -61,7 +61,7 @@ export async function publishCard(section, id, _previous, form) {
     if (error instanceof CmsInputError) return { error: error.message };
     return serviceError("publish card", error);
   }
-  revalidatePath(cmsSections[section].path);
+  revalidatePath(cmsSections[section].path.split("#")[0]);
   redirect(`/admin?section=${section}&cardSaved=${id ? "updated" : "added"}#showcase-cards`);
 }
 
@@ -73,7 +73,7 @@ export async function removeCard(section, id, _previous, form) {
     if (error instanceof CmsInputError) return { error: error.message };
     return serviceError("delete card", error);
   }
-  revalidatePath(cmsSections[section].path);
+  revalidatePath(cmsSections[section].path.split("#")[0]);
   redirect(`/admin?section=${section}&cardSaved=deleted#showcase-cards`);
 }
 

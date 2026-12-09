@@ -19,7 +19,7 @@ export default async function VipLifestylePage() {
   return (
     <PublicPage>
       <Hero variant="vip-lifestyle" label="VIP Lifestyle" image={lifestyle.heroImage}
-        heading={<><span>{lifestyle.heroTitle}</span> <em>{lifestyle.heroAccent}</em></>}
+        heading={<><span>{lifestyle.heroTitle}</span><span><em>{lifestyle.heroAccent}</em></span></>}
         description={lifestyle.heroDescription}>
         {cards.length > 0 && <a href="#lifestyle-showcase" className="button button-primary">Explore vendors</a>}
         <Join intent="vendor" secondary={cards.length > 0}>Join as a vendor</Join>

@@ -27,7 +27,7 @@ export default async function HomePage() {
     <PublicPage>
       <Hero variant="home" image={home.heroImage} video={heroVideo?.src}
         player={heroVideo?.youtubeId && <YouTubeHeroVideo key={heroVideo.youtubeId} id={heroVideo.youtubeId} />}
-        heading={<><em>{home.heroAccent}</em><span>{home.heroTitle}</span></>}
+        heading={<><span><em>{home.heroAccent}</em></span><span>{home.heroTitle}</span></>}
         description={home.heroDescription}>
         <Join intent="stay">{home.heroStay}</Join>
         <Join intent="creator" secondary>{home.heroCreator}</Join>

@@ -7,6 +7,7 @@ import { FAQ, Gallery } from "../interactions";
 import { ShowcaseVideo } from "../showcase-video";
 import { Heading, Hero, Join, ProgramAbout, PublicPage } from "../site";
 import { CommunityBenefits } from "./benefits";
+import { CommunityPhotoGallery } from "./photo-gallery";
 
 export const metadata = {
   title: "VIP Community",
@@ -37,13 +38,13 @@ function CreatorSocialLinks({ creator }) {
 
 export default async function VipCommunityPage() {
   await connection();
-  const community = await getContent("vip-community");
+  const [community, gallery] = await Promise.all([getContent("vip-community"), getContent("community-gallery")]);
   const [{ items }] = applyFaqContent(communityFaqGroups, community);
 
   return (
     <PublicPage>
       <Hero variant="vip-community" current="/vip-community" label="VIP Community" image={community.heroImage}
-        heading={<><span>{community.heroTitle}</span> <em>{community.heroAccent}</em></>}
+        heading={<><span>{community.heroTitle}</span><span><em>{community.heroAccent}</em></span></>}
         description={community.heroDescription}>
         <Join intent="creator">Join as a creator</Join>
         <a href="#community-events" className="button button-glass">Preview gatherings</a>
@@ -97,6 +98,8 @@ export default async function VipCommunityPage() {
           ))}
         </div>
       </section>
+
+      <CommunityPhotoGallery content={gallery} />
 
       <section className="section home-faq" aria-labelledby="community-faq-title">
         <Heading label="FAQ" id="community-faq-title">VIP Community <em>questions.</em></Heading>
