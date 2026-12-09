@@ -8,6 +8,7 @@ import { EditorialSlide } from "./editorial-slide";
 import { IllustratedCard } from "./illustrated-card";
 import PartnerMarquee from "./partner-marquee";
 import { Arrow, FAQ, Gallery } from "./interactions";
+import { LifestyleCategoryCards } from "./vip-lifestyle/category-cards";
 import { StayIcon } from "./stay-icon";
 import { Ecosystem, Heading, Hero, Join, PublicPage } from "./site";
 
@@ -15,13 +16,6 @@ const stats = [
   [73, "Say influencer recommendations influenced their travel booking decisions."],
   [84, "Of travelers under 40 report influencer impact on booking choices."],
   [61, "Find travel inspiration through social media."],
-];
-
-const lifestyleHighlights = [
-  ["nightlife", "VIP Access Beach Club"],
-  ["spa", "VIP Spa"],
-  ["surf", "VIP Surfing"],
-  ["coworking", "VIP Workspace"],
 ];
 
 export default async function HomePage() {
@@ -33,10 +27,11 @@ export default async function HomePage() {
     ...destination,
     count: stay.showcaseCards.filter((card) => card.country === destination.country).length,
   }));
-  const experiences = lifestyleHighlights.flatMap(([id, name]) => {
-    const category = lifestyle.showcaseCards.find((card) => card.id === id);
-    return category ? [{ ...category, name }] : [];
-  });
+  const featured = ["nightlife", "spa", "surf", "coworking"];
+  const experiences = [
+    ...featured.flatMap((id) => lifestyle.showcaseCards.filter((card) => card.id === id)),
+    ...lifestyle.showcaseCards.filter((card) => !featured.includes(card.id)),
+  ];
   const partnership = applyFaqContent(faqGroups, faq)[0].items.slice(-propertyQuestions.length);
   const heroPhotos = [...new Set(Object.keys(homepageHeroPhotos).map((key) => home[key]).filter(Boolean))];
   const photos = heroPhotos.length ? heroPhotos : [homepageHeroPhotos.heroImage.value];
@@ -103,16 +98,7 @@ export default async function HomePage() {
         <Heading id="lifestyle-title" label={home.experienceLabel} description={home.experienceDescription}>
           {home.experienceTitle} <em>{home.experienceAccent}</em>
         </Heading>
-        {experiences.length > 0 && <div className="browse-grid browse-experiences wide">
-          {experiences.map(({ id, name, photo }) => (
-            <Link className="browse-card photo-card" key={id}
-              href={`/vip-lifestyle?category=${id}#lifestyle-showcase`}>
-              <img src={photo} alt="" loading="lazy" />
-              <div className="browse-card-copy"><h3>{name}</h3></div>
-              <span className="browse-card-icon"><StayIcon name="arrow" /></span>
-            </Link>
-          ))}
-        </div>}
+        {experiences.length > 0 && <LifestyleCategoryCards cards={experiences} />}
         <div className="center-action"><Link href="/vip-lifestyle#lifestyle-showcase" className="button button-primary">{home.experienceButton} <Arrow /></Link></div>
       </section>
 

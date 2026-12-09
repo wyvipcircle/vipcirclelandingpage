@@ -88,7 +88,7 @@ const home = [
   group("VIP Stay destinations", heading("stay", "VIP Stay", "Find your next", "stay.",
     "Explore villas, boutique hotels, and resorts by destination.")),
   group("VIPCIRCLE Lifestyle", {
-    ...heading("experience", "VIPCIRCLE Lifestyle", "Live Bali like a", "VIP.", "Beach clubs, spa rituals, surf sessions, and workspaces for your time in Bali."),
+    ...heading("experience", "VIPCIRCLE Lifestyle", "Live Bali like a", "VIP.", "From beachfront afternoons to private tables, discover experiences for the way you like to spend your time in Bali."),
     experienceButton: text("Explore button", "Explore VIPCIRCLE Lifestyle"),
   }),
   group("How it works", heading("works", "For Hotels & Creators", "How it", "works.", "Whether you run a property or tell stories for a living, getting started takes minutes.")),
@@ -190,7 +190,7 @@ const vipLifestyle = [
     heroImage: heroPhoto("Hero image", "lifestyle-club.webp"),
   }),
   group("About VIP Lifestyle", heading("about", "About VIP Lifestyle", "Local experiences", "throughout your stay.",
-    "VIP Lifestyle brings local experiences and services into one place. Explore the directory for stays at Uluviu Villa, then ask your host or check with the provider to arrange an experience.")),
+    "VIP Lifestyle brings Bali’s experiences and local providers into one directory. Explore each category and check directly with the provider for availability and details.")),
   group("Vendor requirements", Object.fromEntries(lifestyleRequirements.flatMap(([title, copy], index) => [
     [`requirement${index}Title`, text(`Requirement ${index + 1}`, title)],
     [`requirement${index}Copy`, long(`Requirement ${index + 1} description`, copy)],

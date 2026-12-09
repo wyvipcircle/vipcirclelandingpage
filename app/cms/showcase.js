@@ -1,4 +1,5 @@
 import { communityCreators, lifestyleCategories, vipStayProperties } from "../content";
+import { lifestyleEditorial } from "../vip-lifestyle/categories";
 import { withCreatorHandles } from "../creator-socials";
 
 export function hasShowcase(section) {
@@ -33,6 +34,25 @@ export function readShowcaseCards(section, stored = {}) {
       logo: previousValue(`property${index}Logo`, `/media/${logo}`),
     }));
   }
+  if (section === "vip-lifestyle") {
+    const originalTitles = new Map(lifestyleCategories.map(([name, id]) => [id, name]));
+    const legacy = (key, fallback) => typeof stored[key] === "string" ? stored[key] : fallback;
+    const cards = Array.isArray(stored.showcaseCards) ? stored.showcaseCards : lifestyleCategories.map(([name, id, vendors]) => ({
+      id,
+      name: legacy(`${id}Title`, name),
+      photo: legacy(`${id}Photo`, `/media/lifestyle-${id}.webp`),
+      vendors: legacy(`${id}Vendors`, vendors.join("\n")),
+    }));
+    return cards.map((card) => {
+      const editorial = Object.hasOwn(lifestyleEditorial, card.id) ? lifestyleEditorial[card.id] : null;
+      return {
+        ...card,
+        name: editorial && card.description === undefined && card.name === originalTitles.get(card.id) ? editorial.title : card.name,
+        description: card.description ?? editorial?.description ?? "",
+        packages: Array.isArray(card.packages) ? card.packages : [],
+      };
+    });
+  }
   if (Array.isArray(stored.showcaseCards)) return stored.showcaseCards;
 
   if (section === "stay-destinations") {
@@ -56,11 +76,5 @@ export function readShowcaseCards(section, stored = {}) {
     ].map(([file, name]) => ({ id: file, name, photo: `/media/${file}` }));
   }
 
-  const previousValue = (key, fallback) => typeof stored[key] === "string" ? stored[key] : fallback;
-  return lifestyleCategories.map(([name, key, vendors]) => ({
-    id: key,
-    name: previousValue(`${key}Title`, name),
-    photo: previousValue(`${key}Photo`, `/media/lifestyle-${key}.webp`),
-    vendors: previousValue(`${key}Vendors`, vendors.join("\n")),
-  }));
+  return [];
 }

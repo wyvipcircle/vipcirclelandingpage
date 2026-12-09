@@ -169,7 +169,7 @@ export const lifestyleRequirements = [
 export const lifestyleFaqGroups = [{
   title: "VIP Lifestyle",
   items: [
-    qa("What can I find through VIP Lifestyle?", "Explore local vendors for private dining, surf lessons, spa treatments, guided tours, and more. The directory currently focuses on services for guests staying at Uluviu Villa."),
+    qa("What can I find through VIP Lifestyle?", "Explore local vendors for private dining, surf lessons, spa treatments, guided tours, and more. Browse each category for its own directory and packages."),
     qa("How do I arrange an experience?", "Ask your host for help or check directly with the provider. Confirm availability, pricing, and what’s included before you book."),
     qa("Who can apply as a vendor?", "Bali businesses that serve visitors can apply, including chefs, instructors, guides, studios, and other local service providers."),
     qa("How can I apply as a vendor?", "Choose “Join as a vendor” and share your business name, contact details, location, and the service you offer."),

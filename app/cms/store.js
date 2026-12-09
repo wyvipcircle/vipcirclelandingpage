@@ -7,6 +7,8 @@ import { defaultValues, homepageHeroPhotos, sectionFields } from "./fields";
 import { hasShowcase, readShowcaseCards } from "./showcase";
 import { countryName, stayFields } from "../vip-stay/listings";
 import { mapPoint, stayTrip, tripGroups } from "../vip-stay/trip";
+import { httpsUrl } from "../r/stay-data";
+import { lifestylePackageFields, maxLifestylePackages } from "../vip-lifestyle/categories";
 import { emailAddress } from "./auth";
 
 const maxFile = 4 * 1024 * 1024;
@@ -256,6 +258,48 @@ async function writeTrip(edits, previous, connection) {
   return trip;
 }
 
+function readLifestyleDetails(form) {
+  const vendors = form.get("vendors");
+  if (typeof vendors !== "string" || vendors.length > 4000) {
+    throw new CmsInputError("Enter the provider list in up to 4,000 characters.");
+  }
+  const details = { vendors: vendors.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).join("\n") };
+  const description = form.get("lifestyle-description");
+  if (description !== null) {
+    if (typeof description !== "string" || description.trim().length > 500) {
+      throw new CmsInputError("Enter a category introduction up to 500 characters.");
+    }
+    details.description = description.trim();
+  }
+
+  const rawCount = form.get("lifestyle-package-count");
+  if (rawCount === null) return details;
+  const count = Number(rawCount);
+  if (typeof rawCount !== "string" || !/^\d+$/.test(rawCount) || count > maxLifestylePackages) {
+    throw new CmsInputError(`A category can have up to ${maxLifestylePackages} packages.`);
+  }
+
+  details.packages = [];
+  for (let index = 0; index < count; index++) {
+    const entry = {};
+    for (const { key, label, max } of lifestylePackageFields) {
+      const value = form.get(`lifestyle-package-${index}-${key}`);
+      if (typeof value !== "string" || value.trim().length > max) {
+        throw new CmsInputError(`Check “${label}” for package ${index + 1}.`);
+      }
+      entry[key] = value.trim();
+    }
+    if (!Object.values(entry).some(Boolean)) continue;
+    if (!entry.name) throw new CmsInputError(`Enter a name for package ${index + 1}.`);
+    if (entry.url) {
+      entry.url = httpsUrl(entry.url);
+      if (!entry.url) throw new CmsInputError(`Enter a valid HTTPS link for package ${index + 1}.`);
+    }
+    details.packages.push(entry);
+  }
+  return details;
+}
+
 export async function saveShowcaseCard(section, id, form, account) {
   if (!hasShowcase(section)) throw new CmsInputError("Choose a valid showcase.");
   const revision = formRevision(form);
@@ -272,7 +316,7 @@ export async function saveShowcaseCard(section, id, form, account) {
     throw new CmsInputError("Enter a valid two-letter country code, such as ID for Indonesia.");
   }
 
-  let vendors;
+  const lifestyleDetails = section === "vip-lifestyle" ? readLifestyleDetails(form) : null;
   const creatorHandles = {};
   const stayDetails = {};
   if (isStay) {
@@ -302,13 +346,6 @@ export async function saveShowcaseCard(section, id, form, account) {
       if (handle === null) throw new CmsInputError(`Enter a valid ${platform.name} username, such as @yourname.`);
       creatorHandles[platform.key] = handle;
     }
-  } else if (section === "vip-lifestyle") {
-    const value = form.get("vendors");
-    if (typeof value !== "string" || value.length > 4000) {
-      throw new CmsInputError("Enter the vendor list in up to 4,000 characters.");
-    }
-    vendors = value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).join("\n");
-    if (!vendors) throw new CmsInputError("Enter at least one vendor name.");
   }
   const videoFile = isCommunity ? form.get("video") : null;
   const photoFile = form.get("photo");
@@ -350,8 +387,10 @@ export async function saveShowcaseCard(section, id, form, account) {
       card.logo = logo ? await writeMedia(connection, logo)
         : form.get("logo-remove") === "on" ? ""
         : form.get("logo-restore") === "on" && original ? original.logo : current?.logo ?? "";
-    } else if (section === "vip-lifestyle") {
-      card.vendors = vendors;
+    } else if (lifestyleDetails) {
+      if (current?.description !== undefined) card.description = current.description;
+      if (current?.packages !== undefined) card.packages = current.packages;
+      Object.assign(card, lifestyleDetails);
     }
     if (current) cards[index] = card;
     else cards.push(card);

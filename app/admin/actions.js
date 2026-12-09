@@ -63,6 +63,7 @@ export async function publishCard(section, id, _previous, form) {
   }
   revalidatePath(cmsSections[section].path.split("#")[0]);
   if (section === "vip-stay" || section === "vip-lifestyle") revalidatePath("/");
+  if (section === "vip-lifestyle" && id) revalidatePath(`/vip-lifestyle/${encodeURIComponent(id)}`);
   redirect(`/admin?section=${section}&cardSaved=${id ? "updated" : "added"}#showcase-cards`);
 }
 
@@ -76,6 +77,7 @@ export async function removeCard(section, id, _previous, form) {
   }
   revalidatePath(cmsSections[section].path.split("#")[0]);
   if (section === "vip-stay" || section === "vip-lifestyle") revalidatePath("/");
+  if (section === "vip-lifestyle" && id) revalidatePath(`/vip-lifestyle/${encodeURIComponent(id)}`);
   redirect(`/admin?section=${section}&cardSaved=deleted#showcase-cards`);
 }
 

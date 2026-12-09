@@ -5,6 +5,7 @@ import { creatorPlatforms } from "../creator-socials";
 import { publishCard, removeCard } from "./actions";
 import { Icon } from "./dashboard-icons";
 import { AdminForm } from "./form";
+import { LifestyleCategoryFields } from "./lifestyle-category-fields";
 import { StayTripFields } from "./stay-trip-fields";
 import { VideoField } from "./video-field";
 
@@ -84,12 +85,7 @@ function CardForm({ section, revision, card, original }) {
           <input name="country" defaultValue={card?.country} placeholder="ID" maxLength={2} autoCapitalize="characters" required />
           <small>Use a two-letter country code, such as ID for Indonesia. This connects the card to the country’s listings.</small>
         </label>
-      ) : !isGallery && (
-        <label>Vendor names
-          <textarea name="vendors" defaultValue={card?.vendors} rows={4} maxLength={4000} required />
-          <small>Enter one vendor name per line.</small>
-        </label>
-      )}
+      ) : section === "vip-lifestyle" && <LifestyleCategoryFields card={card} />}
     </AdminForm>
   );
 }

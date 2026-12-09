@@ -23,7 +23,7 @@ button { color: inherit; cursor: pointer; }
 img { display: block; max-width: 100%; }
 em { font-family: var(--serif); font-size: 1.14em; font-weight: 400; line-height: .84; letter-spacing: -.02em; }
 #main :is(h1, h2, h3, h4) em { color: var(--gold-ink); }
-#main :is(.hero, .idea, .photo-card, .lifestyle-showcase) :is(h1, h2, h3, h4) em,
+#main :is(.hero, .idea, .photo-card) :is(h1, h2, h3, h4) em,
 #main .roots-grid .photo-card h3 em, #main .world-card h3 em { color: var(--gold); }
 #main .roots-standards h3 em { color: inherit; }
 :focus-visible { outline: 2px solid #9b7400; outline-offset: 4px; }
@@ -205,6 +205,17 @@ section[id] { scroll-margin-top: 20px; }
 .browse-grid { display: grid; gap: clamp(12px, 1.75vw, 26px); margin-top: clamp(24px, 3vw, 42px); }
 .browse-destinations { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
 .browse-experiences { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.browse-card.experience-card { width: 100%; min-width: 0; min-height: 0; aspect-ratio: 2 / 3; }
+.experience-card::after { background: linear-gradient(180deg, transparent 38%, rgb(0 0 0 / .49) 71%, rgb(0 0 0 / .87)); }
+.browse-card.experience-card h3 { font-size: clamp(1rem, 1.6vw, 1.42rem); font-weight: 440; letter-spacing: -.022em; }
+@media (min-width: 761px) and (max-width: 1020px) {
+  .browse-experiences { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .browse-card.experience-card { gap: 6px; padding: 11px; }
+  .experience-card .browse-card-icon { width: 25px; height: 25px; }
+  .experience-card .browse-card-icon svg { width: 14px; }
+}
 .browse-card { display: flex; align-items: end; justify-content: space-between; gap: 8px; min-height: 200px; aspect-ratio: 4 / 5; padding: clamp(13px, 1.7vw, 24px); border-radius: 18px; }
 .browse-destinations .browse-card { min-height: clamp(186px, 19vw, 265px); aspect-ratio: auto; }
 @media (min-width: 900px) {
@@ -287,10 +298,8 @@ section[id] { scroll-margin-top: 20px; }
 .community-benefits .section-heading h2 { margin-top: 0; }
 .community-benefits .illustrated-grid { gap: clamp(12px, 1.75vw, 25px); margin-top: clamp(24px, 3.6vw, 48px); }
 .community-benefits .illustrated-card h3 { text-wrap: balance; }
-:is(.stay-showcase, .lifestyle-showcase, .community-showcase) { width: min(100% - 2 * var(--gutter), 1680px); padding-inline: clamp(14px, 4vw, 68px); }
-.lifestyle-showcase { padding-block: clamp(30px, 5vw, 75px); border-radius: 30px; background: #211a14; color: #fff; }
-.lifestyle-showcase .section-description { color: #ffdc77; }
-:is(.stay-showcase, .lifestyle-showcase, .community-showcase) .section-heading h2 { margin-top: 0; }
+:is(.stay-showcase, .community-showcase) { width: min(100% - 2 * var(--gutter), 1680px); padding-inline: clamp(14px, 4vw, 68px); }
+:is(.stay-showcase, .community-showcase) .section-heading h2 { margin-top: 0; }
 .stay-listings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.75vw, 28px); margin-top: clamp(22px, 3.2vw, 44px); }
 .listing-card { display: flex; align-items: end; min-height: clamp(345px, 38vw, 530px); border-radius: clamp(14px, 1.5vw, 22px); }
 .listing-card::after { background: linear-gradient(180deg, transparent 25%, #100e0b80 58%, #0d0b09 100%); }
@@ -313,7 +322,6 @@ section[id] { scroll-margin-top: 20px; }
 .listing-filters a { display: inline-flex; align-items: center; min-height: 44px; padding: 5px 15px; border: 1px solid var(--line); border-radius: 30px; font-size: .85rem; }
 .listing-filters a[aria-current] { background: var(--cream); border-color: #ddc891; }
 .listing-empty { margin: 22px 0; color: var(--muted); text-align: center; }
-.lifestyle-all { display: inline-block; margin-top: 15px; color: #ffdc77; text-decoration: underline; text-underline-offset: 4px; }
 
 @media (max-width: 1000px) {
   .stay-listings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -324,16 +332,32 @@ section[id] { scroll-margin-top: 20px; }
 @media (max-width: 540px) {
   .stay-listings { grid-template-columns: minmax(0, 1fr); }
 }
-.lifestyle-showcase .lifestyle-gallery:focus-visible { outline-color: #ffdc77; }
-.gallery.lifestyle-gallery { --gallery-gap: clamp(12px, 1.7vw, 24px); justify-content: start; margin-top: clamp(22px, 3vw, 40px); scroll-snap-type: x mandatory; }
-.gallery.lifestyle-gallery.is-dragging { scroll-snap-type: none; }
 .gallery.community-gallery { --community-cards-per-view: 3; justify-content: safe center; padding-inline: 0; scroll-padding-inline: 0; }
-.community-gallery > .community-creator { flex-basis: calc((100% - (var(--community-cards-per-view) - 1) * var(--gallery-gap)) / var(--community-cards-per-view)); }
+.community-gallery > .lifestyle-category-page .hero { aspect-ratio: auto; min-height: clamp(365px, 42vw, 600px); padding-block: 94px 54px; }
+.lifestyle-category-page .hero-copy { margin-top: 0; }
+.lifestyle-category-page .hero-description { max-width: 54ch; }
+.lifestyle-category-content { max-width: 1140px; margin-top: clamp(20px, 4vw, 45px); }
+.lifestyle-back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--gold-ink); font-size: .92rem; }
+.lifestyle-back:hover { text-decoration: underline; }
+.lifestyle-category-directory { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: clamp(25px, 6vw, 82px); margin-top: 24px; }
+.lifestyle-category-directory h2 { font-size: clamp(1.7rem, 3.1vw, 2.6rem); font-weight: 510; letter-spacing: -.045em; }
+.lifestyle-directory-note { max-width: 52ch; margin-top: 8px; color: var(--muted); line-height: 1.55; }
+.lifestyle-package-list { display: grid; gap: 12px; margin-top: 14px; }
+.lifestyle-package { padding: clamp(15px, 2.5vw, 26px); border: 1px solid var(--line); border-radius: 16px; background: var(--cream); overflow-wrap: anywhere; }
+.lifestyle-package h3 { margin-block: 4px 6px; font-size: clamp(1.15rem, 2vw, 1.55rem); font-weight: 550; letter-spacing: -.025em; }
+.lifestyle-package p:not(.eyebrow) { color: var(--muted); line-height: 1.5; }
+.lifestyle-package-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 14px; }
+.lifestyle-package-actions .button { min-height: 44px; }
+.lifestyle-provider-list { margin-top: 14px; border-top: 1px solid var(--line); }
+.lifestyle-provider-list li { padding: 13px 0; border-bottom: 1px solid var(--line); color: var(--muted); overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .lifestyle-category-directory { grid-template-columns: minmax(0, 1fr); }
+  .lifestyle-category-page .hero { min-height: 360px; }
+}
+.community-creator { flex-basis: calc((100% - (var(--community-cards-per-view) - 1) * var(--gallery-gap)) / var(--community-cards-per-view)); }
 .lifestyle-card { flex: 0 0 clamp(235px, 27vw, 370px); min-width: 0; overflow: hidden; scroll-snap-align: start; border-radius: 16px; background: #352b21; }
 .lifestyle-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #514535; }
-.lifestyle-card-copy { padding: 20px; }
-.lifestyle-card h3 { font-size: clamp(1.05rem, 1.5vw, 1.3rem); line-height: 1.22; }
-.lifestyle-card ul { display: grid; gap: 6px; margin-top: 12px; color: #eddfcf; font-size: .9375rem; line-height: 1.4; }
+
 .community-creator {
   position: relative;
   isolation: isolate;
@@ -574,10 +598,8 @@ section[id] { scroll-margin-top: 20px; }
   .center-action { margin-top: 19px; }
   .gallery { justify-content: start; padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
   .program-about { grid-template-columns: 1fr; }
-  :is(.stay-showcase, .lifestyle-showcase, .community-showcase) { padding-inline: 0; }
-  .lifestyle-showcase { border-radius: 20px; }
+  :is(.stay-showcase, .community-showcase) { padding-inline: 0; }
   .lifestyle-card { flex-basis: clamp(205px, 67vw, 290px); }
-  .lifestyle-card-copy { padding: 16px; }
   .community-event-grid { grid-template-columns: 1fr; margin-top: 25px; }
   .community-event { aspect-ratio: 4 / 3; }
   .editorial-slide { flex-basis: clamp(156px, 52vw, 240px); }
