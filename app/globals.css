@@ -491,7 +491,7 @@ section[id] { scroll-margin-top: 20px; }
   .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(148px, 1fr); gap: 8px; }
   .stat-grid li { position: relative; display: flex; flex-direction: column; justify-content: end; padding: 32px clamp(12px, 3vw, 22px) clamp(14px, 3.5vw, 22px); border-radius: clamp(15px, 4vw, 24px); }
   .stat-grid li::before { position: absolute; inset-block-start: 13px; inset-inline-end: 13px; width: 7px; aspect-ratio: 1; border-radius: 50%; background: var(--ink); content: ""; }
-  .stat-grid li:first-child { grid-row: span 2; background: #ffefbf; }
+  .stat-grid li:first-child { grid-row: span 2; }
   .stat-number { font-size: clamp(2rem, 8.6vw, 3.5rem); font-weight: 700; letter-spacing: -.065em; }
   .stat-grid li:first-child .stat-number { font-size: clamp(2.5rem, 10.5vw, 4.125rem); }
   .stat-number em { margin-inline-start: .04em; font: inherit; font-size: .76em; }
@@ -549,11 +549,15 @@ section[id] { scroll-margin-top: 20px; }
   .faq-chevron { width: 28px; height: 28px; }
   .faq-copy { padding: 0 12px 15px; }
   .footer { margin-top: 53px; margin-bottom: 10px; padding: 20px 19px 22px; border-radius: 21px; }
-  .footer-top { gap: 19px 13px; }
-  .footer-top .footer-about { grid-column: 1 / -1; }
-  .footer-about p { margin-top: 10px; }
+  .footer-top { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .footer-about { padding-bottom: 20px; border-bottom: 1px solid rgb(37 29 10 / .28); }
+  .footer-about p { margin-top: 12px; }
   .footer-about .brand-mark { width: 46px; }
-  .footer-bottom { margin-top: 23px; padding-top: 18px; }
+  .footer-top h2 { margin-bottom: 8px; color: #594512; }
+  .footer-top ul { gap: 4px; }
+  .footer-top li :is(a, button) { display: inline-flex; align-items: center; flex-wrap: wrap; min-height: 36px; overflow-wrap: anywhere; }
+  .footer-bottom { flex-direction: column; gap: 14px; margin-top: 26px; padding-top: 18px; }
+  .footer-bottom ul { display: grid; gap: 9px; }
   .interest-dialog { border-radius: 19px; }
   .dialog-body { padding: 32px 24px 24px; }
   .dialog-body h2 { font-size: 1.4rem; padding-right: 44px; }
@@ -585,10 +589,6 @@ section[id] { scroll-margin-top: 20px; }
   .hero .header { inset-block-start: 8px; }
   .hero-description { margin-top: 10px; }
   .hero-actions { margin-top: 12px; }
-}
-
-@media (max-width: 385px) {
-  .footer-top { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {
