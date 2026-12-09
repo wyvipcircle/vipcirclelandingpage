@@ -80,14 +80,9 @@ export default async function DirectStayPage({ params }) {
           {amenities.length > 0 && <section className="trip-section" aria-labelledby="property-amenities-title">
             <h2 id="property-amenities-title">What you get</h2>
             <div className="property-amenities">
-              {amenities.map((item, index) => <article key={index} className="property-amenity">
-                {(item.photo || (item.name.toLowerCase().includes("pool") && photo)) &&
-                  <img src={item.photo || photo} alt="" loading="lazy" />}
-                <div>
-                  <h3>{item.name}</h3>
-                  {item.note && <p>{item.note}</p>}
-                  {item.illustrative && <small>Illustrative photo</small>}
-                </div>
+              {amenities.map((item, index) => <article key={index} className="property-amenity photo-card">
+                {(item.photo || photo) && <img src={item.photo || photo} alt={item.illustrative ? "Illustrative photo" : ""} loading="lazy" />}
+                <h3>{item.name}</h3>
               </article>)}
             </div>
           </section>}
