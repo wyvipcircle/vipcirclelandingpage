@@ -325,6 +325,8 @@ section[id] { scroll-margin-top: 20px; }
 .lifestyle-showcase .lifestyle-gallery:focus-visible { outline-color: #ffdc77; }
 .gallery.lifestyle-gallery { --gallery-gap: clamp(12px, 1.7vw, 24px); justify-content: start; margin-top: clamp(22px, 3vw, 40px); scroll-snap-type: x mandatory; }
 .gallery.lifestyle-gallery.is-dragging { scroll-snap-type: none; }
+.gallery.community-gallery { --community-cards-per-view: 3; justify-content: safe center; padding-inline: 0; scroll-padding-inline: 0; }
+.community-gallery > .community-creator { flex-basis: calc((100% - (var(--community-cards-per-view) - 1) * var(--gallery-gap)) / var(--community-cards-per-view)); }
 .lifestyle-card { flex: 0 0 clamp(235px, 27vw, 370px); min-width: 0; overflow: hidden; scroll-snap-align: start; border-radius: 16px; background: #352b21; }
 .lifestyle-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #514535; }
 .lifestyle-card-copy { padding: 20px; }
@@ -434,6 +436,7 @@ section[id] { scroll-margin-top: 20px; }
 @keyframes lift-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 
 @media (max-width: 1080px) {
+  .gallery.community-gallery { --community-cards-per-view: 2; }
   .header { inset-inline: 23px; }
   .header-partner { min-width: auto; }
   .primary-nav :is(a, .circle-toggle) { padding-inline: 12px; }
@@ -465,6 +468,7 @@ section[id] { scroll-margin-top: 20px; }
 }
 
 @media (max-width: 760px) {
+  .gallery.community-gallery { --community-cards-per-view: 1; }
   .hero-art { border-radius: 20px; }
   .hero-home .hero-art :is(img, video) { object-position: 52%; }
   .header { inset: 10px 13px auto; min-height: 44px; }
