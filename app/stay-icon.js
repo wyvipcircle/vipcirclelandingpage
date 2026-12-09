@@ -1,5 +1,6 @@
 const paths = {
   arrow: "M4 12h15m-6-6 6 6-6 6",
+  upRight: "M6 18 18 6M8 6h10v10",
   down: "m6 9 6 6 6-6",
   left: "m14 6-6 6 6 6",
   right: "m10 6 6 6-6 6",
