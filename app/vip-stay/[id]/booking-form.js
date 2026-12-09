@@ -7,11 +7,32 @@ import { requestStay } from "../booking-action";
 import { MAX_ADD_ON_QUANTITY } from "../trip";
 import { LifestyleMap } from "./lifestyle-map";
 
+const dateDisplay = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+function BookingDate({ label, name, min, value, onChange }) {
+  return <label>
+    {label}
+    <span className="booking-date-control" data-empty={!value || undefined}>
+      <span className="booking-date-value" aria-hidden="true">
+        {value ? dateDisplay.format(new Date(`${value}T00:00:00Z`)) : "Choose date"}
+      </span>
+      <StayIcon name="calendar" />
+      <input type="date" name={name} min={min} required value={value} onChange={onChange} />
+    </span>
+  </label>;
+}
+
 function CheckoutItems({ unit, activities, quantities }) {
   return <ul className="trip-summary-items">
-    {unit && <li><span>{unit.name}</span><small>{unit.rate ? `${unit.rate} / night` : "Stay"}</small></li>}
+    {unit && <li>
+      <span>{unit.name}</span>
+      <small>{unit.rate ? `${unit.rate} / night` : "Stay"}</small>
+    </li>}
     {activities.filter(({ id }) => quantities[id]).map(({ id, name, rate }) => (
-      <li key={id}><span>{name}</span><small>× {quantities[id]}{rate && <><br />{rate}</>}</small></li>
+      <li key={id}>
+        <span>{name} <small className="trip-summary-quantity">× {quantities[id]}</small></span>
+        {rate && <small>{rate}</small>}
+      </li>
     ))}
   </ul>;
 }
@@ -21,6 +42,7 @@ export function BookingForm({ id, name, today, units, activities, points, approx
   const [quantities, setQuantities] = useState({});
   const [active, setActive] = useState(null);
   const [checkIn, setCheckIn] = useState("");
+  const [checkOut, setCheckOut] = useState("");
   const [plan, setPlan] = useState(null);
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState(null);
@@ -55,15 +77,16 @@ export function BookingForm({ id, name, today, units, activities, points, approx
     event.preventDefault();
     if (!unit || busy.current) return;
     const form = new FormData(event.currentTarget);
-    const checkOut = form.get("checkOut");
-    if (checkOut <= checkIn) {
+    const arrival = form.get("checkIn");
+    const departure = form.get("checkOut");
+    if (departure <= arrival) {
       const input = event.currentTarget.elements.checkOut;
       input.setCustomValidity("Choose a check-out date after check-in.");
       input.reportValidity();
       return;
     }
     setResult(null);
-    setPlan({ checkIn, checkOut, guests: form.get("guests") });
+    setPlan({ checkIn: arrival, checkOut: departure, guests: form.get("guests") });
     checkout.current.showModal();
   }
 
@@ -152,7 +175,6 @@ export function BookingForm({ id, name, today, units, activities, points, approx
 
     <aside className="trip-booking-rail" id="trip-cart" aria-labelledby="trip-cart-title">
       <div className="direct-booking">
-        <p className="eyebrow">VIPCIRCLE</p>
         <h2 id="trip-cart-title">Your trip</h2>
         <div aria-live="polite">
           {count > 0 ? <CheckoutItems unit={unit} activities={activities} quantities={quantities} />
@@ -161,16 +183,18 @@ export function BookingForm({ id, name, today, units, activities, points, approx
         {result?.success ? <p role="status">Request received. We’ll email you about availability and rates.</p> : (
           <form method="post" onSubmit={review}>
             <div className="booking-dates">
-              <label>Check-in<input type="date" name="checkIn" min={today} required value={checkIn} onChange={(event) => {
+              <BookingDate label="Check-in" name="checkIn" min={today} value={checkIn} onChange={(event) => {
                 setCheckIn(event.target.value);
                 event.target.form.elements.checkOut.setCustomValidity("");
-              }} /></label>
-              <label>Check-out<input type="date" name="checkOut" min={checkIn || today} required
-                onChange={(event) => event.target.setCustomValidity("")} /></label>
+              }} />
+              <BookingDate label="Check-out" name="checkOut" min={checkIn || today} value={checkOut} onChange={(event) => {
+                setCheckOut(event.target.value);
+                event.target.setCustomValidity("");
+              }} />
             </div>
             <label>Guests<input type="number" name="guests" min="1" max={maxGuests} key={maxGuests} defaultValue={Math.min(2, maxGuests)} required /></label>
             <button className="button button-primary" type="submit" disabled={!unit}>Review booking <Arrow /></button>
-            <p className="trip-payment-note">Rates and availability are confirmed by email. No payment is taken now.</p>
+            <p className="trip-payment-note">We’ll confirm availability and rates by email. No payment is due now.</p>
           </form>
         )}
       </div>
@@ -186,7 +210,7 @@ export function BookingForm({ id, name, today, units, activities, points, approx
         <h2 id="trip-checkout-title">{result?.success ? "Request received" : "Review your trip"}</h2>
         <p>{name}</p>
         {plan && <>
-          <p>{plan.checkIn} to {plan.checkOut} · {plan.guests} {plan.guests === "1" ? "guest" : "guests"}</p>
+          <p>{dateDisplay.formatRange(new Date(`${plan.checkIn}T00:00:00Z`), new Date(`${plan.checkOut}T00:00:00Z`))} · {plan.guests} {plan.guests === "1" ? "guest" : "guests"}</p>
           <CheckoutItems unit={unit} activities={activities} quantities={quantities} />
         </>}
         {sampleTrip ? <p>Preview only. To send a booking request, choose a published stay option and remove sample add-ons.</p> : result?.success ? <p role="status">The VIPCIRCLE team will email you to confirm availability and rates for your stay and add-ons.</p> : (
