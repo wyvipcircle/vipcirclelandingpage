@@ -31,7 +31,6 @@ export function Hero({
         <p className="hero-description">{description}</p>
         {children && <div className="hero-actions">{children}</div>}
       </div>
-      {variant === "home" && <a className="scroll-cue" href="#ecosystem" aria-label="Explore the VIPCIRCLE ecosystem" />}
     </section>
   );
 }

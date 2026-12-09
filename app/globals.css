@@ -109,9 +109,6 @@ section[id] { scroll-margin-top: 20px; }
 .hero-description { max-width: 670px; margin: 25px auto 0; color: rgb(255 255 255 / .96); font-size: calc(clamp(1rem, 1.31vw, 1.21rem) * var(--hero-text-scale, 1)); line-height: 1.55; }
 .hero-home .hero-actions .button { font-size: .84375rem; text-shadow: none; }
 .hero-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 16px; margin-top: 30px; }
-.scroll-cue { position: absolute; bottom: 5.3%; left: 50%; width: 46px; height: 65px; translate: -50%; color: #fff; display: grid; place-items: center; }
-.scroll-cue::before { width: 1px; height: 52px; content: ""; background: currentColor; }
-.scroll-cue::after { position: absolute; width: 10px; height: 10px; bottom: 8px; border-right: 1px solid; border-bottom: 1px solid; transform: rotate(45deg); content: ""; }
 .eyebrow { color: #765900; text-transform: uppercase; font-size: .75rem; font-weight: 700; letter-spacing: .12em; line-height: 1.5; }
 .partners { width: min(100% - 2 * var(--gutter), 1680px); margin: 6px auto 0; border-radius: clamp(13px, 1.75vw, 25px); background: #f1efeb; text-align: center; }
 .partner-strip {
@@ -577,10 +574,6 @@ section[id] { scroll-margin-top: 20px; }
     padding-block: 72px 56px;
   }
   .hero .hero-copy { margin-top: 0; padding-top: 0; }
-  .hero-home { grid-template-rows: 1fr auto; padding-block-end: 14px; }
-  .hero-home .scroll-cue { position: relative; inset: auto; height: 44px; translate: none; }
-  .hero-home .scroll-cue::before { height: 34px; }
-  .hero-home .scroll-cue::after { bottom: 6px; }
 }
 
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 760px),
