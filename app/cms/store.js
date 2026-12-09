@@ -1,9 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { cache } from "react";
 import { creatorPlatforms, normalizeCreatorHandle } from "../creator-socials";
-import { parseHeroVideoUrl } from "../hero-video-source";
 import { dbConfigured, getDatabase } from "./db";
-import { defaultValues, sectionFields } from "./fields";
+import { defaultValues, homepageHeroPhotos, sectionFields } from "./fields";
 import { hasShowcase, readShowcaseCards } from "./showcase";
 import { emailAddress } from "./auth";
 
@@ -29,6 +28,7 @@ function decodeRow(section, row) {
   for (const key of Object.keys(values)) {
     if (Object.hasOwn(stored, key) && typeof stored[key] === typeof values[key]) values[key] = stored[key];
   }
+  if (section === "home" && stored.heroVideoUrl && !values.heroImage) values.heroImage = homepageHeroPhotos.heroImage.value;
 
   return { values, cards: readShowcaseCards(section, stored), revision: row?.revision ?? 0 };
 }
@@ -138,7 +138,7 @@ export async function publishSection(section, form, account) {
   const values = {};
   const uploads = [];
   let totalSize = 0;
-  for (const [key, { kind, label }] of Object.entries(fields)) {
+  for (const [key, { kind, label, hero }] of Object.entries(fields)) {
     if (kind === "image" || kind === "video") {
       const file = form.get(key);
       if (!file || typeof file === "string" || file.size === 0) continue;
@@ -147,7 +147,7 @@ export async function publishSection(section, form, account) {
         throw new CmsInputError(`${label}: choose an image up to 4 MB.`);
       }
       if (totalSize > maxBatch) throw new CmsInputError("Upload up to 8 MB per save. Publish large files separately.");
-      uploads.push({ key, file, label, kind });
+      uploads.push({ key, file, label, kind, hero });
       continue;
     }
 
@@ -157,20 +157,6 @@ export async function publishSection(section, form, account) {
     }
 
     const value = form.get(key);
-    if (kind === "video-url") {
-      if (value === null) continue;
-      const link = typeof value === "string" ? value.trim() : null;
-      if (link === "") {
-        values[key] = "";
-        continue;
-      }
-      if (!parseHeroVideoUrl(link)) {
-        throw new CmsInputError(`${label}: use a YouTube video link or a direct HTTPS link to an MP4 or WebM file.`);
-      }
-      values[key] = link;
-      continue;
-    }
-
     const limit = kind === "long" ? 4000 : 240;
     if (typeof value !== "string" || !value.trim() || value.trim().length > limit) {
       throw new CmsInputError(`${label}: enter between 1 and ${limit} characters.`);
@@ -181,8 +167,8 @@ export async function publishSection(section, form, account) {
   }
 
   const media = [];
-  for (const { key, file, label, kind } of uploads) {
-    const body = kind === "video" ? await readVideoUpload(file, label) : await makeWebp(file, label, key === "heroImage");
+  for (const { key, file, label, kind, hero } of uploads) {
+    const body = kind === "video" ? await readVideoUpload(file, label) : await makeWebp(file, label, hero);
     media.push({ key, body, kind });
   }
 
@@ -190,9 +176,8 @@ export async function publishSection(section, form, account) {
     Object.assign(published, values);
     for (const [key, field] of Object.entries(fields)) {
       if (field.kind === "image" && form.get(`${key}-restore`) === "on") published[key] = field.value;
-      if (field.kind === "video" && form.get(`${key}-remove`) === "on") published[key] = "";
+      if ((field.kind === "video" || field.removable) && form.get(`${key}-remove`) === "on") published[key] = "";
     }
-    if (section === "home" && form.get("heroImage-remove") === "on") published.heroImage = "";
     for (const { key, body, kind } of media) {
       published[key] = kind === "video" ? await writeVideo(connection, body) : await writeMedia(connection, body);
     }

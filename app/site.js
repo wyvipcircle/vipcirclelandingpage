@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getContent } from "./cms/store";
 import { circleWorlds, worlds } from "./content";
-import { HeroVideo } from "./hero-video";
+import { HeroSlideshow } from "./hero-slideshow";
 import { Arrow, Header, InterestButton, InterestProvider } from "./interactions";
 
 export function Join({ intent = "circle", children, secondary = false, arrow = false }) {
@@ -14,18 +14,17 @@ export function Join({ intent = "circle", children, secondary = false, arrow = f
 
 export function Hero({
   variant, current = { home: "/", about: "/about-us", faq: "/faq", "vip-stay": "/vip-stay", "vip-lifestyle": "/vip-lifestyle" }[variant],
-  label = variant === "faq" ? "FAQ" : undefined, heading, description, children, image, video, player,
+  label = variant === "faq" ? "FAQ" : undefined, heading, description, children, image, photos,
 }) {
+  const firstPhoto = photos?.[0] ?? image;
   return (
-    <section className={`hero hero-${variant}${player ? " hero-with-player" : ""}`} id="home" aria-labelledby="hero-title">
-      {!player && (
-        <div className="hero-art">
-          {image && <img src={image} alt="" fetchPriority="high" />}
-          {video && <HeroVideo key={video} src={video} poster={image || undefined} />}
-        </div>
-      )}
+    <section className={`hero hero-${variant}`} id="home" aria-labelledby="hero-title">
+      <div className="hero-art">
+        {photos?.length > 1 ? <HeroSlideshow key={JSON.stringify(photos)} photos={photos} /> : (
+          firstPhoto && <img src={firstPhoto} alt="" fetchPriority="high" />
+        )}
+      </div>
       <Header current={current} />
-      {player}
       <div className="hero-copy">
         {label && <p className="eyebrow">{label}</p>}
         <h1 id="hero-title">{heading}</h1>

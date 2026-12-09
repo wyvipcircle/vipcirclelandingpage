@@ -9,7 +9,7 @@ import { HeroImageRemoval } from "./hero-image-removal";
 import { ShowcaseEditor } from "./showcase";
 import { VideoField } from "./video-field";
 
-function ContentField({ name, field, value, removable }) {
+function ContentField({ name, field, value }) {
   if (field.kind === "image") {
     return (
       <div className="cms-image-field">
@@ -18,13 +18,14 @@ function ContentField({ name, field, value, removable }) {
           <label>
             {field.label}
             <input type="file" name={name} accept="image/jpeg,image/png,image/webp,image/avif" />
-            {name === "heroImage" && <small>Use a landscape photo, ideally 3840 × 2160 px. Select Publish changes to update the live hero.</small>}
+            {field.hero && <small>Use a landscape photo, ideally 3840 × 2160 px.</small>}
+            {field.removable && name === "heroImage" && <small>Photos rotate every 3 seconds. If all three slots are empty, the default photo is shown.</small>}
             {/^brand\d+Image$/.test(name) && <small>For wordmarks, use a transparent PNG or WebP around 600 × 200 px with a little space around the artwork.</small>}
           </label>
           {value !== field.value && (
             <label className="cms-check cms-restore-image"><input type="checkbox" name={`${name}-restore`} /> Restore original image</label>
           )}
-          {removable && value && <HeroImageRemoval name={name} />}
+          {field.removable && value && <HeroImageRemoval name={name} />}
         </div>
       </div>
     );
@@ -32,16 +33,6 @@ function ContentField({ name, field, value, removable }) {
 
   if (field.kind === "video") {
     return <VideoField name={name} label={field.label} source={value} />;
-  }
-
-  if (field.kind === "video-url") {
-    return (
-      <label>
-        {field.label}
-        <input type="url" name={name} defaultValue={value} maxLength={2048} />
-        <small>Paste an HTTPS YouTube, MP4 or WebM link. YouTube fills the hero media area. Direct video files play behind the hero text. Clear the field to remove the video.</small>
-      </label>
-    );
   }
 
   if (field.kind === "boolean") {
@@ -93,7 +84,7 @@ export default async function AdminPage({ searchParams }) {
               <details className="cms-fields" key={group} open={index === 0}>
                 <summary>{group}<Icon name="chevron" /></summary>
                 <div>{Object.entries(fields).map(([name, field]) => (
-                  <ContentField key={name} name={name} field={field} value={values[name]} removable={current === "home" && name === "heroImage"} />
+                  <ContentField key={name} name={name} field={field} value={values[name]} />
                 ))}</div>
               </details>
             ))}

@@ -12,6 +12,13 @@ export const brandSlots = [...partners, ...sampleBrands];
 const text = (label, value, kind = "text") => ({ label, value, kind });
 const long = (label, value) => text(label, value, "long");
 const image = (label, file) => text(label, file ? `/media/${file}` : "", "image");
+const heroPhoto = (label, file, removable = false) => ({ ...image(label, file), hero: true, removable });
+
+export const homepageHeroPhotos = {
+  heroImage: heroPhoto("Hero photo 1", "home-coast.webp", true),
+  heroImage2: heroPhoto("Hero photo 2 (optional)", "about-cabana.webp", true),
+  heroImage3: heroPhoto("Hero photo 3 (optional)", "host-dinner.webp", true),
+};
 
 function group(title, fields) {
   return { title, fields };
@@ -62,8 +69,7 @@ const home = [
     heroAccent: text("First line", "The Future of Travel"),
     heroTitle: text("Second line", "Isn’t Searched. It’s Followed."),
     heroDescription: long("Description", "Influencers are reshaping how travelers discover destinations, book exceptional stays, and experience the world."),
-    heroImage: image("Hero image", "home-coast.webp"),
-    heroVideoUrl: text("Hero video URL (optional)", "", "video-url"),
+    ...homepageHeroPhotos,
     heroStay: text("Stay button", "Join VIP Stay"),
     heroCreator: text("Creator button", "Join as a VIP Influencer"),
   }),
@@ -104,7 +110,7 @@ const about = [
     heroAccent: text("First line", "Every great trip"),
     heroTitle: text("Second line", "has a circle behind it."),
     heroDescription: long("Description", "The creators who inspire it, the villas that host it, the locals who make it unforgettable. This is why we built VIPCIRCLE."),
-    heroImage: image("Hero image", "about-cabana.webp"),
+    heroImage: heroPhoto("Hero image", "about-cabana.webp"),
   }),
   group("Why we started", {
     ...heading("story", "Why We Started", "Travel moved to creators. The system", "didn’t."),
@@ -152,7 +158,7 @@ const faq = [
     heroTitle: text("Heading before highlighted words", "Questions,"),
     heroAccent: text("Highlighted words", "answered"),
     heroDescription: long("Description", faqCopy[0]),
-    heroImage: image("Hero image", "faq-party.webp"),
+    heroImage: heroPhoto("Hero image", "faq-party.webp"),
   }),
   ...faqContentGroups(faqGroups),
 ];
@@ -162,7 +168,7 @@ const vipStay = [
     heroTitle: text("Heading before highlighted words", "Exceptional stays."),
     heroAccent: text("Highlighted words", "Discovered through creators."),
     heroDescription: long("Description", "VIP Stay connects Bali’s villas, hotels, and resorts with travel creators who help guests find and book their next stay."),
-    heroImage: image("Hero image", "villa-palem.webp"),
+    heroImage: heroPhoto("Hero image", "villa-palem.webp"),
   }),
   group("About VIP Stay", heading("about", "About VIP Stay", "From a creator’s recommendation", "to a direct booking.",
     "Creators introduce their audiences to participating properties through stories, videos, and tracked links. Guests book directly with the property, and qualifying referrals are tracked under the partnership terms.")),
@@ -183,7 +189,7 @@ const vipLifestyle = [
     heroTitle: text("Heading before highlighted words", "Experience Bali."),
     heroAccent: text("Highlighted words", "Like a local."),
     heroDescription: long("Description", "Discover the people and places that make a stay in Bali memorable, from private dinners and surf lessons to spa days and island adventures."),
-    heroImage: image("Hero image", "lifestyle-club.webp"),
+    heroImage: heroPhoto("Hero image", "lifestyle-club.webp"),
   }),
   group("About VIP Lifestyle", heading("about", "About VIP Lifestyle", "Local experiences", "throughout your stay.",
     "VIP Lifestyle brings local experiences and services into one place. Explore the directory for stays at Uluviu Villa, then ask your host or check with the provider to arrange an experience.")),
@@ -199,7 +205,7 @@ const vipCommunity = [
     heroTitle: text("Heading before highlighted words", "Good trips start"),
     heroAccent: text("Highlighted words", "with good people."),
     heroDescription: long("Description", "Meet the creators telling Bali’s stories and get a first look at the gatherings that could bring the Circle together."),
-    heroImage: image("Hero image", "creator-friends.webp"),
+    heroImage: heroPhoto("Hero image", "creator-friends.webp"),
   }),
   group("About VIP Community", heading("about", "About VIP Community", "Meet the people", "behind the trip.",
     "VIP Community brings travel creators, local hosts, and experience partners together in Bali to share ideas, meet in person, and find ways to work together.")),

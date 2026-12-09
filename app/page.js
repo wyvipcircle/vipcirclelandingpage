@@ -2,13 +2,11 @@ import { ShowcaseVideo } from "./showcase-video";
 import Link from "next/link";
 import { faqGroups, propertyQuestions, showcase } from "./content";
 import { connection } from "next/server";
-import { applyFaqContent, onboarding } from "./cms/fields";
+import { applyFaqContent, homepageHeroPhotos, onboarding } from "./cms/fields";
 import { getContent } from "./cms/store";
 import PartnerMarquee from "./partner-marquee";
 import { Arrow, FAQ, Gallery, SocialMarks } from "./interactions";
 import { Ecosystem, Heading, Hero, Join, PublicPage } from "./site";
-import { parseHeroVideoUrl } from "./hero-video-source";
-import { YouTubeHeroVideo } from "./youtube-hero-video";
 
 const stats = [
   [73, "Say influencer recommendations influenced their travel booking decisions."],
@@ -22,11 +20,11 @@ export default async function HomePage() {
     ["home", "brands", "community", "faq"].map(getContent),
   );
   const partnership = applyFaqContent(faqGroups, faq)[0].items.slice(-propertyQuestions.length);
-  const heroVideo = parseHeroVideoUrl(home.heroVideoUrl);
+  const heroPhotos = [...new Set(Object.keys(homepageHeroPhotos).map((key) => home[key]).filter(Boolean))];
+  const photos = heroPhotos.length ? heroPhotos : [homepageHeroPhotos.heroImage.value];
   return (
     <PublicPage>
-      <Hero variant="home" image={home.heroImage} video={heroVideo?.src}
-        player={heroVideo?.youtubeId && <YouTubeHeroVideo key={heroVideo.youtubeId} id={heroVideo.youtubeId} />}
+      <Hero variant="home" photos={photos}
         heading={<><span><em>{home.heroAccent}</em></span><span>{home.heroTitle}</span></>}
         description={home.heroDescription}>
         <Join intent="stay">{home.heroStay}</Join>
