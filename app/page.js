@@ -4,9 +4,10 @@ import { faqGroups, propertyQuestions, showcase } from "./content";
 import { connection } from "next/server";
 import { applyFaqContent, homepageHeroPhotos, onboarding } from "./cms/fields";
 import { getContent } from "./cms/store";
+import { EditorialSlide } from "./editorial-slide";
 import { IllustratedCard } from "./illustrated-card";
 import PartnerMarquee from "./partner-marquee";
-import { Arrow, FAQ, Gallery, SocialMarks } from "./interactions";
+import { Arrow, FAQ, Gallery } from "./interactions";
 import { Ecosystem, Heading, Hero, Join, PublicPage } from "./site";
 
 const stats = [
@@ -74,22 +75,20 @@ export default async function HomePage() {
         <div className="center-action"><Link href="/vip-lifestyle" className="button button-primary">{home.experienceButton} <Arrow /></Link></div>
       </section>
 
-      <section className="section showcase" id="showcase" aria-labelledby="showcase-title">
+      <section className="section editorial-gallery creator-showcase" id="showcase" aria-labelledby="showcase-title">
         <Heading label={community.headingLabel} id="showcase-title" description={community.headingDescription}>
           {community.headingTitle}<br /><em>{community.headingAccent}</em> {community.headingTail}
         </Heading>
-        <Gallery className="creator-gallery" label="Creator showcase">
+        <Gallery className="editorial-track" label="Creator showcase">
           {showcase.map(({ image }, index) => {
             const photo = community[`card${index}Image`];
             const video = community[`card${index}Video`];
             const title = community[`card${index}Title`];
-            const fallback = <img className="card-photo" src={photo} alt={community[`card${index}Alt`]} loading="lazy" />;
+            const fallback = <img src={photo} alt={community[`card${index}Alt`]} loading="lazy" draggable={false} />;
             return (
-              <figure className="creator-card" key={image}>
-                {video ? <ShowcaseVideo key={video} src={video} poster={photo} className="card-photo" title={title} fallback={fallback} /> : fallback}
-                <SocialMarks />
-                <figcaption>{title}</figcaption>
-              </figure>
+              <EditorialSlide key={image} index={index} caption={title}>
+                {video ? <ShowcaseVideo key={video} src={video} poster={photo} title={title} fallback={fallback} /> : fallback}
+              </EditorialSlide>
             );
           })}
         </Gallery>

@@ -329,25 +329,6 @@ export function Gallery({ className, label, mobileOnly = false, children }) {
   );
 }
 
-export function SocialMarks() {
-  return (
-    <span className="social-marks" aria-hidden="true">
-      <svg viewBox="0 0 20 14" focusable="false">
-        <rect width="20" height="14" rx="4" fill="currentColor" />
-        <path d="m8 4 5 3-5 3Z" fill="white" />
-      </svg>
-      <svg viewBox="0 0 16 16" focusable="false">
-        <rect width="16" height="16" rx="4" fill="currentColor" />
-        <circle cx="8" cy="8" r="3" fill="none" stroke="white" strokeWidth="1.1" />
-        <circle cx="12.1" cy="4" r=".85" fill="white" />
-      </svg>
-      <svg viewBox="0 0 15 17" focusable="false">
-        <path d="M12 3.2a4 4 0 0 1-1.1-2.7H8v10.9a2.1 2.1 0 1 1-2.2-2.1l.7.1v-3l-.7-.1a5 5 0 1 0 5.1 5V5.8a7 7 0 0 0 3.6 1.1V4a4 4 0 0 1-2.5-.8Z" fill="currentColor" />
-      </svg>
-    </span>
-  );
-}
-
 export function FAQ({ items }) {
   const [open, setOpen] = useState(0);
   const instance = useId();
