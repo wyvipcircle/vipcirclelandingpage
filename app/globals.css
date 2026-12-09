@@ -219,10 +219,14 @@ section[id] { scroll-margin-top: 20px; }
 .photo-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform .6s ease; }
 .photo-card::after { position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 40%, rgb(0 0 0 / .87)); content: ""; }
 .photo-card:hover img { transform: scale(1.035); }
-.audience-grid .photo-card { aspect-ratio: 403 / 633; display: flex; align-items: end; justify-content: center; text-align: center; }
-.audience-grid .photo-card > div { padding: 28px clamp(13px, 2.4vw, 36px) 36px; }
-.audience-grid h3 { font-weight: 620; font-size: clamp(1.1rem, 1.95vw, 1.75rem); }
-.audience-grid p { margin-top: 8px; font-size: clamp(.86rem, 1.16vw, 1.07rem); line-height: 1.42; }
+.audience-card { min-width: 0; padding-bottom: 3px; text-align: center; }
+.audience-art { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border-radius: clamp(17px, 2vw, 27px); background: #faf5e8; }
+.audience-card:nth-child(3n + 2) .audience-art { background: #fff1c8; }
+.audience-card:nth-child(3n) .audience-art { background: #f7f3eb; }
+.audience-art img { width: 88%; height: 90%; object-fit: contain; transition: transform .4s ease; }
+@media (hover: hover) { .audience-card:hover img { transform: translateY(-5px) rotate(-2deg); } }
+.audience-card h3 { margin-top: clamp(16px, 2vw, 26px); font-size: clamp(1.25rem, 2vw, 1.8rem); font-weight: 650; letter-spacing: -.04em; line-height: 1.2; }
+.audience-card p { max-width: 38ch; margin: 8px auto 0; padding-inline: 8px; color: var(--muted); font-size: clamp(.92rem, 1.16vw, 1.07rem); line-height: 1.55; }
 .lifestyle-photo { display: grid; place-items: end center; aspect-ratio: 1288 / 623; margin-top: 48px; }
 .lifestyle-photo figcaption { padding: 24px 12px 32px; text-align: center; font-size: clamp(1.1rem, 1.65vw, 1.5rem); }
 .lifestyle-photo small { display: block; margin-top: 4px; font-size: .75rem; color: #eee8df; }
@@ -545,8 +549,7 @@ section[id] { scroll-margin-top: 20px; }
     cursor: grab;
   }
   .gallery.audience-grid.is-dragging { cursor: grabbing; scroll-snap-type: none; }
-  .audience-grid .photo-card { flex: 0 0 var(--audience-card-width); min-width: 0; aspect-ratio: 4 / 5; scroll-snap-align: start; }
-  .audience-grid .photo-card > div { padding-block: 20px 18px; }
+  .audience-card { flex: 0 0 var(--audience-card-width); scroll-snap-align: start; }
   .lifestyle-photo { margin-top: 24px; aspect-ratio: 1.69; }
   .lifestyle-photo figcaption { padding-bottom: 13px; }
   .center-action { margin-top: 19px; }
