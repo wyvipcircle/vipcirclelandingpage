@@ -42,7 +42,7 @@ const faqCopy = [
 const audiences = [
   ["For Villas & Hotels", "partnership-stays.webp", "Turn influencer exposure into measurable bookings, reach new audiences, and reduce reliance on traditional ads."],
   ["For Influencers", "partnership-creators.webp", "Turn your audience into an ongoing business. Earn commissions from eligible villa bookings, local experiences, and services."],
-  ["For Local Vendors", "partnership-vendors.webp", "Connect with travelers already planning their trips, from massages and private dining to surf lessons and airport transfers."],
+  ["For Local Vendors", "partnership-coastal-vendors.webp", "Connect with travelers already planning their trips, from massages and private dining to surf lessons and airport transfers."],
 ];
 
 export const onboarding = [
