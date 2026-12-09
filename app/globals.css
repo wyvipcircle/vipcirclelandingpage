@@ -363,7 +363,7 @@ section[id] { scroll-margin-top: 20px; }
 .creator-showcase { margin-top: clamp(78px, 8.1vw, 126px); }
 .gallery.editorial-track { --gallery-gap: clamp(14px, 2.1vw, 32px); width: min(100%, 1760px); margin: 12px auto 0; padding-block: clamp(46px, 5.2vw, 84px); scroll-snap-type: x mandatory; }
 .creator-showcase .editorial-track { width: min(100%, 1600px); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
-.gallery.editorial-track.is-dragging { scroll-snap-type: none; }
+.gallery.editorial-track:is(.is-dragging, [data-gallery-continuous]) { scroll-snap-type: none; }
 .editorial-slide { flex: 0 0 clamp(218px, 20vw, 320px); min-width: 0; scroll-snap-align: start; }
 .editorial-print { transform: translateY(var(--photo-offset)) rotate(var(--photo-angle)); }
 .editorial-media { position: relative; aspect-ratio: 3 / 4; overflow: hidden; border-radius: clamp(12px, 1.4vw, 22px); background: var(--wash); }

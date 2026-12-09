@@ -79,7 +79,7 @@ export default async function HomePage() {
         <Heading label={community.headingLabel} id="showcase-title" description={community.headingDescription}>
           {community.headingTitle}<br /><em>{community.headingAccent}</em> {community.headingTail}
         </Heading>
-        <Gallery className="editorial-track" label="Creator showcase">
+        <Gallery className="editorial-track" label="Creator showcase" continuous>
           {showcase.map(({ image }, index) => {
             const photo = community[`card${index}Image`];
             const video = community[`card${index}Video`];

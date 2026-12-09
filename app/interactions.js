@@ -210,6 +210,7 @@ export function Header({ current }) {
 }
 
 const GALLERY_INTERVAL = 4500;
+const GALLERY_SCROLL_SPEED = 40;
 
 function moveGallery(gallery, direction, behavior) {
   const card = gallery.firstElementChild;
@@ -218,7 +219,7 @@ function moveGallery(gallery, direction, behavior) {
   gallery.scrollBy({ left: direction * step, behavior });
 }
 
-export function Gallery({ className, label, mobileOnly = false, children }) {
+export function Gallery({ className, label, mobileOnly = false, continuous = false, children }) {
   const viewport = useRef(null);
   const drag = useRef(null);
   const pauseUntil = useRef(0);
@@ -257,6 +258,29 @@ export function Gallery({ className, label, mobileOnly = false, children }) {
   useEffect(() => {
     if (!copyCount) return;
     const gallery = viewport.current;
+    if (continuous) {
+      let previousTime;
+      let remainder = 0;
+      let frame;
+
+      function advance(time) {
+        const elapsed = Math.min(time - (previousTime ?? time), 50);
+        previousTime = time;
+        if (!document.hidden && !drag.current && time >= pauseUntil.current &&
+          !gallery.matches(":focus-visible, :has(:focus-visible)")) {
+          // Keep subpixel progress when the browser rounds scrollLeft.
+          remainder += elapsed * GALLERY_SCROLL_SPEED / 1000;
+          const step = Math.floor(remainder);
+          if (step) gallery.scrollBy({ left: step, behavior: "instant" });
+          remainder -= step;
+        }
+        frame = window.requestAnimationFrame(advance);
+      }
+
+      frame = window.requestAnimationFrame(advance);
+      return () => window.cancelAnimationFrame(frame);
+    }
+
     const interval = window.setInterval(() => {
       if (document.hidden || drag.current || performance.now() < pauseUntil.current ||
         gallery.matches(":focus-within")) return;
@@ -264,7 +288,7 @@ export function Gallery({ className, label, mobileOnly = false, children }) {
     }, GALLERY_INTERVAL);
 
     return () => window.clearInterval(interval);
-  }, [copyCount]);
+  }, [continuous, copyCount]);
 
   function pauseAfterInteraction() {
     pauseUntil.current = performance.now() + GALLERY_INTERVAL;
@@ -282,6 +306,7 @@ export function Gallery({ className, label, mobileOnly = false, children }) {
       className={`gallery ${className}`}
       role="region"
       aria-label={label}
+      data-gallery-continuous={continuous && copyCount > 0 ? "" : undefined}
       tabIndex={-1}
       ref={viewport}
       onScroll={(event) => {
@@ -320,6 +345,9 @@ export function Gallery({ className, label, mobileOnly = false, children }) {
       onTouchStart={() => { pauseUntil.current = Infinity; }}
       onTouchEnd={pauseAfterInteraction}
       onTouchCancel={pauseAfterInteraction}
+      onWheel={continuous ? (event) => {
+        if (event.deltaX || event.shiftKey) pauseAfterInteraction();
+      } : undefined}
     >
       {cards}
       {cards.slice(0, copyCount).map((card) => cloneElement(card, {
