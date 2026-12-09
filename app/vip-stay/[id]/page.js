@@ -8,7 +8,7 @@ import { PublicPage } from "../../site";
 import { StayIcon } from "../../stay-icon";
 import { ListingFacts } from "../listing-card";
 import { countryName } from "../listings";
-import { propertyPreview } from "../property-preview";
+import { previewStartingRate, propertyPreview } from "../property-preview";
 import { mapPoint, stayTrip, tripOptions } from "../trip";
 import { BookingForm } from "./booking-form";
 import { PropertyGallery } from "./property-gallery";
@@ -30,11 +30,12 @@ export async function generateMetadata({ params }) {
 export default async function DirectStayPage({ params }) {
   const stay = await getStay((await params).id);
   if (!stay) notFound();
-  const { id, name, photo, country, location } = stay;
+  const { id, name, photo, country, location, rate: nightlyRate } = stay;
   const place = location || countryName(country);
   const back = country ? `/vip-stay?country=${country.toLowerCase()}#stay-showcase` : "/vip-stay#stay-showcase";
   const trip = stayTrip(stay);
   const preview = propertyPreview(stay);
+  const sampleRate = nightlyRate ? "" : previewStartingRate(stay);
   const options = tripOptions(stay, trip);
   const units = [...options.units, ...(preview?.units ?? [])];
   const activities = [...options.activities, ...(preview?.activities ?? [])];
@@ -62,6 +63,9 @@ export default async function DirectStayPage({ params }) {
               <p className="eyebrow">VIP Stay</p>
               <h1>{name}</h1>
               {place && <p className="listing-location"><StayIcon name="pin" />{place}</p>}
+              {(nightlyRate || sampleRate) && <p className="property-nightly-rate">
+                <span>{sampleRate ? "Sample from" : "From"}</span> {nightlyRate || sampleRate} <span>/ night</span>
+              </p>}
             </div>
             <a className="button button-primary" href="#accommodation">Plan your stay <StayIcon name="arrow" /></a>
           </div>

@@ -9,9 +9,9 @@ import { LifestyleMap } from "./lifestyle-map";
 
 function CheckoutItems({ unit, activities, quantities }) {
   return <ul className="trip-summary-items">
-    {unit && <li><span>{unit.name}</span><small>Stay</small></li>}
-    {activities.filter(({ id }) => quantities[id]).map(({ id, name }) => (
-      <li key={id}><span>{name}</span><small>× {quantities[id]}</small></li>
+    {unit && <li><span>{unit.name}</span><small>{unit.rate ? `${unit.rate} / night` : "Stay"}</small></li>}
+    {activities.filter(({ id }) => quantities[id]).map(({ id, name, rate }) => (
+      <li key={id}><span>{name}</span><small>× {quantities[id]}{rate && <><br />{rate}</>}</small></li>
     ))}
   </ul>;
 }

@@ -23,5 +23,5 @@ export const stayFields = [
   { key: "bathrooms", label: "Bathrooms", max: 3, number: true },
   { key: "area", label: "Area in square metres", max: 6, number: true },
   { key: "guests", label: "Maximum guests", max: 3, number: true },
-  { key: "rate", label: "Starting nightly rate with currency (e.g. IDR 4,500,000)", max: 32 },
+  { key: "rate", label: "Manual starting nightly rate with currency (e.g. IDR 4,500,000)", max: 32 },
 ];

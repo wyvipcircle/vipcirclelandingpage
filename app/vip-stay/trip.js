@@ -5,7 +5,7 @@ export const tripGroups = [
   { key: "amenities", label: "What you get", slots: 4, photo: true, fields: [["name", "Amenity name", 60], ["note", "Description", 140]] },
   { key: "units", label: "Accommodation options", slots: 4, photo: true, fields: [
     ["name", "Villa, room or bed name", 48], ["note", "Room or bedding details", 140],
-    ["guests", "Maximum guests", 3], ["rate", "Nightly rate with currency", 32],
+    ["guests", "Maximum guests", 3], ["rate", "Manual nightly rate with currency", 32],
   ] },
   { key: "activities", label: "VIP Lifestyle add-ons", slots: 6, photo: true, fields: [
     ["name", "Activity name", 48], ["note", "Description or meeting point", 140], ["rate", "Rate with currency and unit", 32],

@@ -114,3 +114,7 @@
 @media (min-width: 901px) {
   .property-intro > a { display: none; }
 }
+
+.property-nightly-rate { margin-top: 12px; font-size: 1.04rem; font-weight: 620; }
+.property-nightly-rate span { color: var(--muted); font-size: .84rem; font-weight: 450; }
+.trip-summary-items li small { text-align: right; }

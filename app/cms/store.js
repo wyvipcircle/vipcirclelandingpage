@@ -1,3 +1,4 @@
+import { stayRateSources } from "../vip-stay/pricing";
 import { randomUUID } from "node:crypto";
 import { cache } from "react";
 import { creatorPlatforms, normalizeCreatorHandle } from "../creator-socials";
@@ -275,6 +276,11 @@ export async function saveShowcaseCard(section, id, form, account) {
   const creatorHandles = {};
   const stayDetails = {};
   if (isStay) {
+    const source = form.get("rateSource");
+    if (source !== null && !stayRateSources.some(({ value }) => value === source)) {
+      throw new CmsInputError("Choose manual pricing or partner PMS.");
+    }
+    if (source !== null) stayDetails.rateSource = source;
     for (const { key, label, max, number } of stayFields) {
       const raw = form.get(key);
       if (raw === null) continue;
@@ -335,7 +341,7 @@ export async function saveShowcaseCard(section, id, form, account) {
       card.video = video ? await writeVideo(connection, video)
         : form.get("video-remove") === "on" ? "" : current?.video ?? "";
     } else if (isStay) {
-      for (const { key } of stayFields) {
+      for (const key of [...stayFields.map((field) => field.key), "rateSource"]) {
         if (Object.hasOwn(stayDetails, key)) card[key] = stayDetails[key];
         else if (current?.[key] !== undefined) card[key] = current[key];
       }

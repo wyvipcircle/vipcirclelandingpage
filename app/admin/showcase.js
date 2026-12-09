@@ -1,5 +1,6 @@
 import { readShowcaseCards } from "../cms/showcase";
 import { stayFields } from "../vip-stay/listings";
+import { stayRateSources } from "../vip-stay/pricing";
 import { creatorPlatforms } from "../creator-socials";
 import { publishCard, removeCard } from "./actions";
 import { Icon } from "./dashboard-icons";
@@ -66,8 +67,16 @@ function CardForm({ section, revision, card, original }) {
                 inputMode={number ? "numeric" : undefined} pattern={number ? "[1-9][0-9]*" : undefined} />
             </label>
           ))}
+          <label>Nightly rate source
+            <select name="rateSource" defaultValue={card?.rateSource ?? "manual"}>
+              {stayRateSources.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+            </select>
+            <small>
+              When PMS is selected, the saved manual rates are the fallback until a partner integration is available.
+              Leave rates blank to show “Rate on request”.
+            </small>
+          </label>
           <StayTripFields card={card} />
-          <small>A nightly rate can be left empty to show “Rate on request”.</small>
           <CardImage name="logo" label="Property logo (optional)" source={card?.logo} original={original?.logo} removeLabel="Remove current logo" />
         </>
       ) : isDestination ? (
