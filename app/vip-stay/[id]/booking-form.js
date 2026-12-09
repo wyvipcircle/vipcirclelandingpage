@@ -16,8 +16,8 @@ function CheckoutItems({ unit, activities, quantities }) {
   </ul>;
 }
 
-export function BookingForm({ id, name, today, units, activities, points, approximate, location }) {
-  const [unitId, setUnitId] = useState(units.length === 1 ? units[0].id : "");
+export function BookingForm({ id, name, today, units, activities, points, approximate, location, children }) {
+  const [unitId, setUnitId] = useState(units.find((item) => item.id === "stay")?.id ?? (units.length === 1 ? units[0].id : ""));
   const [quantities, setQuantities] = useState({});
   const [active, setActive] = useState(null);
   const [checkIn, setCheckIn] = useState("");
@@ -28,6 +28,7 @@ export function BookingForm({ id, name, today, units, activities, points, approx
   const checkout = useRef(null);
   const unit = units.find((item) => item.id === unitId);
   const count = (unit ? 1 : 0) + activities.filter((item) => quantities[item.id]).length;
+  const sampleTrip = unit?.preview || activities.some((item) => item.preview && quantities[item.id]);
   const maxGuests = Number(unit?.guests) || 100;
 
   function adjust(activity, change) {
@@ -55,7 +56,7 @@ export function BookingForm({ id, name, today, units, activities, points, approx
 
   async function submit(event) {
     event.preventDefault();
-    if (busy.current || result?.success) return;
+    if (busy.current || result?.success || sampleTrip) return;
     busy.current = true;
     setPending(true);
     setResult(null);
@@ -77,6 +78,7 @@ export function BookingForm({ id, name, today, units, activities, points, approx
 
   return <div className="trip-planner">
     <div className="trip-planner-main">
+      {children}
       <section className="trip-section" id="accommodation" aria-labelledby="accommodation-title">
         <p className="eyebrow">Reservations</p>
         <h2 id="accommodation-title">Choose your stay</h2>
@@ -85,6 +87,7 @@ export function BookingForm({ id, name, today, units, activities, points, approx
             {item.photo && <img src={item.photo} alt="" loading="lazy" />}
             <div>
               <h3>{item.name}</h3>
+              {item.preview && <small className="trip-sample-label">Sample</small>}
               {item.note && <p>{item.note}</p>}
               {item.guests && <p className="trip-capacity"><StayIcon name="users" /> Up to {item.guests} guests</p>}
             </div>
@@ -111,6 +114,7 @@ export function BookingForm({ id, name, today, units, activities, points, approx
               {item.photo && <img src={item.photo} alt="" loading="lazy" />}
               <div className="trip-activity-copy">
                 <h3>{item.name}</h3>
+              {item.preview && <small className="trip-sample-label">Sample</small>}
                 {item.note && <p>{item.note}</p>}
                 {points.some((point) => point.id === item.id) && <a href="#experience-map" className="trip-map-link"
                   onClick={() => setActive(item.id)}><StayIcon name="pin" /> Show on map</a>}
@@ -148,7 +152,7 @@ export function BookingForm({ id, name, today, units, activities, points, approx
               <label>Check-out<input type="date" name="checkOut" min={checkIn || today} required
                 onChange={(event) => event.target.setCustomValidity("")} /></label>
             </div>
-            <label>Guests<input type="number" name="guests" min="1" max={maxGuests} defaultValue={Math.min(2, maxGuests)} required /></label>
+            <label>Guests<input type="number" name="guests" min="1" max={maxGuests} key={maxGuests} defaultValue={Math.min(2, maxGuests)} required /></label>
             <button className="button button-primary" type="submit" disabled={!unit}>Review booking <Arrow /></button>
             <p className="trip-payment-note">Rates and availability are confirmed by email. No payment is taken now.</p>
           </form>
@@ -169,7 +173,7 @@ export function BookingForm({ id, name, today, units, activities, points, approx
           <p>{plan.checkIn} to {plan.checkOut} · {plan.guests} {plan.guests === "1" ? "guest" : "guests"}</p>
           <CheckoutItems unit={unit} activities={activities} quantities={quantities} />
         </>}
-        {result?.success ? <p role="status">The VIPCIRCLE team will email you to confirm availability and rates for your stay and add-ons.</p> : (
+        {sampleTrip ? <p>Preview only. To send a booking request, choose a published stay option and remove sample add-ons.</p> : result?.success ? <p role="status">The VIPCIRCLE team will email you to confirm availability and rates for your stay and add-ons.</p> : (
           <form method="post" onSubmit={submit} aria-busy={pending}>
             <label>Full name<input name="name" autoComplete="name" maxLength={120} required /></label>
             <label>Email<input type="email" name="email" autoComplete="email" maxLength={254} required /></label>
