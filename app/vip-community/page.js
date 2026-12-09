@@ -87,13 +87,9 @@ export default async function VipCommunityPage() {
         </Heading>
         <div className="community-event-grid wide">
           {communityEvents.map((event, index) => (
-            <article className="community-event" key={event.name}>
+            <article className="community-event photo-card" key={event.name}>
               <img src={community[`event${index}Photo`]} alt="" loading="lazy" />
-              <div>
-                <p className="eyebrow">{community[`event${index}Type`]}</p>
-                <h3>{community[`event${index}Name`]}</h3>
-                <p>{community[`event${index}Description`]}</p>
-              </div>
+              <h3>{community[`event${index}Name`]}</h3>
             </article>
           ))}
         </div>

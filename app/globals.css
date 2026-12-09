@@ -378,11 +378,10 @@ section[id] { scroll-margin-top: 20px; }
 .community-creator:nth-child(2n) .creator-initials { --initials-accent: #7d8768; }
 .community-creator:nth-child(3n) .creator-initials { --initials-accent: #ae7063; }
 .community-event-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(13px, 2vw, 25px); margin-top: 38px; }
-.community-event { overflow: hidden; border: 1px solid var(--line); border-radius: 19px; background: var(--cream); }
-.community-event img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-.community-event > div { padding: clamp(17px, 2vw, 26px); }
-.community-event h3 { margin-top: 6px; font-size: clamp(1.22rem, 2vw, 1.65rem); letter-spacing: -.035em; }
-.community-event > div > p:last-child { margin-top: 8px; color: var(--muted); font-size: .94rem; line-height: 1.5; }
+.community-event { display: grid; align-items: end; width: 100%; min-height: 210px; aspect-ratio: 1; padding: clamp(17px, 2vw, 26px); border-radius: 19px; }
+.community-event img { object-position: center 38%; }
+.community-event::after { background: linear-gradient(180deg, transparent 40%, rgb(0 0 0 / .48) 73%, rgb(0 0 0 / .87)); }
+.community-event h3 { font-size: clamp(1.25rem, 2.25vw, 1.9rem); font-weight: 560; letter-spacing: -.04em; line-height: 1.13; overflow-wrap: anywhere; }
 .editorial-gallery { padding-block: clamp(40px, 6vw, 88px) clamp(16px, 3.3vw, 48px); background: #f0ece1; }
 .editorial-gallery .section-description { max-width: 55ch; }
 .creator-showcase { margin-top: clamp(78px, 8.1vw, 126px); }
@@ -580,7 +579,7 @@ section[id] { scroll-margin-top: 20px; }
   .lifestyle-card { flex-basis: clamp(205px, 67vw, 290px); }
   .lifestyle-card-copy { padding: 16px; }
   .community-event-grid { grid-template-columns: 1fr; margin-top: 25px; }
-  .community-event img { aspect-ratio: 16 / 9; }
+  .community-event { aspect-ratio: 4 / 3; }
   .editorial-slide { flex-basis: clamp(156px, 52vw, 240px); }
   .onboarding { border-radius: 24px; }
   .onboarding > h3 { padding-block: 20px; font-size: 1.65rem; }
