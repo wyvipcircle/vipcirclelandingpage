@@ -1,10 +1,8 @@
-import { partners } from "./content";
-import { sampleBrands } from "./cms/fields";
+import { brandSlots } from "./cms/fields";
 
 export default function PartnerMarquee({ content }) {
-  function logoList(slots, offset) {
-    return slots.map(({ style }, index) => {
-      const slot = offset + index;
+  function logoList() {
+    return brandSlots.map(({ style }, slot) => {
       const name = content[`brand${slot}Name`];
       const image = content[`brand${slot}Image`];
       const sample = content[`brand${slot}Sample`];
@@ -20,15 +18,12 @@ export default function PartnerMarquee({ content }) {
   }
 
   return (
-    <section className="partners" aria-labelledby="partners-title">
-      <h2 className="eyebrow" id="partners-title">{content.title}</h2>
+    <section className="partners" id="partners-title" aria-label="Hospitality partners">
       <div className="partner-strip">
-        <ul className="partner-logos" aria-label="Hospitality brands">
-          {logoList(partners, 0)}
-        </ul>
-        <ul className="partner-logos" aria-label="More hospitality brands">
-          {logoList(sampleBrands, partners.length)}
-        </ul>
+        <div className="partner-track">
+          <ul className="partner-logos">{logoList()}</ul>
+          <ul className="partner-logos" aria-hidden="true" inert>{logoList()}</ul>
+        </div>
       </div>
     </section>
   );

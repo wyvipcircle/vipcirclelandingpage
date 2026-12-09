@@ -238,7 +238,6 @@ export function applyFaqContent(groups, values) {
 export const cmsSections = {
   home: { title: "Homepage", path: "/", groups: home },
   brands: { title: "Client logos", path: "/#partners-title", groups: [
-    group("Section title", { title: text("Heading", "Trusted by 100+ top hospitality brands") }),
     ...brandSlots.map(({ name, image: file }, index) => group(`Logo slot ${index + 1}`, {
       [`brand${index}Name`]: text("Brand name", name),
       [`brand${index}Image`]: image("Logo image", file),
