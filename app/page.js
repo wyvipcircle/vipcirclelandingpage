@@ -80,17 +80,21 @@ export default async function HomePage() {
           {home.stayTitle} <em>{home.stayAccent}</em>
         </Heading>
         <div className="browse-grid browse-destinations wide">
-          {destinations.map(({ id, country, name, photo, count }) => (
-            <Link className="browse-card photo-card" key={id}
-              href={`/vip-stay?country=${country.toLowerCase()}#stay-showcase`}>
-              <img src={photo} alt="" loading="lazy" />
-              <div className="browse-card-copy">
-                <h3>{name}</h3>
-                <p>{count ? `${count} VIP ${count === 1 ? "Stay" : "Stays"} Listed` : "Destination preview"}</p>
-              </div>
-              <span className="browse-card-icon"><StayIcon name="arrow" /></span>
-            </Link>
-          ))}
+          {destinations.map(({ id, country, name, photo, count }) => {
+            const available = count > 0;
+            const Card = available ? Link : "article";
+            return (
+              <Card className="browse-card photo-card" key={id}
+                href={available ? `/vip-stay?country=${country.toLowerCase()}#stay-showcase` : undefined}>
+                <img src={photo} alt="" loading="lazy" />
+                <div className="browse-card-copy">
+                  <h3>{name}</h3>
+                  <p>{available ? `${count} VIP ${count === 1 ? "Stay" : "Stays"} Listed` : "Coming Soon"}</p>
+                </div>
+                {available && <span className="browse-card-icon"><StayIcon name="arrow" /></span>}
+              </Card>
+            );
+          })}
         </div>
       </section>}
 
