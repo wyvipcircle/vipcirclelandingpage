@@ -220,9 +220,7 @@ section[id] { scroll-margin-top: 20px; }
 .photo-card::after { position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 40%, rgb(0 0 0 / .87)); content: ""; }
 .photo-card:hover img { transform: scale(1.035); }
 .audience-card { min-width: 0; padding-bottom: 3px; text-align: center; }
-.audience-art { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border-radius: clamp(17px, 2vw, 27px); background: #faf5e8; }
-.audience-card:nth-child(3n + 2) .audience-art { background: #fff1c8; }
-.audience-card:nth-child(3n) .audience-art { background: #f7f3eb; }
+.audience-art { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; width: 100%; aspect-ratio: 4 / 3; }
 .audience-art img { width: 88%; height: 90%; object-fit: contain; transition: transform .4s ease; }
 @media (hover: hover) { .audience-card:hover img { transform: translateY(-5px) rotate(-2deg); } }
 .audience-card h3 { margin-top: clamp(16px, 2vw, 26px); font-size: clamp(1.25rem, 2vw, 1.8rem); font-weight: 650; letter-spacing: -.04em; line-height: 1.2; }
