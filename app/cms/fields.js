@@ -211,11 +211,19 @@ const vipCommunity = [
     [`requirement${index}Title`, text(`Requirement ${index + 1}`, title)],
     [`requirement${index}Copy`, long(`Requirement ${index + 1} description`, copy)],
   ]))),
-  ...communityEvents.map(({ name, type, image: file, description }, index) => group(`Example event ${index + 1}`, {
+  ...communityEvents.map(({ name, type, image: file, detailImage, description, agenda }, index) => group(`Gathering · ${name}`, {
     [`event${index}Name`]: text("Event title", name),
     [`event${index}Type`]: text("Event type", type),
     [`event${index}Description`]: long("Event description", description),
-    [`event${index}Photo`]: image("Event photo", file),
+    [`event${index}Photo`]: heroPhoto("Gathering cover photo", file),
+    [`event${index}DetailPhoto`]: image("Program photo", detailImage),
+    [`event${index}Date`]: { ...text("Date and time (optional)", ""), optional: true },
+    [`event${index}Venue`]: { ...text("Venue (optional)", ""), optional: true },
+    [`event${index}RsvpUrl`]: { ...text("RSVP link (available once date and venue are set)", "", "url"), optional: true },
+    ...Object.fromEntries(agenda.flatMap(([title, copy], position) => [
+      [`event${index}Agenda${position}Title`, { ...text(`Program moment ${position + 1}`, title), optional: true }],
+      [`event${index}Agenda${position}Description`, { ...long(`Program moment ${position + 1} description`, copy), optional: true }],
+    ])),
   })),
   ...faqContentGroups(communityFaqGroups),
 ];

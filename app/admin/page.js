@@ -43,9 +43,10 @@ function ContentField({ name, field, value }) {
     <label>
       {field.label}
       {field.kind === "long" ? (
-        <textarea name={name} defaultValue={value} rows={3} maxLength={4000} required />
+        <textarea name={name} defaultValue={value} rows={3} maxLength={4000} required={!field.optional} />
       ) : (
-        <input name={name} type={field.kind === "email" ? "email" : "text"} defaultValue={value} maxLength={240} required />
+        <input name={name} type={field.kind === "email" || field.kind === "url" ? field.kind : "text"} defaultValue={value}
+          maxLength={field.kind === "url" ? 500 : 240} required={!field.optional} />
       )}
     </label>
   );

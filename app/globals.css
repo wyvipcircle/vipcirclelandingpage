@@ -416,10 +416,13 @@ section[id] { scroll-margin-top: 20px; }
 .community-creator:nth-child(2n) .creator-initials { --initials-accent: #7d8768; }
 .community-creator:nth-child(3n) .creator-initials { --initials-accent: #ae7063; }
 .community-event-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(13px, 2vw, 25px); margin-top: 38px; }
-.community-event { display: grid; align-items: end; width: 100%; min-height: 210px; aspect-ratio: 1; padding: clamp(17px, 2vw, 26px); border-radius: 19px; }
+.community-event { display: flex; align-items: end; justify-content: space-between; gap: 8px; width: 100%; min-height: 210px; aspect-ratio: 1; padding: clamp(17px, 2vw, 26px); border-radius: 19px; }
 .community-event img { object-position: center 38%; }
 .community-event::after { background: linear-gradient(180deg, transparent 40%, rgb(0 0 0 / .48) 73%, rgb(0 0 0 / .87)); }
 .community-event h3 { font-size: clamp(1.25rem, 2.25vw, 1.9rem); font-weight: 560; letter-spacing: -.04em; line-height: 1.13; overflow-wrap: anywhere; }
+.community-event-link-icon { display: grid; flex: none; width: 36px; aspect-ratio: 1; place-items: center; border: 1px solid #fff9; border-radius: 50%; }
+.community-event:is(:hover, :focus-visible) .community-event-link-icon { background: #fff; color: var(--ink); }
+
 .editorial-gallery { padding-block: clamp(40px, 6vw, 88px) clamp(16px, 3.3vw, 48px); background: #f0ece1; }
 .editorial-gallery .section-description { max-width: 55ch; }
 .creator-showcase { margin-top: clamp(78px, 8.1vw, 126px); }

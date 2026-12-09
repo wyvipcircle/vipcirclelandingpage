@@ -143,7 +143,7 @@ export async function publishSection(section, form, account) {
   const values = {};
   const uploads = [];
   let totalSize = 0;
-  for (const [key, { kind, label, hero }] of Object.entries(fields)) {
+  for (const [key, { kind, label, hero, optional }] of Object.entries(fields)) {
     if (kind === "image" || kind === "video") {
       const file = form.get(key);
       if (!file || typeof file === "string" || file.size === 0) continue;
@@ -162,13 +162,18 @@ export async function publishSection(section, form, account) {
     }
 
     const value = form.get(key);
-    const limit = kind === "long" ? 4000 : 240;
-    if (typeof value !== "string" || !value.trim() || value.trim().length > limit) {
+    if (optional && value === null) continue;
+    const limit = kind === "long" ? 4000 : kind === "url" ? 500 : 240;
+    if (typeof value !== "string" || (!optional && !value.trim()) || value.trim().length > limit) {
       throw new CmsInputError(`${label}: enter between 1 and ${limit} characters.`);
     }
 
     values[key] = value.trim();
     if (kind === "email" && !emailAddress(values[key])) throw new CmsInputError("Enter a valid contact email.");
+    if (kind === "url" && values[key]) {
+      values[key] = httpsUrl(values[key]);
+      if (!values[key] || values[key].length > limit) throw new CmsInputError(`${label}: enter a valid HTTPS link.`);
+    }
   }
 
   const media = [];

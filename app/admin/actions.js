@@ -49,6 +49,7 @@ export async function publish(section, _previous, form) {
   } else {
     revalidatePath(cmsSections[section].path.split("#")[0]);
     if (section === "faq") revalidatePath("/");
+    if (section === "vip-community") revalidatePath("/vip-community/events/[event]", "page");
   }
   redirect(`/admin?section=${section}&saved=1`);
 }

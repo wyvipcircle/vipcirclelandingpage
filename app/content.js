@@ -185,9 +185,45 @@ export const communityCreators = [
 ];
 
 export const communityEvents = [
-  { name: "Creator Mixer", type: "Meetup", image: "creator-friends.webp", description: "Meet fellow creators and local hosts over coffee, then trade ideas for your next Bali shoot." },
-  { name: "Sunset Social", type: "Party", image: "lifestyle-club.webp", description: "Music, sunset views, and a chance to catch up with the Circle by the coast." },
-  { name: "The Creators’ Table", type: "Dinner", image: "host-dinner.webp", description: "A shared table for creators and local partners to swap stories and talk collaborations." },
+  {
+    id: "creator-mixer",
+    name: "Creator Mixer",
+    type: "Meetup",
+    image: "creator-friends.webp",
+    detailImage: "about-cabana.webp",
+    description: "Over good coffee, Bali’s creators and local hosts share what they’re working on and find people to work with. Come with a story, a project in mind, or simply an afternoon to spare.",
+    agenda: [
+      ["Coffee and introductions", "Settle in over a coffee and meet the creators and hosts around the room."],
+      ["Ideas in the works", "Share a project, a favourite location, or something you’d like to make in Bali."],
+      ["Time to talk", "Stay for the conversations you want to continue."],
+    ],
+  },
+  {
+    id: "sunset-social",
+    name: "Sunset Social",
+    type: "Party",
+    image: "lifestyle-club.webp",
+    detailImage: "home-coast.webp",
+    description: "An evening by the coast for creators, hosts, and friends of the Circle. Arrive while it’s still light, catch up over a drink, and stay as the music carries on after sunset.",
+    agenda: [
+      ["Arrive before sunset", "Find a spot by the water and meet the people joining for the evening."],
+      ["Drinks at golden hour", "Catch the last light with a drink and something small to share."],
+      ["Music after dark", "Stay for the evening set and a little more time together."],
+    ],
+  },
+  {
+    id: "the-creators-table",
+    name: "The Creators’ Table",
+    type: "Dinner",
+    image: "host-dinner.webp",
+    detailImage: "lifestyle-dining.webp",
+    description: "One table for travel creators and the local hosts behind their favourite Bali stories. Dinner is served to share, with room between courses for the conversations that brought everyone there.",
+    agenda: [
+      ["A welcome drink", "Meet the people you’ll be sharing dinner with."],
+      ["Dinner to share", "Take your seat and pass the dishes around the table."],
+      ["A last conversation", "Linger over the final course and talk about what you might make together next."],
+    ],
+  },
 ];
 
 export const communityRequirements = [

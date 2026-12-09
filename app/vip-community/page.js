@@ -1,12 +1,15 @@
+import Link from "next/link";
 import { connection } from "next/server";
 import { applyFaqContent } from "../cms/fields";
 import { getContent } from "../cms/store";
-import { communityEvents, communityFaqGroups, communityRequirements } from "../content";
+import { communityFaqGroups, communityRequirements } from "../content";
 import { creatorPlatforms } from "../creator-socials";
 import { FAQ, Gallery } from "../interactions";
 import { ShowcaseVideo } from "../showcase-video";
 import { Heading, Hero, Join, ProgramAbout, PublicPage } from "../site";
 import { CommunityBenefits } from "./benefits";
+import { StayIcon } from "../stay-icon";
+import { communityGatherings, gatheringHref } from "./gatherings";
 import { CommunityPhotoGallery } from "./photo-gallery";
 
 export const metadata = {
@@ -82,15 +85,16 @@ export default async function VipCommunityPage() {
 
       <section className="section" id="community-events" aria-labelledby="community-events-title">
         <Heading id="community-events-title" label="Event preview"
-          description="A first look at the kinds of gatherings we’re planning in Bali. Dates, venues, and RSVP details will be announced once confirmed.">
+          description="From coffee with fellow creators to dinner with local hosts. Explore each gathering for its program and attendance details.">
           Get together <em>in Bali.</em>
         </Heading>
         <div className="community-event-grid wide">
-          {communityEvents.map((event, index) => (
-            <article className="community-event photo-card" key={event.name}>
-              <img src={community[`event${index}Photo`]} alt="" loading="lazy" />
-              <h3>{community[`event${index}Name`]}</h3>
-            </article>
+          {communityGatherings(community).map(({ id, name, photo }) => (
+            <Link className="community-event photo-card" key={id} href={gatheringHref(id)}>
+              <img src={photo} alt="" loading="lazy" />
+              <h3>{name}</h3>
+              <span className="community-event-link-icon"><StayIcon name="upRight" /></span>
+            </Link>
           ))}
         </div>
       </section>
