@@ -6,6 +6,7 @@ import { creatorPlatforms } from "../creator-socials";
 import { FAQ, Gallery } from "../interactions";
 import { ShowcaseVideo } from "../showcase-video";
 import { Heading, Hero, Join, ProgramAbout, PublicPage } from "../site";
+import { CommunityBenefits } from "./benefits";
 
 export const metadata = {
   title: "VIP Community",
@@ -49,6 +50,8 @@ export default async function VipCommunityPage() {
       </Hero>
 
       <ProgramAbout id="community-about-title" content={community} requirements={communityRequirements} />
+
+      <CommunityBenefits gatheringName={community.event1Name} gatheringPhoto={community.event1Photo} />
 
       <section className="section community-showcase" aria-labelledby="community-creators-title">
         <div className="section-heading">

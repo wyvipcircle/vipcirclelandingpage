@@ -285,6 +285,33 @@ section[id] { scroll-margin-top: 20px; }
 .program-requirements svg { width: 28px; padding: 4px; background: #f8e8a6; color: var(--ink); border-radius: 50%; }
 .program-requirements h4 { font-size: 1rem; font-weight: 650; }
 .program-requirements p { margin-top: 4px; color: var(--muted); font-size: .94rem; line-height: 1.5; }
+.community-benefits .section-heading h2 { margin-top: 0; }
+.gallery.community-benefit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.75vw, 25px); margin-top: clamp(24px, 3.6vw, 48px); overflow: visible; cursor: auto; }
+.community-benefit { display: flex; flex-direction: column; min-width: 0; padding: clamp(12px, 1.55vw, 22px); border: 1px solid var(--line); border-radius: clamp(18px, 2.25vw, 34px); }
+.community-benefit-hosts { background: var(--cream); }
+.community-benefit-referral { background: #fbefc9; }
+.community-benefit-gathering { background: var(--wash); }
+.community-benefit-copy { padding: clamp(8px, 1.55vw, 22px) 4px clamp(18px, 2.65vw, 35px); text-align: center; }
+.community-benefit h3 { max-width: 16ch; margin-inline: auto; font-size: clamp(1.25rem, 2.35vw, 2.05rem); font-weight: 620; line-height: 1.13; letter-spacing: -.047em; text-wrap: balance; }
+.community-benefit-copy p { max-width: 40ch; margin: 12px auto 0; color: var(--muted); font-size: clamp(.88rem, 1.23vw, 1rem); line-height: 1.55; }
+.community-benefit-visual { isolation: isolate; position: relative; display: grid; place-items: center; aspect-ratio: 1 / 1.03; margin-top: auto; overflow: hidden; border-radius: clamp(12px, 1.45vw, 20px); }
+.community-benefit-photo { background: #221f19; color: #fff; }
+.community-benefit-photo img, .community-benefit-photo::after { position: absolute; inset: 0; width: 100%; height: 100%; }
+.community-benefit-photo img { z-index: -2; object-fit: cover; }
+.community-benefit-photo::after { content: ""; z-index: -1; background: linear-gradient(transparent 45%, #15120fd9); }
+.community-benefit-photo figcaption { align-self: end; justify-self: start; margin: clamp(12px, 1.65vw, 22px); }
+.community-benefit-hosts figcaption { padding: 6px 12px; border: 1px solid #fff9; border-radius: 30px; font-size: .75rem; font-weight: 650; }
+.community-referral-visual { background: radial-gradient(ellipse at 30% 15%, #fff3ce, #ecd38a); padding: clamp(10px, 2.1vw, 30px); }
+.community-referral-example { width: min(100%, 252px); padding: clamp(13px, 1.65vw, 22px); border: 1px solid #e7d6a8; border-radius: 18px; background: #fffdf5; box-shadow: 0 14px 28px #7455172b; }
+.community-referral-example figcaption { color: #725700; font-size: .72rem; font-weight: 720; text-transform: uppercase; letter-spacing: .09em; }
+.community-referral-example ol { display: grid; gap: 9px; margin-top: 12px; }
+.community-referral-example li { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 9px; background: var(--wash); font-size: .8rem; font-weight: 600; line-height: 1.24; }
+.community-referral-example li:last-child { background: #ffebae; }
+.community-referral-example svg { flex: none; width: 19px; height: 19px; color: #785b00; }
+.community-gathering-visual img { object-position: center; }
+.community-gathering-visual figcaption { display: grid; gap: 6px; }
+.community-gathering-visual figcaption span { color: #ffe395; font-size: .73rem; font-weight: 720; text-transform: uppercase; letter-spacing: .09em; }
+.community-gathering-visual figcaption strong { font: 400 clamp(1.65rem, 3.2vw, 2.8rem)/1 var(--serif); }
 :is(.stay-showcase, .lifestyle-showcase, .community-showcase) { width: min(100% - 2 * var(--gutter), 1680px); padding-inline: clamp(14px, 4vw, 68px); }
 .lifestyle-showcase { padding-block: clamp(30px, 5vw, 75px); border-radius: 30px; background: #211a14; color: #fff; }
 .lifestyle-showcase :is(em, .section-description) { color: #ffdc77; }
@@ -506,6 +533,9 @@ section[id] { scroll-margin-top: 20px; }
   .center-action { margin-top: 19px; }
   .gallery { justify-content: start; padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
   .program-about { grid-template-columns: 1fr; }
+  .gallery.community-benefit-grid { display: flex; justify-content: start; width: 100%; overflow-x: auto; scroll-snap-type: x mandatory; cursor: grab; }
+  .gallery.community-benefit-grid.is-dragging { scroll-snap-type: none; cursor: grabbing; }
+  .community-benefit { flex: 0 0 min(83%, 350px); scroll-snap-align: start; }
   :is(.stay-showcase, .lifestyle-showcase, .community-showcase) { padding-inline: 0; }
   .lifestyle-showcase { border-radius: 20px; }
   .lifestyle-card { flex-basis: clamp(205px, 67vw, 290px); }
