@@ -1,19 +1,25 @@
+import Link from "next/link";
 import { connection } from "next/server";
 import { applyFaqContent } from "../cms/fields";
 import { getContent } from "../cms/store";
 import { vipStayFaqGroups, vipStayRequirements } from "../content";
-import { FAQ, Gallery } from "../interactions";
+import { FAQ } from "../interactions";
 import { Heading, Hero, Join, ProgramAbout, PublicPage } from "../site";
+import { ListingCard } from "./listing-card";
+import { countryName, stayDestinations } from "./listings";
 
 export const metadata = {
   title: "VIP Stay",
-  description: "Discover how VIP Stay connects Bali villas, hotels, and resorts with travel creators and direct bookings.",
+  description: "Browse villas, hotels, and resorts and request your booking directly with VIPCIRCLE.",
 };
 
-export default async function VipStayPage() {
+export default async function VipStayPage({ searchParams }) {
   await connection();
-  const stay = await getContent("vip-stay");
-  const cards = stay.showcaseCards;
+  const [stay, query] = await Promise.all([getContent("vip-stay"), searchParams]);
+  const country = typeof query.country === "string" ? query.country.toUpperCase() : "";
+  const countryLabel = countryName(country);
+  const cards = country ? stay.showcaseCards.filter((card) => card.country === country) : stay.showcaseCards;
+  const destinations = stayDestinations(stay.showcaseCards);
   const [{ items }] = applyFaqContent(vipStayFaqGroups, stay);
 
   return (
@@ -21,27 +27,28 @@ export default async function VipStayPage() {
       <Hero variant="vip-stay" label="VIP Stay" image={stay.heroImage}
         heading={<><span>{stay.heroTitle}</span><span><em>{stay.heroAccent}</em></span></>}
         description={stay.heroDescription}>
-        <Join intent="partner">List your property</Join>
-        {cards.length > 0 && <a href="#stay-showcase" className="button button-glass">Explore the showcase</a>}
+        <a href="#stay-showcase" className="button button-primary">Explore stays</a>
+        <Join intent="partner" secondary>List your property</Join>
       </Hero>
 
-      <ProgramAbout id="stay-about-title" content={stay} requirements={vipStayRequirements} />
-
-      {cards.length > 0 && <section className="section stay-showcase" id="stay-showcase" aria-labelledby="stay-showcase-title">
+      <section className="section stay-showcase" id="stay-showcase" aria-labelledby="stay-listings-title">
         <div className="section-heading">
-          <h2 id="stay-showcase-title">VIP Stay <em>Showcase</em></h2>
-          {stay.showcasePreview && <p className="section-description">Showcase preview. Properties shown are examples.</p>}
+          <h2 id="stay-listings-title">VIP Stays{countryLabel && <> in <em>{countryLabel}</em></>}</h2>
+          {stay.showcasePreview && <p className="section-description">Availability and rates are confirmed after you send a request.</p>}
         </div>
-        <Gallery className="stay-gallery" label="VIP Stay properties" mobileOnly>
-          {cards.map(({ id, name, photo, logo }) => (
-            <figure className="stay-card" key={id}>
-              <img className="stay-card-photo" src={photo} alt="" loading="lazy" />
-              {logo && <img className="stay-card-logo" src={logo} alt="" loading="lazy" />}
-              <figcaption>{name}</figcaption>
-            </figure>
+        {(destinations.length > 1 || country) && <nav className="listing-filters" aria-label="Filter stays by country">
+          <Link href="/vip-stay#stay-showcase" aria-current={country ? undefined : "page"}>All stays</Link>
+          {destinations.map((destination) => (
+            <Link key={destination.country} href={`/vip-stay?country=${destination.country.toLowerCase()}#stay-showcase`}
+              aria-current={country === destination.country ? "page" : undefined}>{destination.name}</Link>
           ))}
-        </Gallery>
-      </section>}
+        </nav>}
+        {cards.length ? <div className="stay-listings">
+          {cards.map((card) => <ListingCard stay={card} key={card.id} />)}
+        </div> : <p className="listing-empty">No stays are listed for this selection yet.</p>}
+      </section>
+
+      <ProgramAbout id="stay-about-title" content={stay} requirements={vipStayRequirements} />
 
       <section className="section home-faq" aria-labelledby="stay-faq-title">
         <Heading label="FAQ" id="stay-faq-title">VIP Stay <em>questions.</em></Heading>

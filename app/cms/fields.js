@@ -70,7 +70,7 @@ const home = [
     heroTitle: text("Second line", "Isn’t Searched. It’s Followed."),
     heroDescription: long("Description", "Influencers are reshaping how travelers discover destinations, book exceptional stays, and experience the world."),
     ...homepageHeroPhotos,
-    heroStay: text("Stay button", "Join VIP Stay"),
+    heroStay: text("Stay button", "Browse VIP Stays"),
     heroCreator: text("Creator button", "Join as a VIP Influencer"),
   }),
   group("Ecosystem", heading("ecosystem", "The VIPCIRCLE Ecosystem", "Five worlds, one", "circle.")),
@@ -85,12 +85,10 @@ const home = [
     [`audience${index}Copy`]: long("Card description", copy),
     [`audience${index}Illustration`]: image("Card illustration", file),
   })),
+  group("VIP Stay destinations", heading("stay", "VIP Stay", "Find your next", "stay.",
+    "Explore villas, boutique hotels, and resorts by destination.")),
   group("VIPCIRCLE Lifestyle", {
-    ...heading("experience", "VIPCIRCLE Lifestyle", "Live Bali like a", "VIP.", "Stays, perks and experiences recommended by creators who know Bali best."),
-    experienceImage: image("Feature image", "lifestyle-club.webp"),
-    experienceAlt: text("Image description", "Illustrative Bali beach club gathering under gold umbrellas"),
-    experienceCaption: text("Image caption", "VIP Access at FINNS Beach Club"),
-    experienceNote: text("Caption note", "Illustrative image"),
+    ...heading("experience", "VIPCIRCLE Lifestyle", "Live Bali like a", "VIP.", "Beach clubs, spa rituals, surf sessions, and workspaces for your time in Bali."),
     experienceButton: text("Explore button", "Explore VIPCIRCLE Lifestyle"),
   }),
   group("How it works", heading("works", "For Hotels & Creators", "How it", "works.", "Whether you run a property or tell stories for a living, getting started takes minutes.")),
@@ -166,12 +164,12 @@ const faq = [
 const vipStay = [
   group("Hero", {
     heroTitle: text("Heading before highlighted words", "Exceptional stays."),
-    heroAccent: text("Highlighted words", "Discovered through creators."),
-    heroDescription: long("Description", "VIP Stay connects Bali’s villas, hotels, and resorts with travel creators who help guests find and book their next stay."),
+    heroAccent: text("Highlighted words", "Yours to discover."),
+    heroDescription: long("Description", "Explore private villas, boutique hotels, and resorts, and request your stay directly with VIPCIRCLE."),
     heroImage: heroPhoto("Hero image", "villa-palem.webp"),
   }),
-  group("About VIP Stay", heading("about", "About VIP Stay", "From a creator’s recommendation", "to a direct booking.",
-    "Creators introduce their audiences to participating properties through stories, videos, and tracked links. Guests book directly with the property, and qualifying referrals are tracked under the partnership terms.")),
+  group("About VIP Stay", heading("about", "For Property Partners", "Bring your property", "into the Circle.",
+    "Guests can discover your property through the VIP Stay directory or creator recommendations. VIPCIRCLE receives direct booking requests and tracks qualifying creator referrals under your partnership terms.")),
   group("Property requirements", {
     ...Object.fromEntries(vipStayRequirements.flatMap(([title, copy], index) => [
       [`requirement${index}Title`, text(`Requirement ${index + 1}`, title)],
@@ -179,7 +177,7 @@ const vipStay = [
     ])),
   }),
   group("Showcase", {
-    showcasePreview: text("Show showcase preview notice", true, "boolean"),
+    showcasePreview: text("Show booking availability note", true, "boolean"),
   }),
   ...faqContentGroups(vipStayFaqGroups),
 ];

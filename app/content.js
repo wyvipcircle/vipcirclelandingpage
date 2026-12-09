@@ -131,8 +131,8 @@ export const vipStayRequirements = [
 ];
 
 export const vipStayProperties = [
-  { name: "Villa Palem", photo: "villa-palem.webp", logo: "villa-palem-logo.webp" },
-  { name: "Uluviu", photo: "uluviu.webp", logo: "uluviu-logo.webp" },
+  { name: "Villa Palem", photo: "villa-palem.webp", logo: "villa-palem-logo.webp", country: "ID", location: "Tabanan, Bali", bedrooms: "5", guests: "11" },
+  { name: "Uluviu", photo: "uluviu.webp", logo: "uluviu-logo.webp", country: "ID", location: "Ungasan, Bali", bedrooms: "6", bathrooms: "7" },
   { name: "Nor Hood", photo: "nor-hood.webp", logo: "nor-hood-logo.webp" },
 ];
 
@@ -142,7 +142,7 @@ export const vipStayFaqGroups = [{
     qa("Who can apply to VIP Stay?", "Villa, hotel, and resort operators in Bali can apply. The VIPCIRCLE team reviews each application and gets in touch about next steps."),
     propertyQuestions[0],
     propertyQuestions[2],
-    qa("How do guests book a VIP Stay?", "Travelers can discover properties through creator recommendations and follow the property’s booking link. Rates, availability, and booking confirmation come from the property."),
+    qa("How do guests book a VIP Stay?", "Choose a property on VIP Stay and send a booking request with your dates and guest count. The VIPCIRCLE team reviews the request and follows up by email about rates and availability."),
     qa("How do I apply with my property?", "Select “List your property” and share your property name, contact details, location, and property type. Add your booking website if you have one."),
   ],
 }];

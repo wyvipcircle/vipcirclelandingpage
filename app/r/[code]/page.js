@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { baliToday, codePattern, httpsUrl, stayRpc } from "../stay-data";
 import { StayBooking, StayGallery, StayVideoPreview } from "./stay-interactions";
-import { StayIcon } from "./stay-icon";
+import { StayIcon } from "../../stay-icon";
 import "./stay.css";
 
 const loadStay = cache(async (code) => codePattern.test(code)

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { StayIcon } from "./stay-icon";
+import { StayIcon } from "../../stay-icon";
 
 export function StayGallery({ photos, name }) {
   const gallery = useRef(null);

@@ -1,4 +1,5 @@
 import { readShowcaseCards } from "../cms/showcase";
+import { stayFields } from "../vip-stay/listings";
 import { creatorPlatforms } from "../creator-socials";
 import { publishCard, removeCard } from "./actions";
 import { Icon } from "./dashboard-icons";
@@ -56,7 +57,16 @@ function CardForm({ section, revision, card, original }) {
           ))}
         </>
       ) : isStay ? (
-        <CardImage name="logo" label="Property logo (optional)" source={card?.logo} original={original?.logo} removeLabel="Remove current logo" />
+        <>
+          {stayFields.map(({ key, label, max, number }) => (
+            <label key={key}>{label}
+              <input name={key} defaultValue={card?.[key] ?? ""} maxLength={max}
+                inputMode={number ? "numeric" : undefined} pattern={number ? "[1-9][0-9]*" : undefined} />
+            </label>
+          ))}
+          <small>A nightly rate can be left empty to show “Rate on request”.</small>
+          <CardImage name="logo" label="Property logo (optional)" source={card?.logo} original={original?.logo} removeLabel="Remove current logo" />
+        </>
       ) : !isGallery && (
         <label>Vendor names
           <textarea name="vendors" defaultValue={card?.vendors} rows={4} maxLength={4000} required />

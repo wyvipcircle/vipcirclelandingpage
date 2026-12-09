@@ -4,6 +4,7 @@ import { creatorPlatforms, normalizeCreatorHandle } from "../creator-socials";
 import { dbConfigured, getDatabase } from "./db";
 import { defaultValues, homepageHeroPhotos, sectionFields } from "./fields";
 import { hasShowcase, readShowcaseCards } from "./showcase";
+import { countryName, stayFields } from "../vip-stay/listings";
 import { emailAddress } from "./auth";
 
 const maxFile = 4 * 1024 * 1024;
@@ -202,6 +203,21 @@ export async function saveShowcaseCard(section, id, form, account) {
 
   let vendors;
   const creatorHandles = {};
+  const stayDetails = {};
+  if (isStay) {
+    for (const { key, label, max, number } of stayFields) {
+      const raw = form.get(key);
+      if (raw === null) continue;
+      const value = typeof raw === "string" ? raw.trim() : "";
+      if (typeof raw !== "string" || value.length > max || (number && value && !/^[1-9][0-9]*$/.test(value))) {
+        throw new CmsInputError(`Enter a valid value for ${label.toLowerCase()}.`);
+      }
+      if (key === "country" && value && !countryName(value.toUpperCase())) {
+        throw new CmsInputError("Enter a valid two-letter country code, such as ID for Indonesia.");
+      }
+      stayDetails[key] = key === "country" ? value.toUpperCase() : value;
+    }
+  }
   if (isCommunity) {
     for (const platform of creatorPlatforms) {
       const input = form.get(platform.key);
@@ -244,6 +260,10 @@ export async function saveShowcaseCard(section, id, form, account) {
       card.video = video ? await writeVideo(connection, video)
         : form.get("video-remove") === "on" ? "" : current?.video ?? "";
     } else if (isStay) {
+      for (const { key } of stayFields) {
+        if (Object.hasOwn(stayDetails, key)) card[key] = stayDetails[key];
+        else if (current?.[key] !== undefined) card[key] = current[key];
+      }
       card.logo = logo ? await writeMedia(connection, logo)
         : form.get("logo-remove") === "on" ? ""
         : form.get("logo-restore") === "on" && original ? original.logo : current?.logo ?? "";

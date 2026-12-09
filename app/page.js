@@ -8,6 +8,8 @@ import { EditorialSlide } from "./editorial-slide";
 import { IllustratedCard } from "./illustrated-card";
 import PartnerMarquee from "./partner-marquee";
 import { Arrow, FAQ, Gallery } from "./interactions";
+import { stayDestinations } from "./vip-stay/listings";
+import { StayIcon } from "./stay-icon";
 import { Ecosystem, Heading, Hero, Join, PublicPage } from "./site";
 
 const stats = [
@@ -16,11 +18,23 @@ const stats = [
   [61, "Find travel inspiration through social media."],
 ];
 
+const lifestyleHighlights = [
+  ["nightlife", "VIP Access Beach Club"],
+  ["spa", "VIP Spa"],
+  ["surf", "VIP Surfing"],
+  ["coworking", "VIP Workspace"],
+];
+
 export default async function HomePage() {
   await connection();
-  const [home, brands, community, faq] = await Promise.all(
-    ["home", "brands", "community", "faq"].map(getContent),
+  const [home, brands, community, faq, stay, lifestyle] = await Promise.all(
+    ["home", "brands", "community", "faq", "vip-stay", "vip-lifestyle"].map(getContent),
   );
+  const destinations = stayDestinations(stay.showcaseCards);
+  const experiences = lifestyleHighlights.flatMap(([id, name]) => {
+    const category = lifestyle.showcaseCards.find((card) => card.id === id);
+    return category ? [{ ...category, name }] : [];
+  });
   const partnership = applyFaqContent(faqGroups, faq)[0].items.slice(-propertyQuestions.length);
   const heroPhotos = [...new Set(Object.keys(homepageHeroPhotos).map((key) => home[key]).filter(Boolean))];
   const photos = heroPhotos.length ? heroPhotos : [homepageHeroPhotos.heroImage.value];
@@ -29,7 +43,7 @@ export default async function HomePage() {
       <Hero variant="home" photos={photos}
         heading={<><span><em>{home.heroAccent}</em></span><span>{home.heroTitle}</span></>}
         description={home.heroDescription}>
-        <Join intent="stay">{home.heroStay}</Join>
+        <Link href="/vip-stay#stay-showcase" className="button button-primary">{home.heroStay}</Link>
         <Join intent="creator" secondary>{home.heroCreator}</Join>
       </Hero>
 
@@ -64,15 +78,40 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {destinations.length > 0 && <section className="section" id="destinations" aria-labelledby="destinations-title">
+        <Heading id="destinations-title" label={home.stayLabel} description={home.stayDescription}>
+          {home.stayTitle} <em>{home.stayAccent}</em>
+        </Heading>
+        <div className="browse-grid browse-destinations wide">
+          {destinations.map(({ country, name, photo, count }) => (
+            <Link className="browse-card photo-card" key={country}
+              href={`/vip-stay?country=${country.toLowerCase()}#stay-showcase`}>
+              <img src={photo} alt="" loading="lazy" />
+              <div className="browse-card-copy">
+                <h3>{name}</h3>
+                <p>{count} VIP {count === 1 ? "Stay" : "Stays"} Listed</p>
+              </div>
+              <span className="browse-card-icon"><StayIcon name="arrow" /></span>
+            </Link>
+          ))}
+        </div>
+      </section>}
+
       <section className="section" id="experiences" aria-labelledby="lifestyle-title">
         <Heading id="lifestyle-title" label={home.experienceLabel} description={home.experienceDescription}>
           {home.experienceTitle} <em>{home.experienceAccent}</em>
         </Heading>
-        <figure className="lifestyle-photo photo-card wide">
-          <img src={home.experienceImage} alt={home.experienceAlt} loading="lazy" />
-          <figcaption>{home.experienceCaption} <small>{home.experienceNote}</small></figcaption>
-        </figure>
-        <div className="center-action"><Link href="/vip-lifestyle" className="button button-primary">{home.experienceButton} <Arrow /></Link></div>
+        {experiences.length > 0 && <div className="browse-grid browse-experiences wide">
+          {experiences.map(({ id, name, photo }) => (
+            <Link className="browse-card photo-card" key={id}
+              href={`/vip-lifestyle?category=${id}#lifestyle-showcase`}>
+              <img src={photo} alt="" loading="lazy" />
+              <div className="browse-card-copy"><h3>{name}</h3></div>
+              <span className="browse-card-icon"><StayIcon name="arrow" /></span>
+            </Link>
+          ))}
+        </div>}
+        <div className="center-action"><Link href="/vip-lifestyle#lifestyle-showcase" className="button button-primary">{home.experienceButton} <Arrow /></Link></div>
       </section>
 
       <section className="section editorial-gallery creator-showcase" id="showcase" aria-labelledby="showcase-title">

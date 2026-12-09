@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { connection } from "next/server";
 import { applyFaqContent } from "../cms/fields";
 import { getContent } from "../cms/store";
@@ -10,10 +11,11 @@ export const metadata = {
   description: "Explore Bali experiences and local vendors, from private dining and surf lessons to wellness and island excursions.",
 };
 
-export default async function VipLifestylePage() {
+export default async function VipLifestylePage({ searchParams }) {
   await connection();
-  const lifestyle = await getContent("vip-lifestyle");
-  const cards = lifestyle.showcaseCards;
+  const [lifestyle, { category }] = await Promise.all([getContent("vip-lifestyle"), searchParams]);
+  const selected = lifestyle.showcaseCards.find((card) => card.id === category);
+  const cards = selected ? [selected] : lifestyle.showcaseCards;
   const [{ items }] = applyFaqContent(lifestyleFaqGroups, lifestyle);
 
   return (
@@ -25,14 +27,13 @@ export default async function VipLifestylePage() {
         <Join intent="vendor" secondary={cards.length > 0}>Join as a vendor</Join>
       </Hero>
 
-      <ProgramAbout id="lifestyle-about-title" content={lifestyle} requirements={lifestyleRequirements} />
-
       {cards.length > 0 && <section className="section lifestyle-showcase" id="lifestyle-showcase" aria-labelledby="lifestyle-showcase-title">
         <div className="section-heading">
-          <h2 id="lifestyle-showcase-title">VIP Lifestyle <em>Showcase</em></h2>
-          <p className="section-description">Browse the vendor directory for stays at Uluviu Villa. Confirm availability with the provider.</p>
+          <h2 id="lifestyle-showcase-title">VIP Lifestyle <em>{selected?.name ?? "Showcase"}</em></h2>
+          <p className="section-description">Browse local experiences and confirm availability with the provider.</p>
+          {selected && <Link className="lifestyle-all" href="/vip-lifestyle#lifestyle-showcase">View all lifestyle categories</Link>}
         </div>
-        <Gallery className="lifestyle-gallery" label="VIP Lifestyle vendor categories">
+        <Gallery className="lifestyle-gallery" label="VIP Lifestyle vendor categories" key={selected?.id ?? "all"}>
           {cards.map(({ id, name, photo, vendors }) => (
             <article className="lifestyle-card" key={id}>
               <img src={photo} alt="" loading="lazy" />
@@ -47,6 +48,8 @@ export default async function VipLifestylePage() {
           ))}
         </Gallery>
       </section>}
+
+      <ProgramAbout id="lifestyle-about-title" content={lifestyle} requirements={lifestyleRequirements} />
 
       <section className="section home-faq" aria-labelledby="lifestyle-faq-title">
         <Heading label="FAQ" id="lifestyle-faq-title">VIP Lifestyle <em>questions.</em></Heading>
