@@ -35,16 +35,17 @@ function CardImage({ name, label, source, original, required, removeLabel }) {
 
 function CardForm({ section, revision, card, original }) {
   const isStay = section === "vip-stay";
+  const isDestination = section === "stay-destinations";
   const isCommunity = section === "vip-community";
   const isGallery = section === "community-gallery";
   const item = isGallery ? "photo" : "card";
   return (
     <AdminForm action={publishCard.bind(null, section, card?.id ?? null)} label={`${card ? "Save" : "Publish"} ${item}`} busyLabel="Publishing…" editor>
       <input type="hidden" name="revision" value={revision} />
-      <label>{isCommunity ? "Creator name" : isStay ? "Property name" : isGallery ? "Photo description" : "Category name"}
+      <label>{isCommunity ? "Creator name" : isStay ? "Property name" : isGallery ? "Photo description" : isDestination ? "Destination name" : "Category name"}
         <input name="name" defaultValue={card?.name} maxLength={240} required />
       </label>
-      <CardImage name="photo" label={isCommunity ? "Creator photo (optional)" : isStay ? "Property photo" : isGallery ? "Gallery image" : "Category photo"}
+      <CardImage name="photo" label={isCommunity ? "Creator photo (optional)" : isStay ? "Property photo" : isGallery ? "Gallery image" : isDestination ? "Destination cover photo" : "Category photo"}
         source={card?.photo} original={original?.photo} required={!card && !isCommunity}
         removeLabel={isCommunity ? "Remove current photo" : undefined} />
       {isCommunity ? (
@@ -69,6 +70,11 @@ function CardForm({ section, revision, card, original }) {
           <small>A nightly rate can be left empty to show “Rate on request”.</small>
           <CardImage name="logo" label="Property logo (optional)" source={card?.logo} original={original?.logo} removeLabel="Remove current logo" />
         </>
+      ) : isDestination ? (
+        <label>Country code
+          <input name="country" defaultValue={card?.country} placeholder="ID" maxLength={2} autoCapitalize="characters" required />
+          <small>Use a two-letter country code, such as ID for Indonesia. This connects the card to the country’s listings.</small>
+        </label>
       ) : !isGallery && (
         <label>Vendor names
           <textarea name="vendors" defaultValue={card?.vendors} rows={4} maxLength={4000} required />
@@ -83,11 +89,12 @@ export function ShowcaseEditor({ section, revision, cards, notice }) {
   const originalCards = readShowcaseCards(section);
   const isGallery = section === "community-gallery";
   const item = isGallery ? "photo" : "card";
-  const destination = isGallery ? "gallery" : "showcase";
+  const destinations = section === "stay-destinations";
+  const destination = isGallery ? "gallery" : destinations ? "homepage" : "showcase";
   return (
     <section className="cms-card cms-showcase" id="showcase-cards" aria-labelledby="showcase-editor-title">
       <div className="cms-card-header">
-        <h2 id="showcase-editor-title">{isGallery ? "Gallery photos" : "Showcase cards"}</h2>
+        <h2 id="showcase-editor-title">{isGallery ? "Gallery photos" : destinations ? "Destination cards" : "Showcase cards"}</h2>
         <p>Add {item}s or select an existing {item} to edit or delete it. Changes publish separately from the content editor.</p>
       </div>
       {Object.hasOwn(feedback, notice) && <p role="status" className="cms-success">{isGallery ? "Photo" : "Card"} {feedback[notice]} the live {destination}.</p>}

@@ -203,12 +203,26 @@ section[id] { scroll-margin-top: 20px; }
 .illustrated-card h3 { margin-top: clamp(16px, 2vw, 26px); font-size: clamp(1.25rem, 2vw, 1.8rem); font-weight: 650; letter-spacing: -.04em; line-height: 1.2; }
 .illustrated-card p { max-width: 38ch; margin: 8px auto 0; padding-inline: 8px; color: var(--muted); font-size: clamp(.92rem, 1.16vw, 1.07rem); line-height: 1.55; }
 .browse-grid { display: grid; gap: clamp(12px, 1.75vw, 26px); margin-top: clamp(24px, 3vw, 42px); }
-.browse-destinations { grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); }
+.browse-destinations { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
 .browse-experiences { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .browse-card { display: flex; align-items: end; justify-content: space-between; gap: 8px; min-height: 200px; aspect-ratio: 4 / 5; padding: clamp(13px, 1.7vw, 24px); border-radius: 18px; }
-.browse-destinations .browse-card { min-height: clamp(250px, 32vw, 390px); aspect-ratio: auto; }
+.browse-destinations .browse-card { min-height: clamp(186px, 19vw, 265px); aspect-ratio: auto; }
+@media (min-width: 900px) {
+  .browse-destinations:has(> :nth-child(5):last-child) { grid-template-columns: 1.35fr 1fr 1fr; }
+  .browse-destinations > :first-child:nth-last-child(5) { grid-row: span 2; }
+}
+@media (max-width: 899px) {
+  .browse-destinations { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .browse-destinations > :first-child:nth-last-child(odd) { grid-column: 1 / -1; min-height: clamp(225px, 36vw, 320px); }
+}
 .browse-card h3 { font-size: clamp(1.05rem, 1.95vw, 1.7rem); font-weight: 550; letter-spacing: -.035em; line-height: 1.15; overflow-wrap: anywhere; }
-.browse-destinations h3 { font-size: clamp(1.55rem, 3vw, 2.55rem); }
+.browse-destinations h3 { font-size: clamp(1.12rem, 2.25vw, 2.15rem); }
+.browse-destinations > :first-child h3 { font-size: clamp(1.55rem, 3.1vw, 2.7rem); }
+@media (max-width: 480px) {
+  .browse-destinations .browse-card { min-height: 172px; }
+  .browse-destinations .browse-card-icon { display: none; }
+  .browse-destinations .browse-card p { font-size: .76rem; }
+}
 .browse-card p { margin-top: 5px; color: #f8efe1; font-size: .86rem; }
 .browse-card-icon { display: grid; flex: none; place-items: center; width: 34px; height: 34px; border: 1px solid #ffffff75; border-radius: 50%; }
 .browse-card:is(:hover, :focus-visible) .browse-card-icon { background: white; color: var(--ink); }

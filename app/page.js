@@ -8,7 +8,6 @@ import { EditorialSlide } from "./editorial-slide";
 import { IllustratedCard } from "./illustrated-card";
 import PartnerMarquee from "./partner-marquee";
 import { Arrow, FAQ, Gallery } from "./interactions";
-import { stayDestinations } from "./vip-stay/listings";
 import { StayIcon } from "./stay-icon";
 import { Ecosystem, Heading, Hero, Join, PublicPage } from "./site";
 
@@ -27,10 +26,13 @@ const lifestyleHighlights = [
 
 export default async function HomePage() {
   await connection();
-  const [home, brands, community, faq, stay, lifestyle] = await Promise.all(
-    ["home", "brands", "community", "faq", "vip-stay", "vip-lifestyle"].map(getContent),
+  const [home, brands, community, faq, stay, lifestyle, destinationContent] = await Promise.all(
+    ["home", "brands", "community", "faq", "vip-stay", "vip-lifestyle", "stay-destinations"].map(getContent),
   );
-  const destinations = stayDestinations(stay.showcaseCards);
+  const destinations = destinationContent.showcaseCards.map((destination) => ({
+    ...destination,
+    count: stay.showcaseCards.filter((card) => card.country === destination.country).length,
+  }));
   const experiences = lifestyleHighlights.flatMap(([id, name]) => {
     const category = lifestyle.showcaseCards.find((card) => card.id === id);
     return category ? [{ ...category, name }] : [];
@@ -83,13 +85,13 @@ export default async function HomePage() {
           {home.stayTitle} <em>{home.stayAccent}</em>
         </Heading>
         <div className="browse-grid browse-destinations wide">
-          {destinations.map(({ country, name, photo, count }) => (
-            <Link className="browse-card photo-card" key={country}
+          {destinations.map(({ id, country, name, photo, count }) => (
+            <Link className="browse-card photo-card" key={id}
               href={`/vip-stay?country=${country.toLowerCase()}#stay-showcase`}>
               <img src={photo} alt="" loading="lazy" />
               <div className="browse-card-copy">
                 <h3>{name}</h3>
-                <p>{count} VIP {count === 1 ? "Stay" : "Stays"} Listed</p>
+                <p>{count ? `${count} VIP ${count === 1 ? "Stay" : "Stays"} Listed` : "Destination preview"}</p>
               </div>
               <span className="browse-card-icon"><StayIcon name="arrow" /></span>
             </Link>

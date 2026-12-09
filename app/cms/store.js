@@ -259,10 +259,17 @@ export async function saveShowcaseCard(section, id, form, account) {
   if (!hasShowcase(section)) throw new CmsInputError("Choose a valid showcase.");
   const revision = formRevision(form);
   const isStay = section === "vip-stay";
+  const isDestination = section === "stay-destinations";
   const isCommunity = section === "vip-community";
   const input = form.get("name");
   const name = typeof input === "string" ? input.trim() : "";
   if (!name || name.length > 240) throw new CmsInputError("Enter a name up to 240 characters.");
+
+  const countryInput = isDestination ? form.get("country") : null;
+  const country = typeof countryInput === "string" ? countryInput.trim().toUpperCase() : "";
+  if (isDestination && !countryName(country)) {
+    throw new CmsInputError("Enter a valid two-letter country code, such as ID for Indonesia.");
+  }
 
   let vendors;
   const creatorHandles = {};
@@ -311,7 +318,11 @@ export async function saveShowcaseCard(section, id, form, account) {
   await writeSection(section, revision, account, async ({ cards }, connection) => {
     const index = cards.findIndex((card) => card.id === id);
     if (id && index < 0) throw new CmsInputError("This card is no longer available. Refresh the editor.");
+    if (isDestination && cards.some((entry) => entry.id !== id && entry.country === country)) {
+      throw new CmsInputError("A destination card for that country already exists.");
+    }
     const card = { id: id || randomUUID(), name };
+    if (isDestination) card.country = country;
     const current = cards[index];
     const original = readShowcaseCards(section).find((entry) => entry.id === id);
     card.photo = photo ? await writeMedia(connection, photo)

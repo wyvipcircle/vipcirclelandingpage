@@ -27,7 +27,7 @@ export function Dashboard({ user, current, children }) {
           <p>Website content</p>
           {Object.entries(cmsSections).map(([key, section]) => (
             <Link key={key} href={key === "home" ? "/admin" : `/admin?section=${key}`} aria-current={key === current ? "page" : undefined}>
-              <Icon name={key === "community-gallery" ? "image" : key} />{section.title}
+              <Icon name={key === "community-gallery" ? "image" : key === "stay-destinations" ? "vip-stay" : key} />{section.title}
             </Link>
           ))}
           <div className="cms-nav-admin">

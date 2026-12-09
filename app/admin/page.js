@@ -57,7 +57,7 @@ export default async function AdminPage({ searchParams }) {
   const current = typeof query.section === "string" && Object.hasOwn(cmsSections, query.section) ? query.section : "home";
   const { title, path, groups } = cmsSections[current];
   const { values, revision, cards } = await readSection(current);
-  const preview = Object.entries(groups[0].fields).find(([name, field]) => field.kind === "image" && values[name]);
+  const preview = Object.entries(groups[0]?.fields ?? {}).find(([name, field]) => field.kind === "image" && values[name]);
 
   return (
     <Dashboard user={user} current={current}>
@@ -72,7 +72,7 @@ export default async function AdminPage({ searchParams }) {
       </header>
       {query.saved === "1" && <p role="status" className="cms-success cms-notice">Published. The website now shows the updated content.</p>}
       {cards !== null && <ShowcaseEditor section={current} revision={revision} cards={cards} notice={query.cardSaved} />}
-      <div className="cms-content-grid">
+      {groups.length > 0 && <div className="cms-content-grid">
         <section className="cms-card cms-editor" aria-labelledby="editor-title">
           <div className="cms-card-header">
             <h2 id="editor-title">Content editor</h2>
@@ -100,7 +100,7 @@ export default async function AdminPage({ searchParams }) {
             <Icon name="image" /><p>Upload JPG, PNG, WebP or AVIF. Up to 4 MB per image and 8 MB per publish.</p>
           </div>
         </aside>
-      </div>
+      </div>}
     </Dashboard>
   );
 }

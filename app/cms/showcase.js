@@ -2,7 +2,7 @@ import { communityCreators, lifestyleCategories, vipStayProperties } from "../co
 import { withCreatorHandles } from "../creator-socials";
 
 export function hasShowcase(section) {
-  return section === "vip-stay" || section === "vip-lifestyle" || section === "vip-community" || section === "community-gallery";
+  return section === "vip-stay" || section === "vip-lifestyle" || section === "vip-community" || section === "community-gallery" || section === "stay-destinations";
 }
 
 export function readShowcaseCards(section, stored = {}) {
@@ -34,6 +34,16 @@ export function readShowcaseCards(section, stored = {}) {
     }));
   }
   if (Array.isArray(stored.showcaseCards)) return stored.showcaseCards;
+
+  if (section === "stay-destinations") {
+    return [
+      ["ID", "Indonesia", "villa-palem.webp"],
+      ["MY", "Malaysia", "destinations/malaysia.webp"],
+      ["TH", "Thailand", "destinations/thailand.webp"],
+      ["VN", "Vietnam", "destinations/vietnam.webp"],
+      ["PH", "Philippines", "destinations/philippines.webp"],
+    ].map(([country, name, image]) => ({ id: country.toLowerCase(), country, name, photo: `/media/${image}` }));
+  }
 
   if (section === "community-gallery") {
     return [
