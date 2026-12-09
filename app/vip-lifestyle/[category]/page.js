@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { lifestyleCategories } from "../../content";
 import { getContent } from "../../cms/store";
 import { Hero, PublicPage } from "../../site";
 import { StayIcon } from "../../stay-icon";
+import { CategoryOffers } from "../category-offers";
 import { lifestyleEditorial } from "../categories";
 
 async function findCategory(id) {
@@ -25,10 +27,19 @@ export default async function LifestyleCategoryPage({ params }) {
   const category = await findCategory((await params).category);
   if (!category) notFound();
 
-  const providers = [...new Set((category.vendors || "").split(/\r?\n/).map((name) => name.trim()).filter(Boolean))];
-  const preview = Object.hasOwn(lifestyleEditorial, category.id) ? lifestyleEditorial[category.id].preview : null;
-  const packages = category.packages.length > 0 ? category.packages : (preview ? [{ name: preview[0], description: preview[1] }] : []);
-  const hasPreview = category.packages.length === 0 && Boolean(preview);
+  const editorial = Object.hasOwn(lifestyleEditorial, category.id) ? lifestyleEditorial[category.id] : null;
+  const preview = category.packages.length === 0 && Boolean(editorial);
+  const packages = preview
+    ? editorial.previewPackages.map(([name, description, file]) => ({ name, description, image: file && `/media/${file}` }))
+    : category.packages;
+  const vendors = (category.vendors || "").trim();
+  const defaultVendors = lifestyleCategories.find(([, id]) => id === category.id)?.[2].join("\n");
+  const providers = preview && (!vendors || vendors === defaultVendors)
+    ? editorial.previewProviders
+    : [...new Set([
+      ...vendors.split(/\r?\n/),
+      ...packages.map(({ provider }) => provider || ""),
+    ].map((name) => name.trim()).filter(Boolean))];
 
   return <PublicPage>
     <div className="lifestyle-category-page">
@@ -40,30 +51,7 @@ export default async function LifestyleCategoryPage({ params }) {
         <Link className="lifestyle-back" href="/vip-lifestyle#lifestyle-showcase">
           <StayIcon name="left" /> All VIP Lifestyle categories
         </Link>
-        <div className="lifestyle-category-directory">
-          <section id="lifestyle-packages" aria-labelledby="lifestyle-packages-title">
-            <h2 id="lifestyle-packages-title">Packages</h2>
-            {hasPreview && <p className="lifestyle-directory-note">A package concept for preview. Details and availability will be shared once confirmed.</p>}
-            {packages.length === 0 && <p className="lifestyle-directory-note">Packages will appear here once published.</p>}
-            <div className="lifestyle-package-list">
-              {packages.map(({ name, provider, description, rate, url }, index) => <article className="lifestyle-package" key={index}>
-                {provider && <p className="eyebrow">{provider}</p>}
-                <h3>{name}</h3>
-                {description && <p>{description}</p>}
-                {(rate || url) && <div className="lifestyle-package-actions">
-                  {rate && <p>{rate}</p>}
-                  {url && <a className="button button-primary" href={url}>View package <StayIcon name="external" /></a>}
-                </div>}
-              </article>)}
-            </div>
-          </section>
-          <section aria-labelledby="lifestyle-providers-title">
-            <h2 id="lifestyle-providers-title">Local providers</h2>
-            {providers.length > 0 ? <ul className="lifestyle-provider-list">
-              {providers.map((provider) => <li key={provider}>{provider}</li>)}
-            </ul> : <p className="lifestyle-directory-note">Providers will appear here once published.</p>}
-          </section>
-        </div>
+        <CategoryOffers providers={providers} packages={packages} preview={preview} photo={category.photo} />
       </div>
     </div>
   </PublicPage>;

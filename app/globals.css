@@ -353,20 +353,40 @@ section[id] { scroll-margin-top: 20px; }
 .lifestyle-category-content { max-width: 1140px; margin-top: clamp(20px, 4vw, 45px); }
 .lifestyle-back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--gold-ink); font-size: .92rem; }
 .lifestyle-back:hover { text-decoration: underline; }
-.lifestyle-category-directory { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: clamp(25px, 6vw, 82px); margin-top: 24px; }
-.lifestyle-category-directory h2 { font-size: clamp(1.7rem, 3.1vw, 2.6rem); font-weight: 510; letter-spacing: -.045em; }
-.lifestyle-directory-note { max-width: 52ch; margin-top: 8px; color: var(--muted); line-height: 1.55; }
-.lifestyle-package-list { display: grid; gap: 12px; margin-top: 14px; }
-.lifestyle-package { padding: clamp(15px, 2.5vw, 26px); border: 1px solid var(--line); border-radius: 16px; background: var(--cream); overflow-wrap: anywhere; }
-.lifestyle-package h3 { margin-block: 4px 6px; font-size: clamp(1.15rem, 2vw, 1.55rem); font-weight: 550; letter-spacing: -.025em; }
-.lifestyle-package p:not(.eyebrow) { color: var(--muted); line-height: 1.5; }
-.lifestyle-package-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 14px; }
+.lifestyle-category-content h2 { font: 400 clamp(2rem, 4vw, 3.4rem)/1 var(--serif); letter-spacing: -.025em; }
+.lifestyle-directory-note { max-width: 58ch; margin-top: 9px; color: var(--muted); line-height: 1.5; }
+.lifestyle-providers { margin-top: 18px; }
+.lifestyle-packages { margin-top: clamp(32px, 6vw, 76px); scroll-margin-top: 80px; }
+.lifestyle-provider-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 16px 0 0; padding: 0; border: 0; min-width: 0; }
+.lifestyle-provider-list label { position: relative; display: grid; cursor: pointer; }
+.lifestyle-provider-list input { position: absolute; opacity: 0; }
+.lifestyle-provider-mark {
+  display: grid; place-items: center; min-height: 100px; padding: 13px 8px;
+  background: var(--cream); border: 1px solid var(--line); border-radius: 12px;
+  color: var(--ink); text-align: center; font: 500 clamp(1rem, 2.4vw, 2rem)/1.05 var(--serif); overflow-wrap: anywhere;
+}
+.lifestyle-provider-list > :nth-child(3n + 2) .lifestyle-provider-mark, .lifestyle-provider-list > li:nth-child(3n + 2) { font: 650 clamp(.72rem, 1.45vw, 1.12rem)/1.2 var(--sans); letter-spacing: .09em; text-transform: uppercase; }
+.lifestyle-provider-list > :nth-child(3n) .lifestyle-provider-mark, .lifestyle-provider-list > li:nth-child(3n) { font-style: italic; }
+.lifestyle-provider-list input:checked + .lifestyle-provider-mark { border-color: var(--gold-ink); box-shadow: inset 0 0 0 1px var(--gold-ink); }
+.lifestyle-provider-list input:focus-visible + .lifestyle-provider-mark { outline: 2px solid var(--ink); outline-offset: 3px; }
+.lifestyle-package-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 2vw, 24px); margin-top: 20px; }
+.lifestyle-package { position: relative; display: grid; align-items: end; min-height: clamp(245px, 28vw, 370px); border-radius: 17px; isolation: isolate; overflow: hidden; background: #282219; color: #fff; overflow-wrap: anywhere; }
+.lifestyle-package img, .lifestyle-package::after { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lifestyle-package img { object-fit: cover; }
+.lifestyle-package:nth-child(3n + 2) img { object-position: 35% center; }
+.lifestyle-package:nth-child(3n) img { object-position: 68% center; }
+.lifestyle-package::after { content: ""; background: linear-gradient(0deg, #100e0bf5, #100e0bba 34%, #100e0b15 75%); }
+.lifestyle-package-copy { position: relative; z-index: 1; padding: clamp(17px, 2.1vw, 28px); }
+.lifestyle-package-copy .eyebrow { color: #ffe2a1; margin-bottom: 7px; }
+.lifestyle-package h3 { margin-bottom: 7px; font-size: clamp(1.25rem, 2vw, 1.65rem); font-weight: 500; letter-spacing: -.035em; }
+.lifestyle-package-copy p:not(.eyebrow) { color: #f4f0e8; line-height: 1.48; font-size: .95rem; }
+.lifestyle-package-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 13px; }
 .lifestyle-package-actions .button { min-height: 44px; }
-.lifestyle-provider-list { margin-top: 14px; border-top: 1px solid var(--line); }
-.lifestyle-provider-list li { padding: 13px 0; border-bottom: 1px solid var(--line); color: var(--muted); overflow-wrap: anywhere; }
 @media (max-width: 760px) {
-  .lifestyle-category-directory { grid-template-columns: minmax(0, 1fr); }
   .lifestyle-category-page .hero { min-height: 360px; }
+  .lifestyle-provider-list { gap: 7px; }
+  .lifestyle-provider-mark { min-height: 72px; }
+  .lifestyle-package-list { grid-template-columns: minmax(0, 1fr); }
 }
 .community-creator { flex-basis: calc((100% - (var(--community-cards-per-view) - 1) * var(--gallery-gap)) / var(--community-cards-per-view)); }
 .lifestyle-card { flex: 0 0 clamp(235px, 27vw, 370px); min-width: 0; overflow: hidden; scroll-snap-align: start; border-radius: 16px; background: #352b21; }

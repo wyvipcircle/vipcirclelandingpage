@@ -2,52 +2,102 @@ export const lifestyleEditorial = {
   nightlife: {
     title: "Beach Club Access",
     description: "Oceanfront tables, unhurried afternoons, and evenings at Bali’s beach clubs.",
-    preview: ["Sunset Daybed", "An afternoon by the water, with time to stay for the sunset set."],
+    previewProviders: ["Tide House", "Solara Coast", "Afterglow Club"],
+    previewPackages: [
+      ["Oceanfront Daybed", "A reserved daybed with pool access for a slow afternoon by the coast.", "poolside-morning.webp"],
+      ["Golden Hour Table", "A table for sunset drinks and small plates with a view of the coast.", "experience-sunset.webp"],
+      ["After Dark Lounge", "A reserved lounge for your group during the evening music set.", "lifestyle-club.webp"],
+    ],
   },
   spa: {
     title: "Spa & Rituals",
     description: "Balinese treatments and quiet spaces for a pause in the middle of your stay.",
-    preview: ["Balinese Reset", "A tailored massage and a quiet moment over herbal tea."],
+    previewProviders: ["Sora Rituals", "Stillwater Spa", "Maison Rasa"],
+    previewPackages: [
+      ["Balinese Reset", "A full-body Balinese massage followed by herbal tea.", "lifestyle-spa.webp"],
+      ["Rest & Restore", "A body polish and restorative massage with time to rest between treatments.", "experience-spa.webp"],
+      ["Ritual for Two", "A side-by-side massage for two in a private treatment room.", "spa-day.webp"],
+    ],
   },
   surf: {
     title: "Surf Sessions",
     description: "Time in the water with local instructors who know the breaks and read the tides.",
-    preview: ["First Waves", "A guided lesson with time for beach practice and coaching in the water."],
+    previewProviders: ["Southline Surf", "Reef & Rise", "Dawn Break"],
+    previewPackages: [
+      ["First Waves", "A beginner lesson with a board, beach practice, and in-water coaching.", "lifestyle-surf.webp"],
+      ["Break Reading", "A private session covering positioning, timing, and wave selection.", "surf-bali.webp"],
+      ["Surf & Review", "A guided session followed by a video review of your technique."],
+    ],
   },
   coworking: {
     title: "Island Workspaces",
     description: "Thoughtful places to take a call, settle into a project, or bring your team together.",
-    preview: ["Workday Pass", "A dedicated place to work for the day, with room for calls and breaks."],
+    previewProviders: ["Common Tide", "Palm Desk", "Studio Hours"],
+    previewPackages: [
+      ["Workday Pass", "A day at a shared workspace with Wi-Fi and a quiet spot for calls."],
+      ["Focus Studio", "A private room for calls, recording, or uninterrupted project time."],
+      ["Team Retreat", "A meeting space for a small team, with a break area and room to plan together."],
+    ],
   },
   dining: {
     title: "Private Dining",
     description: "Chef-led meals, intimate tables, and menus shaped around the people you’re sharing them with.",
-    preview: ["Dinner at the Villa", "A private chef prepares a seasonal menu for your table."],
+    previewProviders: ["Salt & Tamarind", "Table Sore", "Dapur Atelier"],
+    previewPackages: [
+      ["Dinner at the Villa", "A private chef prepares a seasonal menu at your villa.", "host-dinner.webp"],
+      ["Chef’s Tasting Table", "A multi-course menu built around local ingredients and the chef’s seasonal selections."],
+      ["A Table for the Occasion", "A shared menu and table setup for a celebration with your group.", "community-shared-table.webp"],
+    ],
   },
   photography: {
     title: "Photography & Film",
     description: "Work with local photographers and filmmakers to capture a stay, a celebration, or a story worth keeping.",
-    preview: ["The Bali Portrait Session", "A guided portrait session timed for softer light and quieter locations."],
+    previewProviders: ["Lightwell Studio", "Sore Stories", "Bali in Frame"],
+    previewPackages: [
+      ["The Bali Portrait Session", "A guided portrait session timed for softer light and a quieter setting."],
+      ["A Stay in Frames", "An editorial shoot focused on your villa, its details, and time spent there.", "villa-tour.webp"],
+      ["Celebration Film", "Short-form video coverage of a private gathering or special occasion.", "creator-friends.webp"],
+    ],
   },
   excursions: {
     title: "Island Excursions",
     description: "Spend a day on the water or inland, with time to linger at the stops that interest you.",
-    preview: ["A Day on the Water", "A coastal itinerary built around a swim, a slow lunch, and the return to shore."],
+    previewProviders: ["Blue Passage", "South Bay Charters", "Island Atlas"],
+    previewPackages: [
+      ["A Day on the Water", "A coastal itinerary with time to swim and stop for lunch."],
+      ["Reef & Cove", "A guided snorkeling outing with equipment and a route set around sea conditions."],
+      ["Sunset Passage", "A late-afternoon coastal trip planned around sunset.", "home-coast.webp"],
+    ],
   },
   tours: {
     title: "Private Tours & Guides",
     description: "See Bali through the eyes of a local guide, with an itinerary shaped around what you’re curious about.",
-    preview: ["Bali at First Light", "A guided morning route with a quiet viewpoint and a stop for breakfast."],
+    previewProviders: ["Field Notes Bali", "Teras Journeys", "Slow Road Bali"],
+    previewPackages: [
+      ["Bali at First Light", "A guided morning route with a viewpoint and a stop for breakfast.", "sunset.webp"],
+      ["Villages & Craft", "A private route through local villages with a visit to an artisan workshop."],
+      ["Bali by Design", "A guide builds a day around the places and stories your group wants to explore.", "bali-origins.webp"],
+    ],
   },
   yoga: {
     title: "Yoga & Mindful Movement",
     description: "Make time for guided practice, from a gentle morning flow to a private session at your villa.",
-    preview: ["Morning Flow at the Villa", "A private session paced around your group’s experience."],
+    previewProviders: ["Soma Practice", "Still Palm", "Sore Movement"],
+    previewPackages: [
+      ["Morning Flow at the Villa", "A private yoga session paced for your group and held at your stay."],
+      ["Restorative Practice", "A slow, prop-supported session with gentle postures and guided breathwork."],
+      ["Small Group Flow", "A studio session for your group with variations for different experience levels."],
+    ],
   },
   fitness: {
     title: "Fitness & Performance",
     description: "Train at local studios or work with a coach to keep your routine while you’re in Bali.",
-    preview: ["Personal Training Session", "One-on-one coaching focused on your goals and preferred training style."],
+    previewProviders: ["Forma Bali", "Tempo House", "Stronger Studio"],
+    previewPackages: [
+      ["Personal Training", "One-on-one coaching with a session built around how you like to train."],
+      ["Strength for Two", "A coached strength session for two, with loads adjusted to each person."],
+      ["Mobility & Recovery", "Guided mobility work and a recovery routine you can take back to your stay."],
+    ],
   },
 };
 
