@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Arrow } from "../../interactions";
 import { StayIcon } from "../../stay-icon";
 import { requestStay } from "../booking-action";
@@ -26,6 +26,19 @@ export function BookingForm({ id, name, today, units, activities, points, approx
   const [result, setResult] = useState(null);
   const busy = useRef(false);
   const checkout = useRef(null);
+  const activityList = useRef(null);
+  const selectMapPin = useCallback((id) => {
+    setActive(id);
+    const list = activityList.current;
+    if (!list || list.scrollHeight <= list.clientHeight) return;
+    const card = list.querySelector(`[data-activity-id="${CSS.escape(id)}"]`);
+    if (!card) return;
+    const panel = list.getBoundingClientRect();
+    const item = card.getBoundingClientRect();
+    if (item.top < panel.top || item.bottom > panel.bottom) {
+      list.scrollTop += item.top - panel.top;
+    }
+  }, []);
   const unit = units.find((item) => item.id === unitId);
   const count = (unit ? 1 : 0) + activities.filter((item) => quantities[item.id]).length;
   const sampleTrip = unit?.preview || activities.some((item) => item.preview && quantities[item.id]);
@@ -106,18 +119,21 @@ export function BookingForm({ id, name, today, units, activities, points, approx
         <p className="eyebrow">VIP Lifestyle</p>
         <h2 id="local-experiences-title">Around your stay</h2>
         <p className="trip-body-copy">Explore the area and add experiences to your booking request.</p>
-        <div className="trip-explore">
-          <LifestyleMap points={points} active={active} onSelect={setActive} approximate={approximate} location={location} />
+        <div className="trip-explore" data-has-map={points.length > 0 || undefined}>
+          <LifestyleMap points={points} active={active} onSelect={selectMapPin} approximate={approximate} location={location} />
           {activities.length === 0 && <p className="trip-body-copy">Add-ons are coming soon for this property.</p>}
-          {activities.length > 0 && <div className="trip-activities">
-            {activities.map((item) => <article key={item.id} className="trip-activity" data-highlighted={active === item.id || undefined}>
+          {activities.length > 0 && <div className="trip-activities" ref={activityList} tabIndex={0} role="region" aria-label="Nearby activities">
+            {activities.map((item) => <article key={item.id} className="trip-activity" data-activity-id={item.id} data-highlighted={active === item.id || undefined}>
               {item.photo && <img src={item.photo} alt="" loading="lazy" />}
               <div className="trip-activity-copy">
                 <h3>{item.name}</h3>
-              {item.preview && <small className="trip-sample-label">Sample</small>}
+                {item.preview && <small className="trip-sample-label">Sample</small>}
                 {item.note && <p>{item.note}</p>}
                 {points.some((point) => point.id === item.id) && <a href="#experience-map" className="trip-map-link"
-                  onClick={() => setActive(item.id)}><StayIcon name="pin" /> Show on map</a>}
+                  onClick={(event) => {
+                    if (window.matchMedia("(min-width: 1200px)").matches) event.preventDefault();
+                    setActive(item.id);
+                  }}><StayIcon name="pin" /> Show on map</a>}
               </div>
               <div className="trip-activity-action">
                 <p>{item.rate || "Rate on request"}</p>

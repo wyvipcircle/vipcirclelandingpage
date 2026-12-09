@@ -94,6 +94,18 @@
 @media (min-width: 1200px) {
   .trip-explore { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .lifestyle-map { order: 1; }
+  .trip-explore[data-has-map] .trip-activities {
+    /* Let the map size the row, then scroll the activity cards within it. */
+    contain: size;
+    align-self: stretch;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #a99e85 transparent;
+    scrollbar-gutter: stable;
+    padding: 2px 4px 2px 2px;
+  }
+  .trip-explore[data-has-map] .trip-activities :focus-visible { outline-offset: -2px; }
 }
 @media (max-width: 900px) {
   .trip-planner { grid-template-columns: minmax(0, 1fr); }
