@@ -4,6 +4,7 @@ import { faqGroups, propertyQuestions, showcase } from "./content";
 import { connection } from "next/server";
 import { applyFaqContent, homepageHeroPhotos, onboarding } from "./cms/fields";
 import { getContent } from "./cms/store";
+import { IllustratedCard } from "./illustrated-card";
 import PartnerMarquee from "./partner-marquee";
 import { Arrow, FAQ, Gallery, SocialMarks } from "./interactions";
 import { Ecosystem, Heading, Hero, Join, PublicPage } from "./site";
@@ -56,11 +57,8 @@ export default async function HomePage() {
         </Heading>
         <Gallery className="audience-grid wide" label="Partnership options" mobileOnly>
           {[0, 1, 2].map((index) => (
-            <article key={index} className="audience-card">
-              <div className="audience-art"><img src={home[`audience${index}Illustration`]} alt="" loading="lazy" draggable={false} /></div>
-              <h3>{home[`audience${index}Title`]}</h3>
-              <p>{home[`audience${index}Copy`]}</p>
-            </article>
+            <IllustratedCard key={index} className="audience-card" image={home[`audience${index}Illustration`]}
+              title={home[`audience${index}Title`]} description={home[`audience${index}Copy`]} />
           ))}
         </Gallery>
       </section>

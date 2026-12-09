@@ -52,7 +52,7 @@ export default async function VipCommunityPage() {
 
       <ProgramAbout id="community-about-title" content={community} requirements={communityRequirements} />
 
-      <CommunityBenefits gatheringName={community.event1Name} gatheringPhoto={community.event1Photo} />
+      <CommunityBenefits />
 
       <section className="section community-showcase" aria-labelledby="community-creators-title">
         <div className="section-heading">
