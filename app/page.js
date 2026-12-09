@@ -102,7 +102,7 @@ export default async function HomePage() {
         <Heading id="lifestyle-title" label={home.experienceLabel} description={home.experienceDescription}>
           {home.experienceTitle} <em>{home.experienceAccent}</em>
         </Heading>
-        {experiences.length > 0 && <LifestyleCategoryCards cards={experiences} />}
+        {experiences.length > 0 && <LifestyleCategoryCards cards={experiences} slider />}
         <div className="center-action"><Link href="/vip-lifestyle#lifestyle-showcase" className="button button-primary">{home.experienceButton} <Arrow /></Link></div>
       </section>
 
