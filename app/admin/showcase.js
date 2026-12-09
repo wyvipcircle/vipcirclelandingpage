@@ -4,6 +4,7 @@ import { creatorPlatforms } from "../creator-socials";
 import { publishCard, removeCard } from "./actions";
 import { Icon } from "./dashboard-icons";
 import { AdminForm } from "./form";
+import { StayTripFields } from "./stay-trip-fields";
 import { VideoField } from "./video-field";
 
 const feedback = {
@@ -64,6 +65,7 @@ function CardForm({ section, revision, card, original }) {
                 inputMode={number ? "numeric" : undefined} pattern={number ? "[1-9][0-9]*" : undefined} />
             </label>
           ))}
+          <StayTripFields card={card} />
           <small>A nightly rate can be left empty to show “Rate on request”.</small>
           <CardImage name="logo" label="Property logo (optional)" source={card?.logo} original={original?.logo} removeLabel="Remove current logo" />
         </>

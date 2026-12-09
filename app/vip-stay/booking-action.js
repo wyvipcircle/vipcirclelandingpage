@@ -3,6 +3,7 @@
 import { submitApplication } from "../application-actions";
 import { readSection } from "../cms/store";
 import { baliToday } from "../r/stay-data";
+import { MAX_ADD_ON_QUANTITY, tripOptions } from "./trip";
 
 function validDate(value) {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -22,9 +23,25 @@ export async function requestStay(id, form) {
   if (!validDate(checkIn) || !validDate(checkOut) || checkIn < baliToday() || checkOut <= checkIn) {
     return { error: "Choose a valid check-in date and a later check-out date." };
   }
-  if (!Number.isInteger(guests) || guests < 1 || guests > (Number(property.guests) || 100)) {
+  const { units, activities } = tripOptions(property);
+  const unit = units.find(({ id }) => id === form.get("unit"));
+  if (!unit) return { error: "Select a current accommodation option." };
+  if (!Number.isInteger(guests) || guests < 1 || guests > (Number(unit.guests) || 100)) {
     return { error: "Choose a valid guest count for this property." };
   }
+  const addOns = [];
+  for (const item of activities) {
+    if (!form.has(item.id)) continue;
+    const quantity = Number(form.get(item.id));
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_ADD_ON_QUANTITY) {
+      return { error: "Choose a valid quantity for each add-on." };
+    }
+    addOns.push(`${quantity} × ${item.name}`);
+  }
+  if ([...form.keys()].some((key) => key.startsWith("activities-") && !activities.some(({ id }) => id === key))) {
+    return { error: "An add-on is no longer available. Refresh the property page and review your trip." };
+  }
+
   const application = new FormData();
   application.set("name", form.get("name") ?? "");
   application.set("email", form.get("email") ?? "");
@@ -34,6 +51,8 @@ export async function requestStay(id, form) {
     `Check-in: ${checkIn}`,
     `Check-out: ${checkOut}`,
     `Guests: ${guests}`,
+    `Stay option: ${unit.name}`,
+    ...(addOns.length ? ["VIP Lifestyle add-ons:", ...addOns] : []),
   ].join("\n"));
 
   const result = await submitApplication("stay", application);

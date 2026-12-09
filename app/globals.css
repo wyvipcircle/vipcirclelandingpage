@@ -301,34 +301,11 @@ section[id] { scroll-margin-top: 20px; }
 .listing-empty { margin: 22px 0; color: var(--muted); text-align: center; }
 .lifestyle-all { display: inline-block; margin-top: 15px; color: #ffdc77; text-decoration: underline; text-underline-offset: 4px; }
 
-.direct-stay-header { position: relative; min-height: 88px; margin: 14px auto 0; width: min(100% - 2 * var(--gutter), 1680px); border-radius: 20px; background: #221e17; color: #fff; }
-.direct-stay-header .header { inset-block-start: 14px; }
-.direct-stay { max-width: 1160px; margin-block: clamp(22px, 4vw, 48px) 30px; }
-.direct-stay-back { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; margin-bottom: 14px; color: var(--muted); font-size: .86rem; }
-.direct-stay-back:hover { text-decoration: underline; }
-.direct-stay-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; gap: clamp(24px, 4vw, 58px); }
-.direct-stay-property h1 { font-size: clamp(2rem, 5.5vw, 4.15rem); font-weight: 520; line-height: 1.08; letter-spacing: -.05em; overflow-wrap: anywhere; }
-.direct-stay-property .listing-location { margin-top: 10px; color: var(--muted); }
-.direct-stay-property img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px; margin-block: 18px 16px; }
-.direct-stay-property .listing-facts { color: var(--muted); }
-.direct-stay-rate { margin-top: 12px; font-size: .98rem; font-weight: 600; }
-.direct-booking { padding: clamp(16px, 3vw, 28px); border: 1px solid var(--line); border-radius: 18px; background: var(--cream); }
-.direct-booking h2 { font-size: 1.4rem; font-weight: 570; letter-spacing: -.03em; }
-.direct-booking p { margin-top: 8px; color: var(--muted); font-size: .9rem; line-height: 1.45; }
-.direct-booking form { display: grid; gap: 12px; margin-top: 16px; }
-.booking-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.direct-booking label { display: grid; min-width: 0; gap: 5px; font-size: .85rem; font-weight: 550; }
-.direct-booking input { width: 100%; min-width: 0; min-height: 44px; padding: 7px 8px; border: 1px solid #d9d2c4; border-radius: 8px; background: #fff; color: var(--ink); font-size: 1rem; }
-.direct-booking .form-error { color: #912b30; }
-.direct-booking .button { justify-content: space-between; }
 @media (max-width: 1000px) {
   .stay-listings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
   .browse-experiences { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .direct-stay-header { min-height: 66px; }
-  .direct-stay-header .header { inset-block-start: 10px; }
-  .direct-stay-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 540px) {
   .stay-listings { grid-template-columns: minmax(0, 1fr); }

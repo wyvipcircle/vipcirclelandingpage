@@ -5,6 +5,7 @@ import { dbConfigured, getDatabase } from "./db";
 import { defaultValues, homepageHeroPhotos, sectionFields } from "./fields";
 import { hasShowcase, readShowcaseCards } from "./showcase";
 import { countryName, stayFields } from "../vip-stay/listings";
+import { mapPoint, stayTrip, tripGroups } from "../vip-stay/trip";
 import { emailAddress } from "./auth";
 
 const maxFile = 4 * 1024 * 1024;
@@ -192,6 +193,68 @@ async function readCardUpload(form, key, label) {
   return makeWebp(file, label);
 }
 
+function tripText(form, key, max) {
+  const value = form.get(key);
+  if (typeof value !== "string" || value.trim().length > max) {
+    throw new CmsInputError("Check the property detail fields and their length limits.");
+  }
+  return value.trim();
+}
+
+async function readTripEdits(form) {
+  const coordinates = tripText(form, "trip-coordinates", 40);
+  if (coordinates && !mapPoint(coordinates)) throw new CmsInputError("Enter a valid latitude and longitude for the property.");
+  const edits = { coordinates, description: tripText(form, "trip-description", 1600) };
+  let uploadBytes = (form.get("photo")?.size ?? 0) + (form.get("logo")?.size ?? 0);
+
+  for (const { key, label, slots, fields } of tripGroups) {
+    edits[key] = [];
+    for (let index = 0; index < slots; index++) {
+      const prefix = `trip-${key}-${index}`;
+      if (form.get(`${prefix}-remove`) === "on") {
+        edits[key].push(null);
+        continue;
+      }
+      const item = Object.fromEntries(fields.map(([field, , max]) => [field, tripText(form, `${prefix}-${field}`, max)]));
+      if (item.coordinates && !mapPoint(item.coordinates)) throw new CmsInputError("Enter a valid latitude and longitude for the activity.");
+      if (item.guests && !/^[1-9][0-9]*$/.test(item.guests)) throw new CmsInputError("Enter a positive whole number for maximum guests.");
+      const photoKey = `${prefix}-photo`;
+      uploadBytes += form.get(photoKey)?.size ?? 0;
+      if (uploadBytes > maxBatch) throw new CmsInputError("Upload up to 8 MB per save. Publish large files separately.");
+      if (key !== "gallery" && !item.name && (Object.values(item).some(Boolean) || form.get(photoKey)?.size)) {
+        throw new CmsInputError(`Enter a name for each filled slot under ${label}.`);
+      }
+      const photo = await readCardUpload(form, photoKey, label);
+      edits[key].push({ ...item, photo });
+    }
+  }
+  return edits;
+}
+
+async function writeTrip(edits, previous, connection) {
+  const { description, coordinates } = edits;
+  const trip = { description, coordinates };
+  if (coordinates && coordinates === previous?.coordinates && previous.approximate) trip.approximate = true;
+  for (const { key } of tripGroups) {
+    trip[key] = [];
+    for (const [index, edit] of edits[key].entries()) {
+      const original = previous?.[key]?.[index];
+      if (!edit || (key !== "gallery" && !edit.name)) {
+        trip[key].push(null);
+        continue;
+      }
+      const { photo, ...details } = edit;
+      const path = photo ? await writeMedia(connection, photo) : original?.photo;
+      trip[key].push(key === "gallery" && !path ? null : {
+        ...details,
+        ...(path && { photo: path }),
+        ...(!photo && original?.illustrative && { illustrative: true }),
+      });
+    }
+  }
+  return trip;
+}
+
 export async function saveShowcaseCard(section, id, form, account) {
   if (!hasShowcase(section)) throw new CmsInputError("Choose a valid showcase.");
   const revision = formRevision(form);
@@ -239,6 +302,7 @@ export async function saveShowcaseCard(section, id, form, account) {
   if (isCommunity && (videoFile?.size ?? 0) + (photoFile?.size ?? 0) > maxBatch) {
     throw new CmsInputError("Upload up to 8 MB per save. Publish large files separately.");
   }
+  const tripEdits = isStay && form.get("trip-edit") === "1" ? await readTripEdits(form) : null;
   const video = await readVideoUpload(videoFile, "Creator video");
   const photo = await readCardUpload(form, "photo", "Card photo");
   const logo = isStay ? await readCardUpload(form, "logo", "Property logo") : null;
@@ -264,6 +328,8 @@ export async function saveShowcaseCard(section, id, form, account) {
         if (Object.hasOwn(stayDetails, key)) card[key] = stayDetails[key];
         else if (current?.[key] !== undefined) card[key] = current[key];
       }
+      if (tripEdits) card.trip = await writeTrip(tripEdits, current ? stayTrip(current) : null, connection);
+      else if (current?.trip) card.trip = current.trip;
       card.logo = logo ? await writeMedia(connection, logo)
         : form.get("logo-remove") === "on" ? ""
         : form.get("logo-restore") === "on" && original ? original.logo : current?.logo ?? "";
