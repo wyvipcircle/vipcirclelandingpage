@@ -260,10 +260,14 @@ export function Header({ current }) {
 const GALLERY_INTERVAL = 4500;
 const GALLERY_SCROLL_SPEED = 40;
 
+function galleryScale(gallery) {
+  return gallery.currentCSSZoom || (gallery.offsetWidth && gallery.getBoundingClientRect().width / gallery.offsetWidth) || 1;
+}
+
 function moveGallery(gallery, direction, behavior) {
   const card = gallery.firstElementChild;
   const gap = parseFloat(getComputedStyle(gallery).columnGap);
-  const step = card.getBoundingClientRect().width + gap;
+  const step = card.getBoundingClientRect().width / galleryScale(gallery) + gap;
   gallery.scrollBy({ left: direction * step, behavior });
 }
 
@@ -287,9 +291,10 @@ export function Gallery({ className, label, mobileOnly = false, continuous = fal
       const styles = getComputedStyle(gallery);
       const gap = parseFloat(styles.columnGap) || 0;
       const width = gallery.clientWidth - parseFloat(styles.paddingLeft) - parseFloat(styles.paddingRight);
-      const scrollable = first && last && (!mobileOnly || mobile.matches) && last.right - first.left > width + 1;
+      const scale = galleryScale(gallery);
+      const scrollable = first && last && (!mobileOnly || mobile.matches) && (last.right - first.left) / scale > width + 1;
       gallery.tabIndex = scrollable ? 0 : -1;
-      setCopyCount(!manual && scrollable && !motion.matches ? Math.min(cardCount, Math.ceil((width + gap) / (first.width + gap))) : 0);
+      setCopyCount(!manual && scrollable && !motion.matches ? Math.min(cardCount, Math.ceil((width + gap) / (first.width / scale + gap))) : 0);
     }
 
     measure();
@@ -362,7 +367,7 @@ export function Gallery({ className, label, mobileOnly = false, continuous = fal
         const gallery = event.currentTarget;
         const nextCopy = gallery.children[cardCount];
         if (!nextCopy || drag.current || nextCopy.offsetWidth === 0) return;
-        const loopStart = nextCopy.getBoundingClientRect().left - gallery.firstElementChild.getBoundingClientRect().left;
+        const loopStart = (nextCopy.getBoundingClientRect().left - gallery.firstElementChild.getBoundingClientRect().left) / galleryScale(gallery);
         // Both positions show the same cards, so the reset is invisible.
         if (gallery.scrollLeft >= loopStart - 1) {
           gallery.scrollTo({ left: Math.max(0, gallery.scrollLeft - loopStart), behavior: "instant" });
@@ -382,7 +387,7 @@ export function Gallery({ className, label, mobileOnly = false, continuous = fal
         if (!manual && event.target.closest("a, button")) return;
         const gallery = event.currentTarget;
         if (gallery.scrollWidth <= gallery.clientWidth) return;
-        drag.current = { id: event.pointerId, x: event.clientX, left: gallery.scrollLeft };
+        drag.current = { id: event.pointerId, x: event.clientX, left: gallery.scrollLeft, scale: galleryScale(gallery) };
         if (!manual) {
           gallery.setPointerCapture(event.pointerId);
           gallery.classList.add("is-dragging");
@@ -399,7 +404,7 @@ export function Gallery({ className, label, mobileOnly = false, continuous = fal
           gallery.setPointerCapture(event.pointerId);
           gallery.classList.add("is-dragging");
         }
-        gallery.scrollLeft = currentDrag.left + delta;
+        gallery.scrollLeft = currentDrag.left + delta / currentDrag.scale;
       }}
       onPointerLeave={(event) => {
         if (manual && !draggedLink.current) stopDrag(event);

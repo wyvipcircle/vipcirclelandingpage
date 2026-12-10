@@ -58,7 +58,8 @@ export function BookingForm({ id, today, units, activities, initial, points, app
     const panel = list.getBoundingClientRect();
     const item = card.getBoundingClientRect();
     if (item.top < panel.top || item.bottom > panel.bottom) {
-      list.scrollTop += item.top - panel.top;
+      const scale = list.currentCSSZoom || panel.height / list.offsetHeight;
+      list.scrollTop += (item.top - panel.top) / scale;
     }
   }, []);
   const unit = units.find((item) => item.id === unitId);

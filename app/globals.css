@@ -17,6 +17,9 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin: 0; background: #fff; color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+@media (min-width: 1024px) and (pointer: fine) {
+  body:not(:has(> .cms-shell)) { zoom: .9; }
+}
 h1, h2, h3, h4, p, ol, ul, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 a { color: inherit; text-decoration: none; }
