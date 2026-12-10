@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import { Arrow } from "../../interactions";
 import { StayIcon } from "../../stay-icon";
 import { bookingDate, bookingDateFormat, stayBookingHref } from "../booking-selection";
+import { linePrice, money, priceTotals } from "../pricing";
 import { MAX_ADD_ON_QUANTITY } from "../trip";
 import { LifestyleMap } from "./lifestyle-map";
 
@@ -26,7 +27,7 @@ function CheckoutItems({ unit, activities, quantities }) {
       <span>{unit.name}</span>
       <small>{unit.rate ? `${unit.rate} / night` : "Stay"}</small>
     </li>}
-    {activities.filter(({ id }) => quantities[id]).map(({ id, name, rate }) => (
+    {activities.map(({ id, name, rate }) => (
       <li key={id}>
         <span>{name} <small className="trip-summary-quantity">× {quantities[id]}</small></span>
         {rate && <small>{rate}</small>}
@@ -55,8 +56,12 @@ export function BookingForm({ id, today, units, activities, initial, points, app
     }
   }, []);
   const unit = units.find((item) => item.id === unitId);
-  const count = (unit ? 1 : 0) + activities.filter((item) => quantities[item.id]).length;
-  const maxGuests = Number(unit?.guests) || 100;
+  const selectedActivities = activities.filter((item) => quantities[item.id]);
+  const count = (unit ? 1 : 0) + selectedActivities.length;
+  const nights = checkIn && checkOut ? (bookingDate(checkOut) - bookingDate(checkIn)) / 86_400_000 : 0;
+  const prices = unit && nights > 0 ? [linePrice(unit.rate, nights), ...selectedActivities.map((item) => linePrice(item.rate, quantities[item.id]))] : [];
+  const totals = priceTotals(prices);
+  const guests = Math.min(Math.max(1, initial.guests ?? 2), Number(unit?.guests) || 100);
 
   function adjust(activity, change) {
     setQuantities((current) => ({
@@ -135,14 +140,14 @@ export function BookingForm({ id, today, units, activities, initial, points, app
 
     <aside className="trip-booking-rail" id="trip-cart" aria-labelledby="trip-cart-title">
       <div className="direct-booking">
-        <h2 id="trip-cart-title">Your trip</h2>
+        <h2 id="trip-cart-title">Booking summary</h2>
         <div aria-live="polite">
-          {count > 0 ? <CheckoutItems unit={unit} activities={activities} quantities={quantities} />
+          {count > 0 ? <CheckoutItems unit={unit} activities={selectedActivities} quantities={quantities} />
             : <p>Choose a stay to start your booking.</p>}
         </div>
         <form action={stayBookingHref(id)} method="get" onSubmit={review}>
             {unit && <input type="hidden" name="unit" value={unit.id} />}
-            {activities.filter(({ id }) => quantities[id]).map(({ id }) =>
+            {selectedActivities.map(({ id }) =>
               <input key={id} type="hidden" name={id} value={quantities[id]} />)}
             <div className="booking-dates">
               <BookingDate label="Check-in" name="checkIn" min={today} value={checkIn} onChange={(event) => {
@@ -154,7 +159,11 @@ export function BookingForm({ id, today, units, activities, initial, points, app
                 event.target.setCustomValidity("");
               }} />
             </div>
-            <label>Guests<input type="number" name="guests" min="1" max={maxGuests} key={maxGuests} defaultValue={Math.min(Math.max(1, initial.guests ?? 2), maxGuests)} required /></label>
+            <input type="hidden" name="guests" value={guests} />
+            {totals.size > 0 && <div className="trip-summary-total" aria-live="polite">
+              <span>{prices.some((price) => !price) ? "Estimated subtotal" : "Estimated total"}</span>
+              <strong>{[...totals].map(([currency, cents]) => money({ currency, cents })).join(" + ")}</strong>
+            </div>}
             <button className="button button-primary" type="submit" disabled={!unit}>Review booking <Arrow /></button>
             <p className="trip-payment-note">We’ll confirm availability and rates by email. No payment is due now.</p>
         </form>

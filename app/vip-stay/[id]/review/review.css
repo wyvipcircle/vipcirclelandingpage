@@ -14,7 +14,7 @@
 .review-property > img { width: clamp(84px, 13vw, 150px); aspect-ratio: 1.25; object-fit: cover; border-radius: 10px; }
 .review-property h3 { margin-block: 4px; font-size: clamp(1.25rem, 2.6vw, 1.85rem); font-weight: 570; letter-spacing: -.035em; }
 .review-property p, .review-section > p, .review-addons p { color: var(--muted); font-size: .88rem; line-height: 1.5; }
-.review-dates { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 18px 0 0; padding: 13px 0 0; border-top: 1px solid var(--line); }
+.review-dates { margin: 18px 0 0; padding: 13px 0 0; border-top: 1px solid var(--line); }
 .review-dates dt { color: var(--muted); font-size: .8rem; }
 .review-dates dd { margin: 4px 0 0; font-size: .9rem; font-weight: 570; }
 .review-addons li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
@@ -34,7 +34,7 @@
 .review-price-items li > span { flex-shrink: 0; text-align: right; }
 .review-total { font-size: 1rem; }
 .review-total > div { text-align: right; font-weight: 650; }
-.review-send { justify-content: space-between; min-height: 48px; width: 100%; margin: 13px 0 7px; border-radius: 8px; background: var(--ink); color: #fff; }
+.review-send { justify-content: center; min-height: 48px; width: 100%; margin: 13px 0 7px; background: var(--ink); color: #fff; }
 .review-send:hover { background: #302b21; }
 @media (max-width: 850px) {
   .review-layout { grid-template-columns: minmax(0, 1fr); }

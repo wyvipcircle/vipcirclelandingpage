@@ -17,7 +17,7 @@
 .stay-nav { display: flex; align-items: center; gap: clamp(15px, 2.5vw, 34px); }
 .stay-nav a, .stay-footer nav a { color: var(--stay-muted); font-size: .82rem; font-weight: 560; }
 .stay-nav a:hover, .stay-footer nav a:hover { color: var(--stay-text); text-decoration: underline; text-underline-offset: 4px; }
-.stay-top-action { grid-column: 3; justify-self: end; display: inline-flex; align-items: center; gap: 9px; color: var(--stay-text); background: var(--stay-gold); border-radius: 6px; padding: 10px 13px; font-size: .82rem; font-weight: 700; white-space: nowrap; }
+.stay-top-action { grid-column: 3; justify-self: end; display: inline-flex; align-items: center; gap: 9px; color: var(--stay-text); background: var(--stay-gold); border-radius: var(--button-radius); padding: 10px 13px; font-size: .82rem; font-weight: 700; white-space: nowrap; }
 .stay-top-action:hover, .stay-cta:hover:not(:disabled) { background: #ffd547; }
 .stay-main { padding-block: clamp(28px, 4.4vw, 56px) 48px; }
 .stay-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 23px; }
@@ -42,7 +42,7 @@
 .stay-gallery-1 { grid-template-columns: 1fr; grid-template-rows: 1fr; height: clamp(250px, 38vw, 445px); }
 .stay-gallery-2 .stay-photo-tile:first-child, .stay-gallery-1 .stay-photo-tile:first-child { grid-row: auto; }
 .stay-photo-more { position: absolute; inset: 0; display: grid; place-items: center; background: #19171383; color: white; font-size: clamp(1.2rem, 3vw, 2rem); font-weight: 630; }
-.stay-gallery-button { position: absolute; left: 14px; bottom: 14px; display: inline-flex; align-items: center; gap: 7px; z-index: 1; padding: 8px 10px; background: white; color: var(--stay-text); border: 1px solid #00000012; border-radius: 6px; font-size: .76rem; font-weight: 650; box-shadow: 0 2px 9px #0002; }
+.stay-gallery-button { position: absolute; left: 14px; bottom: 14px; display: inline-flex; align-items: center; gap: 7px; z-index: 1; padding: 8px 10px; background: white; color: var(--stay-text); border: 1px solid #00000012; border-radius: var(--button-radius); font-size: .76rem; font-weight: 650; box-shadow: 0 2px 9px #0002; }
 .stay-gallery-button svg { width: 14px; height: 14px; }
 .stay-gallery-button:hover { background: var(--stay-cream); }
 .stay-photo-dialog { width: min(940px, calc(100% - 24px)); max-height: 91dvh; padding: 13px; color: var(--stay-text); border: 0; border-radius: 12px; }
@@ -78,7 +78,7 @@
 .stay-reserve label { gap: 4px; font-size: .75rem; font-weight: 650; min-width: 0; }
 .stay-reserve input { width: 100%; min-width: 0; min-height: 40px; font-size: .84rem; color: var(--stay-text); background: white; border: 1px solid var(--stay-line); padding: 6px 8px; border-radius: 6px; }
 .stay-date-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
-.stay-cta { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px; border: 0; border-radius: 6px; color: var(--stay-text); background: var(--stay-gold); font-weight: 700; font-size: .84rem; }
+.stay-cta { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 12px; border: 0; border-radius: var(--button-radius); color: var(--stay-text); background: var(--stay-gold); font-weight: 700; font-size: .84rem; }
 .stay-cta:disabled { opacity: .65; cursor: wait; }
 .stay-reserve .stay-reserve-note { font-size: .73rem; }
 .stay-reserve .stay-error { color: #9e342b; }
@@ -132,7 +132,7 @@
   .stay-facts, .stay-amenities { grid-template-columns: 1fr; }
 }
 
-.stay-whatsapp-action { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:11px 12px; border:1px solid var(--stay-line); border-radius:6px; background:#fff; color:var(--stay-text); font-size:.84rem; font-weight:700; }
+.stay-whatsapp-action { display:flex; align-items:center; justify-content:center; gap:8px; padding:11px 12px; border:1px solid var(--stay-line); border-radius:6px; background:#fff; color:var(--stay-text); font-size:.84rem; font-weight:700; }
 .stay-whatsapp-action:hover { background:var(--stay-cream); }
 .stay-booking-dialog { width:min(430px,calc(100% - 32px)); max-height:calc(100dvh - 32px); color:var(--stay-text); background:#fff; padding:20px; border:1px solid var(--stay-line); border-radius:12px; }
 .stay-booking-dialog::backdrop { background:#15141085; }

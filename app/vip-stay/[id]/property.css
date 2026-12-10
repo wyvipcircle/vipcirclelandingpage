@@ -14,7 +14,7 @@
 .property-gallery-photo { position: relative; padding: 0; min-width: 0; min-height: 0; border: 0; background: var(--wash); overflow: hidden; }
 .property-gallery-photo:focus-visible { z-index: 1; outline-offset: -6px; }
 .property-gallery-photo img { width: 100%; height: 100%; object-fit: cover; }
-.property-gallery-open { position: absolute; z-index: 1; right: 14px; bottom: 14px; display: inline-flex; gap: 8px; align-items: center; min-height: 44px; padding-inline: 13px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-size: .82rem; font-weight: 600; }
+.property-gallery-open { position: absolute; z-index: 1; right: 14px; bottom: 14px; display: inline-flex; gap: 8px; align-items: center; min-height: 44px; padding-inline: 13px; border: 1px solid var(--line); border-radius: var(--button-radius); background: #fff; font-size: .82rem; font-weight: 600; }
 .property-gallery-dialog { width: min(100% - 24px, 640px); max-height: calc(100dvh - 30px); border: 0; padding: 0; border-radius: 19px; color: var(--ink); }
 .property-gallery-dialog { width: min(100% - 24px, 1020px); padding: 14px; background: #fff; }
 .property-gallery-dialog::backdrop { background: #17140bc4; }
@@ -50,9 +50,9 @@
 .trip-capacity, .trip-map-link { display: inline-flex; align-items: center; gap: 5px; }
 .trip-map-link { min-height: 34px; font-size: .74rem; color: #6d5100; text-decoration: underline; text-underline-offset: 2px; }
 .trip-activity[data-highlighted] { border-color: #cfa954; background: #fffaf0; }
-.trip-select { display: inline-flex; justify-content: center; align-items: center; gap: 5px; min-height: 40px; padding: 5px 12px; border: 1px solid #d2bd7f; border-radius: 9px; background: #fffdf7; font-size: .8rem; font-weight: 600; }
+.trip-select { display: inline-flex; justify-content: center; align-items: center; gap: 5px; min-height: 40px; padding: 5px 12px; border: 1px solid #d2bd7f; border-radius: var(--button-radius); background: #fffdf7; font-size: .8rem; font-weight: 600; }
 .trip-select[aria-pressed="true"], .trip-select:hover { background: #ffebae; }
-.trip-stepper { min-height: 40px; display: flex; align-items: center; gap: 6px; border: 1px solid #d9d2c4; border-radius: 9px; font-size: .83rem; }
+.trip-stepper { min-height: 40px; display: flex; align-items: center; gap: 6px; border: 1px solid #d9d2c4; border-radius: var(--button-radius); font-size: .83rem; }
 .trip-stepper button { min-width: 33px; min-height: 38px; border: 0; border-radius: 8px; background: transparent; }
 .trip-stepper button:disabled { opacity: .4; cursor: default; }
 .trip-stepper button:hover:enabled { background: var(--cream); }
@@ -72,7 +72,7 @@
 .trip-pin svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
 
 .trip-booking-rail { position: sticky; top: 16px; scroll-margin-top: 16px; }
-.direct-booking { position: relative; padding: clamp(15px, 2vw, 24px); border: 1px solid #e9dec1; border-radius: 18px; background: #fcf8ed; }
+.direct-booking { position: relative; padding: clamp(15px, 2vw, 24px); border: 1px solid var(--line); border-top: 3px solid var(--gold); border-radius: 12px; background: #fff; }
 .direct-booking h2 { font-size: 1.6rem; font-weight: 570; letter-spacing: -.04em; }
 .direct-booking p { margin-top: 7px; color: var(--muted); font-size: .86rem; line-height: 1.4; }
 .direct-booking form { display: grid; gap: 10px; margin-top: 14px; }
@@ -88,17 +88,19 @@
 .direct-booking .booking-date-control input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
 .booking-date-control input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; cursor: pointer; }
 .direct-booking .form-error { color: #912b30; }
-.direct-booking .button { justify-content: space-between; }
+.direct-booking .button { width: 100%; }
 .direct-booking button:disabled { opacity: .65; cursor: default; }
-.trip-summary-items { display: grid; max-height: min(28vh, 240px); overflow: auto; margin-top: 10px; border-block: 1px solid #e9dec1; }
+.trip-summary-items { display: grid; max-height: min(28vh, 240px); overflow: auto; margin-top: 10px; border-block: 1px solid var(--line); }
 .trip-summary-items li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 44%); align-items: start; gap: 8px; padding: 8px 0; font-size: .86rem; line-height: 1.35; overflow-wrap: anywhere; }
-.trip-summary-items li + li { border-top: 1px solid #e9dec180; }
-.trip-summary-items small { color: var(--muted); font-size: .76rem; text-align: right; }
+.trip-summary-items li + li { border-top: 1px solid var(--line); }
+.trip-summary-items small { color: var(--muted); font-size: .76rem; font-weight: 560; text-align: right; }
 .trip-summary-quantity { margin-inline-start: .25em; white-space: nowrap; }
 @media (max-width: 360px) {
   .booking-date-control { font-size: .8rem; }
 }
-.direct-booking .trip-payment-note { margin: 0; font-size: .77rem; }
+.trip-summary-total { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 12px 0 4px; border-top: 1px solid var(--line); font-size: .84rem; }
+.trip-summary-total strong { color: var(--ink); text-align: right; font-size: 1.03rem; }
+.direct-booking .trip-payment-note { margin: 0; font-size: .77rem; text-align: center; }
 .trip-mobile-cart { display: none; }
 
 @media (min-width: 1200px) {
@@ -120,7 +122,7 @@
 @media (max-width: 900px) {
   .trip-planner { grid-template-columns: minmax(0, 1fr); }
   .trip-booking-rail { position: static; }
-  .trip-mobile-cart { position: fixed; z-index: 4; right: var(--gutter); bottom: max(10px, env(safe-area-inset-bottom)); left: var(--gutter); display: flex; justify-content: space-between; align-items: center; gap: 6px; min-height: 48px; padding-inline: 14px; border-radius: 12px; background: #211d14; color: white; font-size: .85rem; box-shadow: 0 4px 18px #211d1466; }
+  .trip-mobile-cart { position: fixed; z-index: 4; right: var(--gutter); bottom: max(10px, env(safe-area-inset-bottom)); left: var(--gutter); display: flex; justify-content: space-between; align-items: center; gap: 6px; min-height: 48px; padding-inline: 14px; border-radius: var(--button-radius); background: #211d14; color: white; font-size: .85rem; box-shadow: 0 4px 18px #211d1466; }
   .trip-mobile-cart span { display: flex; align-items: center; gap: 6px; color: #ffdf75; }
   .direct-stay { padding-bottom: 42px; }
 }

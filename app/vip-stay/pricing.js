@@ -31,3 +31,23 @@ export function withActivityDisplayRate(item) {
   const rate = presentationActivityRates.get(item.name);
   return { ...item, rate: rate || "", presentationRate: Boolean(rate) };
 }
+
+export function linePrice(rate, quantity) {
+  const match = rate?.trim().match(/^([A-Z]{3})\s+((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?)(?:\s*\/\s*\w[\w -]*)?$/);
+  if (!match) return null;
+  const [, currency, amount] = match;
+  const cents = Math.round(Number(amount.replaceAll(",", "")) * 100) * quantity;
+  return Number.isSafeInteger(cents) ? { currency, cents } : null;
+}
+
+export function money({ currency, cents }) {
+  return `${currency} ${new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(cents / 100)}`;
+}
+
+export function priceTotals(prices) {
+  const totals = new Map();
+  for (const price of prices) {
+    if (price) totals.set(price.currency, (totals.get(price.currency) ?? 0) + price.cents);
+  }
+  return totals;
+}

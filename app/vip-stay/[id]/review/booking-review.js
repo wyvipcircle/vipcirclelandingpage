@@ -5,21 +5,10 @@ import { useRef, useState } from "react";
 import { StayIcon } from "../../../stay-icon";
 import { requestStay } from "../../booking-action";
 import { bookingDate, bookingDateFormat, stayBookingHref } from "../../booking-selection";
+import { linePrice, money, priceTotals } from "../../pricing";
 import { MAX_ADD_ON_QUANTITY } from "../../trip";
 import { PaymentDialog } from "./payment-dialog";
 import { BookingAttribution, CheckInChoice } from "./review-options";
-
-function linePrice(rate, quantity) {
-  const match = rate?.trim().match(/^([A-Z]{3})\s+((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?)(?:\s*\/\s*\w[\w -]*)?$/);
-  if (!match) return null;
-  const [, currency, amount] = match;
-  const cents = Math.round(Number(amount.replaceAll(",", "")) * 100) * quantity;
-  return Number.isSafeInteger(cents) ? { currency, cents } : null;
-}
-
-function money({ currency, cents }) {
-  return `${currency} ${new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(cents / 100)}`;
-}
 
 export function BookingReview({ id, name, place, photo, unit, activities, selection, creators }) {
   const [quantities, setQuantities] = useState(selection.quantities);
@@ -37,10 +26,7 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
       id: item.id, name: item.name, detail: item.rate ? `${quantities[item.id]} × ${item.rate}` : `Quantity: ${quantities[item.id]}`, price: linePrice(item.rate, quantities[item.id]),
     })),
   ];
-  const totals = new Map();
-  for (const { price } of lineItems) {
-    if (price) totals.set(price.currency, (totals.get(price.currency) ?? 0) + price.cents);
-  }
+  const totals = priceTotals(lineItems.map(({ price }) => price));
   const hasUnpricedItems = lineItems.some(({ price }) => !price);
   const amount = [...totals].map(([currency, cents]) => money({ currency, cents })).join(" + ");
   const editHref = stayBookingHref(id, { ...selection, quantities });
@@ -102,7 +88,6 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
           <dl className="review-dates">
             <div><dt>Check-in</dt><dd>{bookingDateFormat.format(bookingDate(selection.checkIn))}</dd></div>
             <div><dt>Check-out</dt><dd>{bookingDateFormat.format(bookingDate(selection.checkOut))}</dd></div>
-            <div><dt>Guests</dt><dd>{selection.guests}</dd></div>
           </dl>
         </section>
 
