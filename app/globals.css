@@ -182,7 +182,7 @@ section[id] { scroll-margin-top: 20px; }
 .world-score { top: 28%; left: 0; }
 .world-top { display: flex; gap: 7px; align-items: center; margin-bottom: 17px; }
 .world-icon { display: grid; place-items: center; width: clamp(31px, 3.35vw, 48px); aspect-ratio: 1; border-radius: 50%; color: var(--ink); background: var(--gold); margin-right: auto; flex: none; }
-.world-icon svg { width: 51%; }
+.world-icon svg { width: 66%; }
 .soon { display: inline-block; border: 1px solid currentColor; border-radius: 100px; padding: 3px 6px; color: var(--gold); font-size: .58rem; letter-spacing: .04em; line-height: 1; font-weight: 650; text-transform: uppercase; white-space: nowrap; }
 .world-open { display: grid; place-items: center; width: 29px; aspect-ratio: 1; flex: none; margin-inline-start: auto; border: 1px solid #ffce575c; border-radius: 50%; color: var(--gold); }
 .world-open svg { width: 17px; }

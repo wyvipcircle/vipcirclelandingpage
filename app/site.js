@@ -68,12 +68,34 @@ export function ProgramAbout({ id, content, requirements }) {
   );
 }
 
-const icons = {
-  community: "M8 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm8 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM4 17c1-2 2-3 4-3s3 1 4 3c1-2 2-3 4-3s3 1 4 3",
-  stay: "m4 11 8-7 8 7M6 10v9h12v-9m-8 9v-5h4v5",
-  lifestyle: "M12 3c.9 5 3.1 7.1 8 9-4.9 1.9-7.1 4-8 9-.9-5-3.1-7.1-8-9 4.9-1.9 7.1-4 8-9Z",
-  pass: "M4 8h16v3a1 1 0 0 0 0 2v3H4v-3a1 1 0 0 0 0-2Zm8 2v4",
-  score: "m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6-5.4-2.9-5.4 2.9 1-6L3.2 9.4l6.1-.9Z",
+const worldIcons = {
+  community: <>
+    <path d="M11 7a10.25 10.25 0 0 1 14 5M26 17a10.25 10.25 0 0 1-11 9M10 24A10.25 10.25 0 0 1 6 12" />
+    <path d="M10 15c2.4-2.9 5-2.8 7.2.6s4.6 3.5 7.2.6" />
+    <circle cx="8" cy="8.5" r="1.65" fill="currentColor" stroke="none" />
+    <circle cx="26" cy="14.5" r="1.65" fill="currentColor" stroke="none" />
+    <circle cx="12.5" cy="25.5" r="1.65" fill="currentColor" stroke="none" />
+  </>,
+  stay: <>
+    <path d="M6 20V15C6 9.3 10.6 5.5 16 4c5.4 1.5 10 5.3 10 11v5M12 20v-5a4 4 0 0 1 8 0v5" />
+    <path d="M4 23h24M10 27h12" />
+    <circle cx="16" cy="16.5" r="1.2" fill="currentColor" stroke="none" />
+  </>,
+  lifestyle: <>
+    <path d="M16 25c-5.3-3.1-8.8-7.8-8.8-14 4.2.7 7.1 3 8.8 6.1 1.7-3.1 4.6-5.4 8.8-6.1 0 6.2-3.5 10.9-8.8 14Z" />
+    <path d="M16 25C10 25 6 22.6 4.5 18.1M16 25c6 0 10-2.4 11.5-6.9" />
+    <circle cx="16" cy="7" r="2" fill="currentColor" stroke="none" />
+  </>,
+  pass: <>
+    <path d="M6 7h20v5a4 4 0 1 0 0 8v5H6v-5a4 4 0 1 0 0-8V7Z" />
+    <path d="M14 22c1.8-2.3 2.8-5.8 2.8-9M12.3 19.1a4.7 4.7 0 1 1 8.3-2.9" />
+    <circle cx="17" cy="12" r="1.2" fill="currentColor" stroke="none" />
+  </>,
+  score: <>
+    <path d="M25.5 17A10 10 0 1 1 22 8.5M11 21v-3m5 3v-6m5 6v-9" />
+    <path d="M9 24.5c4-1 8.8-3.5 14.2-8.4 3.2-2.9 4.5-5 3.3-6.2" />
+    <circle cx="26.6" cy="9.3" r="1.7" fill="currentColor" stroke="none" />
+  </>,
 };
 
 export function Ecosystem() {
@@ -86,7 +108,10 @@ export function Ecosystem() {
           aria-label={`Explore VIP ${name}${soon ? " (Coming soon)" : ""}`}>
           <div className="world-top">
             <span className="world-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icons[icon]} /></svg>
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.85"
+                strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                {worldIcons[icon]}
+              </svg>
             </span>
             {soon && <span className="soon">Coming soon</span>}
             <span className="world-open" aria-hidden="true">
