@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import "leaflet/dist/leaflet.css";
 import { getContent } from "../../cms/store";
@@ -34,7 +33,6 @@ export default async function DirectStayPage({ params, searchParams }) {
   if (!stay) notFound();
   const { id, name, photo, country, location } = stay;
   const place = location || countryName(country);
-  const back = country ? `/vip-stay?country=${country.toLowerCase()}#stay-showcase` : "/vip-stay#stay-showcase";
   const trip = stayTrip(stay);
   const preview = propertyPreview(stay);
   const nightlyRate = startingStayRate(stay);
@@ -57,7 +55,6 @@ export default async function DirectStayPage({ params, searchParams }) {
     <PublicPage>
       <div className="direct-stay-header"><Header current="/vip-stay" /></div>
       <article className="direct-stay wide">
-        <Link className="direct-stay-back" href={back}><StayIcon name="left" /> Browse stays</Link>
         <PropertyGallery photos={photos} name={name} />
         <BookingForm key={id} id={id} today={baliToday()} units={units} activities={activities} initial={initial}
           points={points} approximate={trip.approximate} location={place ? `${name}, ${place}` : null}>

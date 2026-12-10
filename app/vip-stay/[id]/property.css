@@ -2,8 +2,6 @@
 .direct-stay-header .header { inset-block-start: 14px; }
 .direct-stay-header :focus-visible { outline-color: var(--gold); }
 .direct-stay { max-width: 1380px; margin-block: clamp(16px, 3vw, 34px) 42px; }
-.direct-stay-back { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; margin-bottom: 12px; color: var(--muted); font-size: .86rem; }
-.direct-stay-back:hover { text-decoration: underline; }
 
 .property-gallery-grid { position: relative; isolation: isolate; display: grid; gap: 7px; overflow: hidden; border-radius: clamp(16px, 2vw, 28px); height: clamp(270px, 45vw, 560px); }
 .property-gallery-grid.photos-2 { grid-template-columns: 2fr 1fr; }
@@ -31,7 +29,7 @@
 .trip-body-copy { max-width: 66ch; margin-top: 12px; color: var(--muted); font-size: .95rem; line-height: 1.55; white-space: pre-line; }
 .property-about .listing-facts { margin-top: 14px; font-size: .9rem; gap: 10px 19px; }
 .property-amenities { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 195px), 1fr)); gap: 12px; margin-top: 14px; }
-.property-amenity { display: grid; align-items: end; width: 100%; min-width: 0; min-height: 145px; aspect-ratio: 4 / 3; padding: clamp(12px, 1.5vw, 20px); border-radius: 16px; }
+.property-amenity { display: grid; align-items: end; width: 100%; min-width: 0; min-height: 165px; aspect-ratio: 4 / 5; padding: clamp(12px, 1.5vw, 20px); border-radius: 16px; }
 .property-amenity::after { background: linear-gradient(180deg, transparent 38%, rgb(0 0 0 / .52) 72%, rgb(0 0 0 / .88)); }
 .property-amenity h3 { font-size: clamp(1rem, 1.45vw, 1.2rem); font-weight: 580; line-height: 1.2; overflow-wrap: anywhere; }
 .trip-unit h3, .trip-activity h3 { font-size: 1rem; font-weight: 610; letter-spacing: -.02em; overflow-wrap: anywhere; }
