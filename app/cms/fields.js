@@ -40,9 +40,9 @@ const faqCopy = [
 ];
 
 const audiences = [
-  ["For Villas & Hotels", "partnership-stays.webp", "Turn influencer exposure into measurable bookings, reach new audiences, and reduce reliance on traditional ads."],
-  ["For Influencers", "partnership-creators.webp", "Turn your audience into an ongoing business. Earn commissions from eligible villa bookings, local experiences, and services."],
-  ["For Local Vendors", "partnership-coastal-vendors.webp", "Connect with travelers already planning their trips, from massages and private dining to surf lessons and airport transfers."],
+  ["For Villas & Hotels", "villa-palem.webp", "Turn influencer exposure into measurable bookings, reach new audiences, and reduce reliance on traditional ads."],
+  ["For Influencers", "creator-friends.webp", "Turn your audience into an ongoing business. Earn commissions from eligible villa bookings, local experiences, and services."],
+  ["For Local Vendors", "surf-bali.webp", "Connect with travelers already planning their trips, from massages and private dining to surf lessons and airport transfers."],
 ];
 
 export const onboarding = [
@@ -83,7 +83,7 @@ const home = [
   ...audiences.map(([title, file, copy], index) => group(title, {
     [`audience${index}Title`]: text("Card title", title),
     [`audience${index}Copy`]: long("Card description", copy),
-    [`audience${index}Illustration`]: image("Card illustration", file),
+    [`audience${index}Image`]: image("Card photo", file),
   })),
   group("VIP Stay destinations", heading("stay", "VIP Stay", "Find your next", "stay.",
     "Explore villas, boutique hotels, and resorts by destination.")),

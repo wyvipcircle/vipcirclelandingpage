@@ -5,7 +5,6 @@ import { connection } from "next/server";
 import { applyFaqContent, homepageHeroPhotos, onboarding } from "./cms/fields";
 import { getContent } from "./cms/store";
 import { EditorialSlide } from "./editorial-slide";
-import { IllustratedCard } from "./illustrated-card";
 import PartnerMarquee from "./partner-marquee";
 import { Arrow, FAQ, Gallery } from "./interactions";
 import { LifestyleCategoryCards } from "./vip-lifestyle/category-cards";
@@ -68,12 +67,17 @@ export default async function HomePage() {
           description={home.audienceDescription}>
           {home.audienceTitle} <em>{home.audienceAccent}</em> {home.audienceTail}
         </Heading>
-        <div className="illustrated-grid wide">
+        <Gallery className="audience-grid wide" label="Partnership options" mobileOnly manual>
           {[0, 1, 2].map((index) => (
-            <IllustratedCard key={index} image={home[`audience${index}Illustration`]}
-              title={home[`audience${index}Title`]} description={home[`audience${index}Copy`]} />
+            <article className="audience-card photo-card" key={index}>
+              <img src={home[`audience${index}Image`]} alt="" loading="lazy" />
+              <div className="audience-card-copy">
+                <h3>{home[`audience${index}Title`]}</h3>
+                <p>{home[`audience${index}Copy`]}</p>
+              </div>
+            </article>
           ))}
-        </div>
+        </Gallery>
       </section>
 
       {destinations.length > 0 && <section className="section" id="destinations" aria-labelledby="destinations-title">
