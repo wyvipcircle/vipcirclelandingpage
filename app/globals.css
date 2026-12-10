@@ -114,7 +114,7 @@ section[id] { scroll-margin-top: 20px; }
 .hero-home .hero-actions .button { font-size: .84375rem; text-shadow: none; }
 .hero-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 16px; margin-top: 30px; }
 .eyebrow { color: #765900; text-transform: uppercase; font-size: .75rem; font-weight: 700; letter-spacing: .12em; line-height: 1.5; }
-.partners { width: min(100% - 2 * var(--gutter), 1680px); margin: 6px auto 0; border-radius: clamp(13px, 1.75vw, 25px); background: #f1efeb; text-align: center; }
+.partners { width: min(100% - 2 * var(--gutter), 1680px); margin: 6px auto 0; text-align: center; }
 .partner-strip {
   --logo-slot: clamp(128px, 17vw, 250px);
   --logo-height: 42px;
