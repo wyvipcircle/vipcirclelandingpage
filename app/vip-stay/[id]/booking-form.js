@@ -165,7 +165,6 @@ export function BookingForm({ id, today, units, activities, initial, points, app
               <strong>{[...totals].map(([currency, cents]) => money({ currency, cents })).join(" + ")}</strong>
             </div>}
             <button className="button button-primary" type="submit" disabled={!unit}>Review booking <Arrow /></button>
-            <p className="trip-payment-note">We’ll confirm availability and rates by email. No payment is due now.</p>
         </form>
       </div>
     </aside>
