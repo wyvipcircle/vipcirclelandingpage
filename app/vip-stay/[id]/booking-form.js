@@ -85,12 +85,11 @@ export function BookingForm({ id, today, units, activities, initial, points, app
             {item.photo && <img src={item.photo} alt="" loading="lazy" />}
             <div>
               <h3>{item.name}</h3>
-              {item.preview && <small className="trip-sample-label">Sample</small>}
               {item.note && <p>{item.note}</p>}
               {item.guests && <p className="trip-capacity"><StayIcon name="users" /> Up to {item.guests} guests</p>}
             </div>
             <div className="trip-unit-action">
-              <p>{item.rate ? <>From {item.rate} <small>/ night</small></> : "Rate on request"}</p>
+              {item.rate && <p>{item.rate} <small>/ night</small></p>}
               <button type="button" className="trip-select" aria-label={`Select ${item.name}`} aria-pressed={unitId === item.id}
                 onClick={() => setUnitId(unitId === item.id ? "" : item.id)}>
                 {unitId === item.id ? <><StayIcon name="check" /> Selected</> : "Select"}
@@ -112,7 +111,6 @@ export function BookingForm({ id, today, units, activities, initial, points, app
               {item.photo && <img src={item.photo} alt="" loading="lazy" />}
               <div className="trip-activity-copy">
                 <h3>{item.name}</h3>
-                {item.preview && <small className="trip-sample-label">Sample</small>}
                 {item.note && <p>{item.note}</p>}
                 {points.some((point) => point.id === item.id) && <a href="#experience-map" className="trip-map-link"
                   onClick={(event) => {
@@ -121,7 +119,7 @@ export function BookingForm({ id, today, units, activities, initial, points, app
                   }}><StayIcon name="pin" /> Show on map</a>}
               </div>
               <div className="trip-activity-action">
-                <p>{item.rate || "Rate on request"}</p>
+                {item.rate && <p>{item.rate}</p>}
                 {quantities[item.id] ? <div className="trip-stepper" role="group" aria-label={`Quantity for ${item.name}`}>
                   <button type="button" aria-label={`Remove one ${item.name}`} onClick={() => adjust(item.id, -1)}>−</button>
                   <span aria-live="polite">{quantities[item.id]}</span>

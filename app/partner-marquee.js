@@ -1,20 +1,23 @@
 import { brandSlots } from "./cms/fields";
 
 export default function PartnerMarquee({ content }) {
+  const brands = brandSlots.flatMap(({ style }, slot) => {
+    const name = content[`brand${slot}Name`];
+    if (!name || content[`brand${slot}Sample`]) return [];
+    return [{ name, style, image: content[`brand${slot}Image`] }];
+  });
+  if (!brands.length) return null;
+
+  const repeats = Math.ceil(7 / brands.length);
   function logoList() {
-    return brandSlots.map(({ style }, slot) => {
-      const name = content[`brand${slot}Name`];
-      const image = content[`brand${slot}Image`];
-      const sample = content[`brand${slot}Sample`];
-      return (
-        <li key={slot} className={sample || !image ? "partner-sample" : undefined}>
-          {image ? <img src={image} alt={name} loading="lazy" /> : (
-            <span className={`sample-wordmark sample-wordmark-${style || "serif"}`}>{name}</span>
-          )}
-          {sample && <small>Sample brand</small>}
-        </li>
-      );
-    });
+    return Array.from({ length: repeats }, (_, copy) => brands.map(({ name, image, style }, index) => (
+      <li key={`${copy}-${index}`} className={!image ? "partner-sample" : undefined}
+        aria-hidden={copy > 0 || undefined} data-partner-repeat={copy > 0 || undefined}>
+        {image ? <img src={image} alt={name} loading="lazy" /> : (
+          <span className={`sample-wordmark sample-wordmark-${style || "serif"}`}>{name}</span>
+        )}
+      </li>
+    )));
   }
 
   return (

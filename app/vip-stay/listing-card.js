@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { previewStartingRate } from "./property-preview";
+import { startingStayRate } from "./pricing";
 import { StayIcon } from "../stay-icon";
 import { stayTrip } from "./trip";
 
@@ -19,8 +19,8 @@ export function ListingFacts({ stay }) {
 }
 
 export function ListingCard({ stay }) {
-  const { id, photo, name, location, rate } = stay;
-  const sampleRate = rate ? "" : previewStartingRate(stay);
+  const { id, photo, name, location } = stay;
+  const rate = startingStayRate(stay);
   const { description } = stayTrip(stay);
   return (
     <article className="listing-card">
@@ -37,11 +37,7 @@ export function ListingCard({ stay }) {
         <h3>{name}</h3>
         {location && <p className="listing-location"><StayIcon name="pin" />{location}</p>}
         {description && <p className="listing-description">{description}</p>}
-        <p className="listing-rate">
-          {rate || sampleRate
-            ? <><small>{sampleRate ? "Sample from" : "From"}</small> {rate || sampleRate}<small> / night</small></>
-            : "Rate on request"}
-        </p>
+        {rate && <p className="listing-rate"><small>From</small> {rate}<small> / night</small></p>}
       </div>
     </article>
   );

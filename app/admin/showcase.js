@@ -74,7 +74,7 @@ function CardForm({ section, revision, card, original }) {
             </select>
             <small>
               When PMS is selected, the saved manual rates are the fallback until a partner integration is available.
-              Leave rates blank to show “Rate on request”.
+              Set a nightly rate to show pricing on the listing.
             </small>
           </label>
           <StayTripFields card={card} />

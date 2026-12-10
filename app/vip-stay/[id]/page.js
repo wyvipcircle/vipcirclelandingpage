@@ -9,7 +9,8 @@ import { StayIcon } from "../../stay-icon";
 import { bookingSelection } from "../booking-selection";
 import { ListingFacts } from "../listing-card";
 import { countryName } from "../listings";
-import { previewStartingRate, propertyPreview } from "../property-preview";
+import { startingStayRate } from "../pricing";
+import { propertyPreview } from "../property-preview";
 import { mapPoint, stayTrip, tripOptions } from "../trip";
 import { BookingForm } from "./booking-form";
 import { PropertyGallery } from "./property-gallery";
@@ -31,25 +32,25 @@ export async function generateMetadata({ params }) {
 export default async function DirectStayPage({ params, searchParams }) {
   const stay = await getStay((await params).id);
   if (!stay) notFound();
-  const { id, name, photo, country, location, rate: nightlyRate } = stay;
+  const { id, name, photo, country, location } = stay;
   const place = location || countryName(country);
   const back = country ? `/vip-stay?country=${country.toLowerCase()}#stay-showcase` : "/vip-stay#stay-showcase";
   const trip = stayTrip(stay);
   const preview = propertyPreview(stay);
-  const sampleRate = nightlyRate ? "" : previewStartingRate(stay);
+  const nightlyRate = startingStayRate(stay);
   const options = tripOptions(stay, trip);
   const units = [...options.units, ...(preview?.units ?? [])];
   const activities = [...options.activities, ...(preview?.activities ?? [])];
   const initial = bookingSelection(await searchParams, activities);
   const photos = [...new Map([
     ...(photo ? [[photo, { src: photo, alt: name }]] : []),
-    ...(preview?.gallery ?? []).map((item) => [item.photo, { src: item.photo, alt: `Illustrative photo: ${item.name}` }]),
+    ...(preview?.gallery ?? []).map((item) => [item.photo, { src: item.photo, alt: item.name }]),
     ...trip.gallery.filter((item) => item?.photo && item.photo !== photo).map((item) => [item.photo, { src: item.photo, alt: item.name || name }]),
   ]).values()];
   const amenities = [...trip.amenities.filter((item) => item?.name), ...(preview?.amenities ?? [])];
   const points = [{ id: "property", name, coordinates: trip.coordinates }, ...activities].flatMap((item) => {
     const position = mapPoint(item.coordinates);
-    return position ? [{ id: item.id, name: item.preview ? `${item.name} (preview location)` : item.name, position }] : [];
+    return position ? [{ id: item.id, name: item.name, position }] : [];
   });
 
   return (
@@ -57,7 +58,7 @@ export default async function DirectStayPage({ params, searchParams }) {
       <div className="direct-stay-header"><Header current="/vip-stay" /></div>
       <article className="direct-stay wide">
         <Link className="direct-stay-back" href={back}><StayIcon name="left" /> Browse stays</Link>
-        <PropertyGallery photos={photos} name={name} preview={preview?.gallery.length > 0} />
+        <PropertyGallery photos={photos} name={name} />
         <BookingForm key={id} id={id} today={baliToday()} units={units} activities={activities} initial={initial}
           points={points} approximate={trip.approximate} location={place ? `${name}, ${place}` : null}>
           <div className="property-intro">
@@ -65,15 +66,12 @@ export default async function DirectStayPage({ params, searchParams }) {
               <p className="eyebrow">VIP Stay</p>
               <h1>{name}</h1>
               {place && <p className="listing-location"><StayIcon name="pin" />{place}</p>}
-              {(nightlyRate || sampleRate) && <p className="property-nightly-rate">
-                <span>{sampleRate ? "Sample from" : "From"}</span> {nightlyRate || sampleRate} <span>/ night</span>
+              {nightlyRate && <p className="property-nightly-rate">
+                <span>From</span> {nightlyRate} <span>/ night</span>
               </p>}
             </div>
             <a className="button button-primary" href="#accommodation">Plan your stay <StayIcon name="arrow" /></a>
           </div>
-          {preview && <p className="property-preview-note">
-            Layout preview for Villa Palem. Extra gallery photos, facilities, rates, and map pins are illustrative. Sample options can be added to the cart for preview.
-          </p>}
           <section className="trip-section property-about" aria-labelledby="property-about-title">
             <h2 id="property-about-title">About the property</h2>
             {trip.description && <p className="trip-body-copy">{trip.description}</p>}
@@ -83,7 +81,7 @@ export default async function DirectStayPage({ params, searchParams }) {
             <h2 id="property-amenities-title">What you get</h2>
             <div className="property-amenities">
               {amenities.map((item, index) => <article key={index} className="property-amenity photo-card">
-                {(item.photo || photo) && <img src={item.photo || photo} alt={item.illustrative ? "Illustrative photo" : ""} loading="lazy" />}
+                {(item.photo || photo) && <img src={item.photo || photo} alt="" loading="lazy" />}
                 <h3>{item.name}</h3>
               </article>)}
             </div>

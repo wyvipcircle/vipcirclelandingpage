@@ -9,7 +9,7 @@ import { MAX_ADD_ON_QUANTITY, tripOptions } from "./trip";
 export async function requestStay(id, form) {
   if (typeof id !== "string" || !(form instanceof FormData)) return { error: "Choose a valid property." };
   if ([...form.keys()].some((key) => key.startsWith("preview-")) || String(form.get("unit")).startsWith("preview-")) {
-    return { error: "Sample options cannot be booked." };
+    return { error: "This selection is available in the presentation checkout only." };
   }
   const { cards } = await readSection("vip-stay");
   const property = cards.find((card) => card.id === id);

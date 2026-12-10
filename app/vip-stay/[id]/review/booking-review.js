@@ -6,6 +6,7 @@ import { StayIcon } from "../../../stay-icon";
 import { requestStay } from "../../booking-action";
 import { bookingDate, bookingDateFormat, stayBookingHref } from "../../booking-selection";
 import { MAX_ADD_ON_QUANTITY } from "../../trip";
+import { PaymentDialog } from "./payment-dialog";
 import { BookingAttribution, CheckInChoice } from "./review-options";
 
 function linePrice(rate, quantity) {
@@ -27,12 +28,13 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
   const [result, setResult] = useState(null);
   const busy = useRef(false);
   const selected = activities.filter((item) => quantities[item.id]);
-  const sample = unit.preview || selected.some((item) => item.preview);
+  const presentationOptions = unit.preview || selected.some((item) => item.preview);
+  const presentationRates = unit.presentationRate || selected.some((item) => item.presentationRate);
   const nights = (bookingDate(selection.checkOut) - bookingDate(selection.checkIn)) / 86_400_000;
   const lineItems = [
     { id: unit.id, name: unit.name, detail: `${nights} ${nights === 1 ? "night" : "nights"}${unit.rate ? ` × ${unit.rate}` : ""}`, price: linePrice(unit.rate, nights) },
     ...selected.map((item) => ({
-      id: item.id, name: item.name, detail: `${quantities[item.id]} × ${item.rate || "Rate on request"}`, price: linePrice(item.rate, quantities[item.id]),
+      id: item.id, name: item.name, detail: item.rate ? `${quantities[item.id]} × ${item.rate}` : `Quantity: ${quantities[item.id]}`, price: linePrice(item.rate, quantities[item.id]),
     })),
   ];
   const totals = new Map();
@@ -40,6 +42,7 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
     if (price) totals.set(price.currency, (totals.get(price.currency) ?? 0) + price.cents);
   }
   const hasUnpricedItems = lineItems.some(({ price }) => !price);
+  const amount = [...totals].map(([currency, cents]) => money({ currency, cents })).join(" + ");
   const editHref = stayBookingHref(id, { ...selection, quantities });
 
   function adjust(key, change) {
@@ -50,7 +53,7 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
 
   async function submit(event) {
     event.preventDefault();
-    if (sample || busy.current || result?.success) return;
+    if (presentationOptions || busy.current || result?.success) return;
     if (!checkInAs) {
       event.currentTarget.querySelector('input[name="checkInAs"]').reportValidity();
       return;
@@ -92,7 +95,7 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
             <div>
               {place && <p className="listing-location"><StayIcon name="pin" />{place}</p>}
               <h3>{name}</h3>
-              <p>{unit.name}{unit.preview ? " · Sample option" : ""}</p>
+              <p>{unit.name}</p>
               {unit.note && <p>{unit.note}</p>}
             </div>
           </div>
@@ -107,7 +110,10 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
           <h2 id="review-addons-title">VIP Lifestyle add-ons</h2>
           {selected.length > 0 ? <ul className="review-addons">
             {selected.map((item) => <li key={item.id}>
-              <div><h3>{item.name}</h3><p>{item.rate || "Rate on request"}{item.preview ? " · Sample" : ""}</p></div>
+              <div className="review-addon-info">
+                <img src={item.photo || photo || "/media/lifestyle-excursions.webp"} alt="" loading="lazy" />
+                <div><h3>{item.name}</h3>{item.rate && <p>{item.rate}</p>}</div>
+              </div>
               {result?.success ? <span>× {quantities[item.id]}</span> :
                 <div className="trip-stepper" role="group" aria-label={`Quantity for ${item.name}`}>
                   <button disabled={pending} type="button" aria-label={`Remove one ${item.name}`} onClick={() => adjust(item.id, -1)}>−</button>
@@ -123,7 +129,7 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
                 <h3>{item.name}</h3>
               </div>
               <div className="review-extra-action">
-                <p>{item.rate || "Rate on request"}{item.preview ? " · Sample" : ""}</p>
+                {item.rate && <p>{item.rate}</p>}
                 <button disabled={pending} type="button" aria-label={`Add ${item.name}`} onClick={() => adjust(item.id, 1)}>Add +</button>
               </div>
             </article>)}
@@ -137,20 +143,22 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
         <ul className="review-price-items" aria-live="polite">
           {lineItems.map(({ id, name, detail, price }) => <li key={id}>
             <div><strong>{name}</strong><p>{detail}</p></div>
-            <span>{price ? money(price) : "On request"}</span>
+            <span>{price ? money(price) : "Unavailable"}</span>
           </li>)}
         </ul>
         <div className="review-total">
           <strong>{totals.size && hasUnpricedItems ? "Estimated subtotal" : "Estimated total"}</strong>
           <div>{totals.size ? [...totals].map(([currency, cents]) => <p key={currency}>{money({ currency, cents })}</p>) : <p>On request</p>}</div>
         </div>
-        {hasUnpricedItems && totals.size > 0 && <p className="review-payment-note">Items with rates on request are excluded from the estimate.</p>}
-        {sample ? <p className="review-payment-note">Sample selection for preview. Choose published options to send a booking request.</p> : <>
+        {hasUnpricedItems && <p className="review-payment-note">Pricing is unavailable for some selections. Edit your trip to continue to payment.</p>}
+        {(presentationOptions || presentationRates) && <p className="review-payment-note">Presentation pricing.</p>}
+        {!result?.success && <>
+          <PaymentDialog property={name} amount={amount} available={!pending && !hasUnpricedItems && totals.size === 1} />
+          {totals.size > 1 && <p className="review-payment-note">Payment is available for trips priced in a single currency.</p>}
           {result?.error && <p className="form-error" role="alert">{result.error}</p>}
-          {!result?.success && <button type="submit" className="button review-send" disabled={pending}>
-            {pending ? "Sending…" : "Send booking request"} <StayIcon name="arrow" />
+          {!presentationOptions && <button type="submit" className="review-request" disabled={pending}>
+            {pending ? "Sending…" : "Request booking by email"} <StayIcon name="arrow" />
           </button>}
-          <p className="review-payment-note">Availability and final rates are confirmed by email. No payment is due now.</p>
         </>}
       </aside>
     </form>

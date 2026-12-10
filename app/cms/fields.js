@@ -248,7 +248,7 @@ export const cmsSections = {
     ...brandSlots.map(({ name, image: file }, index) => group(`Logo slot ${index + 1}`, {
       [`brand${index}Name`]: text("Brand name", name),
       [`brand${index}Image`]: image("Logo image", file),
-      [`brand${index}Sample`]: text("Show Sample brand label", index >= partners.length, "boolean"),
+      [`brand${index}Sample`]: text("Hide demonstration logo from homepage", index >= partners.length, "boolean"),
     })),
   ] },
   community: { title: "Homepage creator showcase", path: "/#showcase", groups: [

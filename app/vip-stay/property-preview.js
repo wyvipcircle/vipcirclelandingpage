@@ -12,19 +12,19 @@ const amenities = [
   { name: "Open-air lounge", note: "Example of a shaded lounge for afternoons together.", photo: photo("about-cabana"), illustrative: true },
 ];
 
-const sampleStartingRate = "IDR 2,800,000";
+const gardenSuiteRate = "IDR 2,800,000";
 
 const units = [
-  { name: "Five-bedroom estate", note: "Example full-estate package with private pool.", guests: "11", rate: "IDR 12,500,000", useCover: true },
-  { name: "Garden king suite", note: "Example private suite with a king bed and garden views.", guests: "2", rate: sampleStartingRate, photo: photo("property-preview-suite") },
-  { name: "Garden suite package", note: "Example two-suite option for friends or family.", guests: "4", rate: "IDR 5,200,000", photo: photo("property-preview-suite") },
+  { name: "Five-bedroom estate", note: "Private pool and space for the whole group.", guests: "11", rate: "IDR 12,500,000", useCover: true },
+  { name: "Garden king suite", note: "King bed with garden views.", guests: "2", rate: gardenSuiteRate, photo: photo("property-preview-suite") },
+  { name: "Garden suite package", note: "Two suites for friends or family.", guests: "4", rate: "IDR 5,200,000", photo: photo("property-preview-suite") },
 ];
 
 const activities = [
-  { name: "West coast surf lesson", note: "Example surf session for small groups.", rate: "IDR 650,000 / guest", photo: photo("lifestyle-surf"), coordinates: "-8.4945, 114.958" },
-  { name: "Sunset beach picnic", note: "Example picnic setup on Bali’s west coast.", rate: "IDR 850,000 / setup", photo: photo("experience-sunset"), coordinates: "-8.451, 114.912" },
-  { name: "Countryside tour", note: "Example private guided outing through West Bali.", rate: "IDR 1,200,000 / group", photo: photo("bali-origins"), coordinates: "-8.427, 114.947" },
-  { name: "Poolside breakfast", note: "Example floating breakfast at the villa.", rate: "IDR 450,000 / tray", photo: photo("experience-breakfast") },
+  { name: "West coast surf lesson", note: "Guided surf session for small groups.", rate: "IDR 650,000 / guest", photo: photo("lifestyle-surf"), coordinates: "-8.4945, 114.958" },
+  { name: "Sunset beach picnic", note: "A picnic setup on Bali’s west coast.", rate: "IDR 850,000 / setup", photo: photo("experience-sunset"), coordinates: "-8.451, 114.912" },
+  { name: "Countryside tour", note: "Private guided outing through West Bali.", rate: "IDR 1,200,000 / group", photo: photo("bali-origins"), coordinates: "-8.427, 114.947" },
+  { name: "Poolside breakfast", note: "Floating breakfast at the villa.", rate: "IDR 450,000 / tray", photo: photo("experience-breakfast") },
 ];
 
 export function propertyPreview(stay) {
@@ -44,9 +44,4 @@ export function propertyPreview(stay) {
     activities: Array.isArray(trip?.activities) ? [] : withSamples(activities, "activity"),
   };
   return Object.values(preview).some((items) => items.length > 0) ? preview : null;
-}
-
-export function previewStartingRate(stay) {
-  const preview = propertyPreview(stay);
-  return stay.rateSource == null && preview?.units.length ? sampleStartingRate : "";
 }
