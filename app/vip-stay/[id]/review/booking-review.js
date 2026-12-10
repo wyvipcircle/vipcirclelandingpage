@@ -6,6 +6,7 @@ import { StayIcon } from "../../../stay-icon";
 import { requestStay } from "../../booking-action";
 import { bookingDate, bookingDateFormat, stayBookingHref } from "../../booking-selection";
 import { MAX_ADD_ON_QUANTITY } from "../../trip";
+import { BookingAttribution, CheckInChoice } from "./review-options";
 
 function linePrice(rate, quantity) {
   const match = rate?.trim().match(/^([A-Z]{3})\s+((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?)(?:\s*\/\s*\w[\w -]*)?$/);
@@ -19,8 +20,9 @@ function money({ currency, cents }) {
   return `${currency} ${new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(cents / 100)}`;
 }
 
-export function BookingReview({ id, name, place, photo, unit, activities, selection }) {
+export function BookingReview({ id, name, place, photo, unit, activities, selection, creators }) {
   const [quantities, setQuantities] = useState(selection.quantities);
+  const [checkInAs, setCheckInAs] = useState("");
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState(null);
   const busy = useRef(false);
@@ -49,6 +51,10 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
   async function submit(event) {
     event.preventDefault();
     if (sample || busy.current || result?.success) return;
+    if (!checkInAs) {
+      event.currentTarget.querySelector('input[name="checkInAs"]').reportValidity();
+      return;
+    }
     const form = new FormData(event.currentTarget);
     for (const key of ["checkIn", "checkOut", "guests"]) form.set(key, selection[key]);
     form.set("unit", unit.id);
@@ -74,12 +80,9 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
     <form className="review-layout" onSubmit={submit} aria-busy={pending}>
       <div className="review-details">
         <section className="review-section" aria-labelledby="review-guest-title">
-          <h2 id="review-guest-title">Guest details</h2>
+          <h2 id="review-guest-title">Who’s checking in?</h2>
           {result?.success ? <p role="status">Request received. We’ll email you to confirm availability and rates.</p> :
-            <div className="review-fields">
-              <label>Full name<input name="name" autoComplete="name" maxLength={120} required /></label>
-              <label>Email address<input type="email" name="email" autoComplete="email" maxLength={254} required /></label>
-            </div>}
+            <CheckInChoice value={checkInAs} onChange={setCheckInAs} disabled={pending} />}
         </section>
 
         <section className="review-section" aria-labelledby="review-stay-title">
@@ -130,6 +133,7 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
 
       <aside className="review-summary" aria-labelledby="review-price-title">
         <h2 id="review-price-title">Price details</h2>
+        {!result?.success && <BookingAttribution creators={creators} disabled={pending} />}
         <ul className="review-price-items" aria-live="polite">
           {lineItems.map(({ id, name, detail, price }) => <li key={id}>
             <div><strong>{name}</strong><p>{detail}</p></div>

@@ -17,7 +17,8 @@ export const metadata = { title: "Review your booking | VIP Stay", robots: { ind
 
 export default async function ReviewPage({ params, searchParams }) {
   const { id } = await params;
-  const { showcaseCards } = await getContent("vip-stay");
+  const [{ showcaseCards }, community] = await Promise.all([getContent("vip-stay"), getContent("vip-community")]);
+  const creators = community.showcaseCards.map(({ id, name, photo }) => ({ id, name, photo }));
   const stay = showcaseCards.find((card) => card.id === id);
   if (!stay) notFound();
 
@@ -36,7 +37,7 @@ export default async function ReviewPage({ params, searchParams }) {
     <div className="direct-stay-header"><Header current="/vip-stay" /></div>
     <div className="booking-review wide">
       {valid && !stale ? <BookingReview id={id} name={stay.name} photo={stay.photo}
-        place={stay.location || countryName(stay.country)} unit={unit} activities={activities} selection={selection} />
+        place={stay.location || countryName(stay.country)} unit={unit} activities={activities} selection={selection} creators={creators} />
         : <>
           <h1>Your booking</h1>
           <p className="review-empty">{stale ? "An add-on is no longer available. Review your selection before continuing." : "Choose your accommodation, dates, and guest count to review your booking."}</p>

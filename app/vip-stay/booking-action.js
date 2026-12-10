@@ -40,6 +40,21 @@ export async function requestStay(id, form) {
     return { error: "An add-on is no longer available. Refresh the property page and review your trip." };
   }
 
+  const checkInAs = form.get("checkInAs");
+  if (checkInAs !== "circle" && checkInAs !== "guest") return { error: "Choose how you’d like to check in." };
+  const voucher = form.get("voucher");
+  if (voucher !== null && (typeof voucher !== "string" || !/^[A-Za-z0-9_-]{0,40}$/.test(voucher.trim()))) {
+    return { error: "Enter a valid voucher code." };
+  }
+  const creatorId = form.get("creator");
+  if (creatorId && voucher?.trim()) return { error: "Choose either a voucher or a creator recommendation." };
+  let creator;
+  if (creatorId) {
+    const community = await readSection("vip-community");
+    creator = community.cards.find(({ id }) => id === creatorId);
+    if (!creator) return { error: "This creator is no longer listed. Select a current creator." };
+  }
+
   const application = new FormData();
   application.set("name", form.get("name") ?? "");
   application.set("email", form.get("email") ?? "");
@@ -50,6 +65,9 @@ export async function requestStay(id, form) {
     `Check-out: ${checkOut}`,
     `Guests: ${guests}`,
     `Stay option: ${unit.name}`,
+    `Check-in as: ${checkInAs === "circle" ? "VIP Circle membership interest" : "Guest"}`,
+    ...(voucher?.trim() ? [`Voucher to verify: ${voucher.trim()}`] : []),
+    ...(creator ? [`Recommended by: ${creator.name}`] : []),
     ...(addOns.length ? ["VIP Lifestyle add-ons:", ...addOns] : []),
   ].join("\n"));
 
