@@ -63,7 +63,7 @@ export default async function VipCommunityPage() {
           {community.showcaseCards.length === 0 && <p className="section-description">Creator profiles are coming soon.</p>}
         </div>
         {community.showcaseCards.length > 0 && (
-          <Gallery className="lifestyle-gallery community-gallery" label="Featured creators">
+          <Gallery className="community-gallery" label="Featured creators">
             {community.showcaseCards.map((creator) => {
               const { id, name, photo, video } = creator;
               const words = name.trim().split(/\s+/);
