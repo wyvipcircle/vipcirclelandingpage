@@ -3,13 +3,8 @@
 import { submitApplication } from "../application-actions";
 import { readSection } from "../cms/store";
 import { baliToday } from "../r/stay-data";
+import { validBookingDate } from "./booking-selection";
 import { MAX_ADD_ON_QUANTITY, tripOptions } from "./trip";
-
-function validDate(value) {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const date = new Date(`${value}T00:00:00Z`);
-  return Number.isFinite(date.valueOf()) && date.toISOString().slice(0, 10) === value;
-}
 
 export async function requestStay(id, form) {
   if (typeof id !== "string" || !(form instanceof FormData)) return { error: "Choose a valid property." };
@@ -23,7 +18,7 @@ export async function requestStay(id, form) {
   const checkIn = form.get("checkIn");
   const checkOut = form.get("checkOut");
   const guests = Number(form.get("guests"));
-  if (!validDate(checkIn) || !validDate(checkOut) || checkIn < baliToday() || checkOut <= checkIn) {
+  if (!validBookingDate(checkIn) || !validBookingDate(checkOut) || checkIn < baliToday() || checkOut <= checkIn) {
     return { error: "Choose a valid check-in date and a later check-out date." };
   }
   const { units, activities } = tripOptions(property);

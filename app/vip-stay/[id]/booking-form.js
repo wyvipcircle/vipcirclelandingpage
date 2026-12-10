@@ -3,18 +3,16 @@
 import { useCallback, useRef, useState } from "react";
 import { Arrow } from "../../interactions";
 import { StayIcon } from "../../stay-icon";
-import { requestStay } from "../booking-action";
+import { bookingDate, bookingDateFormat, stayBookingHref } from "../booking-selection";
 import { MAX_ADD_ON_QUANTITY } from "../trip";
 import { LifestyleMap } from "./lifestyle-map";
-
-const dateDisplay = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 function BookingDate({ label, name, min, value, onChange }) {
   return <label>
     {label}
     <span className="booking-date-control" data-empty={!value || undefined}>
       <span className="booking-date-value" aria-hidden="true">
-        {value ? dateDisplay.format(new Date(`${value}T00:00:00Z`)) : "Choose date"}
+        {value ? bookingDateFormat.format(bookingDate(value)) : "Choose date"}
       </span>
       <StayIcon name="calendar" />
       <input type="date" name={name} min={min} required value={value} onChange={onChange} />
@@ -37,17 +35,12 @@ function CheckoutItems({ unit, activities, quantities }) {
   </ul>;
 }
 
-export function BookingForm({ id, name, today, units, activities, points, approximate, location, children }) {
-  const [unitId, setUnitId] = useState(units.find((item) => item.id === "stay")?.id ?? (units.length === 1 ? units[0].id : ""));
-  const [quantities, setQuantities] = useState({});
+export function BookingForm({ id, today, units, activities, initial, points, approximate, location, children }) {
+  const [unitId, setUnitId] = useState(initial.unitId || (units.find((item) => item.id === "stay")?.id ?? (units.length === 1 ? units[0].id : "")));
+  const [quantities, setQuantities] = useState(initial.quantities);
   const [active, setActive] = useState(null);
-  const [checkIn, setCheckIn] = useState("");
-  const [checkOut, setCheckOut] = useState("");
-  const [plan, setPlan] = useState(null);
-  const [pending, setPending] = useState(false);
-  const [result, setResult] = useState(null);
-  const busy = useRef(false);
-  const checkout = useRef(null);
+  const [checkIn, setCheckIn] = useState(initial.checkIn);
+  const [checkOut, setCheckOut] = useState(initial.checkOut);
   const activityList = useRef(null);
   const selectMapPin = useCallback((id) => {
     setActive(id);
@@ -63,7 +56,6 @@ export function BookingForm({ id, name, today, units, activities, points, approx
   }, []);
   const unit = units.find((item) => item.id === unitId);
   const count = (unit ? 1 : 0) + activities.filter((item) => quantities[item.id]).length;
-  const sampleTrip = unit?.preview || activities.some((item) => item.preview && quantities[item.id]);
   const maxGuests = Number(unit?.guests) || 100;
 
   function adjust(activity, change) {
@@ -74,41 +66,11 @@ export function BookingForm({ id, name, today, units, activities, points, approx
   }
 
   function review(event) {
-    event.preventDefault();
-    if (!unit || busy.current) return;
-    const form = new FormData(event.currentTarget);
-    const arrival = form.get("checkIn");
-    const departure = form.get("checkOut");
-    if (departure <= arrival) {
-      const input = event.currentTarget.elements.checkOut;
+    const input = event.currentTarget.elements.checkOut;
+    if (!unit || checkOut <= checkIn) {
+      event.preventDefault();
       input.setCustomValidity("Choose a check-out date after check-in.");
       input.reportValidity();
-      return;
-    }
-    setResult(null);
-    setPlan({ checkIn: arrival, checkOut: departure, guests: form.get("guests") });
-    checkout.current.showModal();
-  }
-
-  async function submit(event) {
-    event.preventDefault();
-    if (busy.current || result?.success || sampleTrip) return;
-    busy.current = true;
-    setPending(true);
-    setResult(null);
-    const form = new FormData(event.currentTarget);
-    for (const [key, value] of Object.entries(plan)) form.set(key, value);
-    form.set("unit", unitId);
-    for (const activity of activities) {
-      if (quantities[activity.id]) form.set(activity.id, String(quantities[activity.id]));
-    }
-    try {
-      setResult(await requestStay(id, form));
-    } catch {
-      setResult({ error: "We couldn’t send your booking request. Please try again." });
-    } finally {
-      busy.current = false;
-      setPending(false);
     }
   }
 
@@ -180,8 +142,10 @@ export function BookingForm({ id, name, today, units, activities, points, approx
           {count > 0 ? <CheckoutItems unit={unit} activities={activities} quantities={quantities} />
             : <p>Choose a stay to start your booking.</p>}
         </div>
-        {result?.success ? <p role="status">Request received. We’ll email you about availability and rates.</p> : (
-          <form method="post" onSubmit={review}>
+        <form action={stayBookingHref(id)} method="get" onSubmit={review}>
+            {unit && <input type="hidden" name="unit" value={unit.id} />}
+            {activities.filter(({ id }) => quantities[id]).map(({ id }) =>
+              <input key={id} type="hidden" name={id} value={quantities[id]} />)}
             <div className="booking-dates">
               <BookingDate label="Check-in" name="checkIn" min={today} value={checkIn} onChange={(event) => {
                 setCheckIn(event.target.value);
@@ -192,38 +156,13 @@ export function BookingForm({ id, name, today, units, activities, points, approx
                 event.target.setCustomValidity("");
               }} />
             </div>
-            <label>Guests<input type="number" name="guests" min="1" max={maxGuests} key={maxGuests} defaultValue={Math.min(2, maxGuests)} required /></label>
+            <label>Guests<input type="number" name="guests" min="1" max={maxGuests} key={maxGuests} defaultValue={Math.min(Math.max(1, initial.guests ?? 2), maxGuests)} required /></label>
             <button className="button button-primary" type="submit" disabled={!unit}>Review booking <Arrow /></button>
             <p className="trip-payment-note">We’ll confirm availability and rates by email. No payment is due now.</p>
-          </form>
-        )}
+        </form>
       </div>
     </aside>
     <a className="trip-mobile-cart" href="#trip-cart">Your trip <span>{count} {count === 1 ? "item" : "items"} <StayIcon name="arrow" /></span></a>
 
-    <dialog className="trip-checkout-dialog" ref={checkout} aria-labelledby="trip-checkout-title"
-      onCancel={(event) => { if (busy.current) event.preventDefault(); }}>
-      <div className="direct-booking">
-        <form method="dialog" className="trip-checkout-close">
-          <button type="submit" className="trip-icon-button" aria-label="Close booking review" disabled={pending}><StayIcon name="close" /></button>
-        </form>
-        <h2 id="trip-checkout-title">{result?.success ? "Request received" : "Review your trip"}</h2>
-        <p>{name}</p>
-        {plan && <>
-          <p>{dateDisplay.formatRange(new Date(`${plan.checkIn}T00:00:00Z`), new Date(`${plan.checkOut}T00:00:00Z`))} · {plan.guests} {plan.guests === "1" ? "guest" : "guests"}</p>
-          <CheckoutItems unit={unit} activities={activities} quantities={quantities} />
-        </>}
-        {sampleTrip ? <p>Preview only. To send a booking request, choose a published stay option and remove sample add-ons.</p> : result?.success ? <p role="status">The VIPCIRCLE team will email you to confirm availability and rates for your stay and add-ons.</p> : (
-          <form method="post" onSubmit={submit} aria-busy={pending}>
-            <label>Full name<input name="name" autoComplete="name" maxLength={120} required /></label>
-            <label>Email<input type="email" name="email" autoComplete="email" maxLength={254} required /></label>
-            {result?.error && <p className="form-error" role="alert">{result.error}</p>}
-            <button className="button button-primary" type="submit" disabled={pending}>
-              {pending ? "Sending…" : "Send booking request"} <Arrow />
-            </button>
-          </form>
-        )}
-      </div>
-    </dialog>
   </div>;
 }

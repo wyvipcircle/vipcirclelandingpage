@@ -6,6 +6,7 @@ import { baliToday } from "../../r/stay-data";
 import { Header } from "../../interactions";
 import { PublicPage } from "../../site";
 import { StayIcon } from "../../stay-icon";
+import { bookingSelection } from "../booking-selection";
 import { ListingFacts } from "../listing-card";
 import { countryName } from "../listings";
 import { previewStartingRate, propertyPreview } from "../property-preview";
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }) {
   };
 }
 
-export default async function DirectStayPage({ params }) {
+export default async function DirectStayPage({ params, searchParams }) {
   const stay = await getStay((await params).id);
   if (!stay) notFound();
   const { id, name, photo, country, location, rate: nightlyRate } = stay;
@@ -39,6 +40,7 @@ export default async function DirectStayPage({ params }) {
   const options = tripOptions(stay, trip);
   const units = [...options.units, ...(preview?.units ?? [])];
   const activities = [...options.activities, ...(preview?.activities ?? [])];
+  const initial = bookingSelection(await searchParams, activities);
   const photos = [...new Map([
     ...(photo ? [[photo, { src: photo, alt: name }]] : []),
     ...(preview?.gallery ?? []).map((item) => [item.photo, { src: item.photo, alt: `Illustrative photo: ${item.name}` }]),
@@ -56,7 +58,7 @@ export default async function DirectStayPage({ params }) {
       <article className="direct-stay wide">
         <Link className="direct-stay-back" href={back}><StayIcon name="left" /> Browse stays</Link>
         <PropertyGallery photos={photos} name={name} preview={preview?.gallery.length > 0} />
-        <BookingForm key={id} id={id} name={name} today={baliToday()} units={units} activities={activities}
+        <BookingForm key={id} id={id} today={baliToday()} units={units} activities={activities} initial={initial}
           points={points} approximate={trip.approximate} location={place ? `${name}, ${place}` : null}>
           <div className="property-intro">
             <div>
