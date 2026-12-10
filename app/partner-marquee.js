@@ -13,7 +13,7 @@ export default function PartnerMarquee({ content }) {
     return Array.from({ length: repeats }, (_, copy) => brands.map(({ name, image, style }, index) => (
       <li key={`${copy}-${index}`} className={!image ? "partner-sample" : undefined}
         aria-hidden={copy > 0 || undefined} data-partner-repeat={copy > 0 || undefined}>
-        {image ? <img src={image} alt={name} loading="lazy" /> : (
+        {image ? <img src={image} alt={name} /> : (
           <span className={`sample-wordmark sample-wordmark-${style || "serif"}`}>{name}</span>
         )}
       </li>

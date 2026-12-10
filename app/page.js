@@ -37,14 +37,15 @@ export default async function HomePage() {
   const photos = heroPhotos.length ? heroPhotos : [homepageHeroPhotos.heroImage.value];
   return (
     <PublicPage>
-      <Hero variant="home" photos={photos}
-        heading={<><span><em>{home.heroAccent}</em></span><span>{home.heroTitle}</span></>}
-        description={home.heroDescription}>
-        <Link href="/vip-stay#stay-showcase" className="button button-primary">{home.heroStay}</Link>
-        <Join intent="creator" secondary>{home.heroCreator}</Join>
-      </Hero>
-
-      <PartnerMarquee content={brands} />
+      <div className="home-opening">
+        <Hero variant="home" photos={photos}
+          heading={<><span><em>{home.heroAccent}</em></span><span>{home.heroTitle}</span></>}
+          description={home.heroDescription}>
+          <Link href="/vip-stay#stay-showcase" className="button button-primary">{home.heroStay}</Link>
+          <Join intent="creator" secondary>{home.heroCreator}</Join>
+        </Hero>
+        <PartnerMarquee content={brands} />
+      </div>
 
       <section className="section" id="ecosystem" aria-labelledby="ecosystem-title">
         <Heading label={home.ecosystemLabel} id="ecosystem-title">{home.ecosystemTitle} <em>{home.ecosystemAccent}</em></Heading>
