@@ -491,8 +491,15 @@ section[id] { scroll-margin-top: 20px; }
 
 .faq-list { display: grid; gap: 11px; }
 .home-faq .faq-list { width: min(100% - 2 * var(--gutter), 806px); margin: 55px auto 0; }
-.faq-groups { width: min(82%, 1180px); margin: clamp(65px, 7vw, 104px) auto 0; }
-.faq-group + .faq-group { margin-top: clamp(60px, 5.5vw, 83px); }
+.faq-groups { display: grid; grid-template-columns: minmax(185px, .33fr) minmax(0, 1fr); align-items: start; scroll-margin-top: 20px; gap: clamp(26px, 5vw, 74px); width: min(89.3%, 1180px); margin: clamp(45px, 6vw, 84px) auto 0; }
+.faq-category-nav { position: sticky; top: 24px; padding: 15px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.faq-category-nav p, .faq-category-picker { font-size: .82rem; font-weight: 650; color: var(--muted); }
+.faq-category-nav p { padding: 4px 8px 10px; }
+.faq-category-nav ul { display: grid; gap: 3px; }
+.faq-category-nav button { width: 100%; min-height: 44px; padding: 8px; border: 1px solid transparent; border-radius: var(--button-radius); background: transparent; text-align: left; font-size: .91rem; }
+.faq-category-nav button:hover { background: var(--wash); }
+.faq-category-nav button[aria-pressed="true"] { border-color: #ead79b; background: var(--cream); font-weight: 625; }
+.faq-category-picker { display: none; }
 .faq-group > h2 { margin-bottom: 23px; font-size: clamp(1.55rem, 2.2vw, 2rem); font-weight: 650; letter-spacing: -.047em; }
 .faq-item { border: 1px solid transparent; border-bottom-color: var(--line); border-radius: 24px; transition: background .24s ease; }
 .faq-item.is-open { background: var(--wash); border-bottom-color: transparent; }
@@ -692,8 +699,10 @@ section[id] { scroll-margin-top: 20px; }
   .roots-grid > article { min-height: 336px; padding: 19px; border-radius: 19px; }
   .roots-grid > .roots-standards { min-height: 272px; }
   .roots-grid h3 { font-size: 1.5rem; }
-  .faq-groups { width: calc(100% - 2 * var(--gutter)); margin-top: 52px; }
-  .faq-group + .faq-group { margin-top: 48px; }
+  .faq-groups { grid-template-columns: minmax(0, 1fr); gap: 21px; width: calc(100% - 2 * var(--gutter)); margin-top: 30px; }
+  .faq-category-nav { display: none; }
+  .faq-category-picker { display: grid; gap: 6px; }
+  .faq-category-picker select { width: 100%; min-height: 46px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--button-radius); background: var(--cream); color: var(--ink); font: 560 1rem var(--sans); }
   .faq-group > h2 { margin-bottom: 18px; font-size: 1.3rem; }
   .faq-list { gap: 9px; }
   .home-faq .faq-list { margin-top: 24px; }

@@ -431,8 +431,8 @@ export function Gallery({ className, label, mobileOnly = false, continuous = fal
   );
 }
 
-export function FAQ({ items }) {
-  const [open, setOpen] = useState(0);
+export function FAQ({ items, initiallyOpen = true }) {
+  const [open, setOpen] = useState(initiallyOpen ? 0 : -1);
   const instance = useId();
 
   return (
