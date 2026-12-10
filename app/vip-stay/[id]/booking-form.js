@@ -3,9 +3,11 @@
 import { useCallback, useRef, useState } from "react";
 import { Arrow } from "../../interactions";
 import { StayIcon } from "../../stay-icon";
-import { bookingDate, bookingDateFormat, stayBookingHref } from "../booking-selection";
+import { bookedActivity } from "../activity-packages";
+import { activityDateInTrip, bookingDate, bookingDateFormat, stayBookingHref } from "../booking-selection";
 import { linePrice, money, priceTotals } from "../pricing";
 import { MAX_ADD_ON_QUANTITY } from "../trip";
+import { ActivityDialog } from "./activity-dialog";
 import { LifestyleMap } from "./lifestyle-map";
 
 function BookingDate({ label, name, min, value, onChange }) {
@@ -27,9 +29,11 @@ function CheckoutItems({ unit, activities, quantities }) {
       <span>{unit.name}</span>
       <small>{unit.rate ? `${unit.rate} / night` : "Stay"}</small>
     </li>}
-    {activities.map(({ id, name, rate }) => (
+    {activities.map(({ id, name, rate, date, packageName }) => (
       <li key={id}>
-        <span>{name} <small className="trip-summary-quantity">× {quantities[id]}</small></span>
+        <span>{name} <small className="trip-summary-quantity">× {quantities[id]}</small>
+          {packageName && <span className="trip-package-detail">{packageName} · {bookingDateFormat.format(bookingDate(date))}</span>}
+        </span>
         {rate && <small>{rate}</small>}
       </li>
     ))}
@@ -39,6 +43,8 @@ function CheckoutItems({ unit, activities, quantities }) {
 export function BookingForm({ id, today, units, activities, initial, points, approximate, location, children }) {
   const [unitId, setUnitId] = useState(initial.unitId || (units.find((item) => item.id === "stay")?.id ?? (units.length === 1 ? units[0].id : "")));
   const [quantities, setQuantities] = useState(initial.quantities);
+  const [addOns, setAddOns] = useState(initial.addOns);
+  const [choosing, setChoosing] = useState(null);
   const [active, setActive] = useState(null);
   const [checkIn, setCheckIn] = useState(initial.checkIn);
   const [checkOut, setCheckOut] = useState(initial.checkOut);
@@ -56,7 +62,7 @@ export function BookingForm({ id, today, units, activities, initial, points, app
     }
   }, []);
   const unit = units.find((item) => item.id === unitId);
-  const selectedActivities = activities.filter((item) => quantities[item.id]);
+  const selectedActivities = activities.filter((item) => quantities[item.id]).map((item) => bookedActivity(item, addOns[item.id]));
   const count = (unit ? 1 : 0) + selectedActivities.length;
   const nights = checkIn && checkOut ? (bookingDate(checkOut) - bookingDate(checkIn)) / 86_400_000 : 0;
   const prices = unit && nights > 0 ? [linePrice(unit.rate, nights), ...selectedActivities.map((item) => linePrice(item.rate, quantities[item.id]))] : [];
@@ -64,6 +70,7 @@ export function BookingForm({ id, today, units, activities, initial, points, app
   const guests = Math.min(Math.max(1, initial.guests ?? 2), Number(unit?.guests) || 100);
 
   function adjust(activity, change) {
+    document.getElementById("trip-cart")?.querySelector('input[name="checkOut"]')?.setCustomValidity("");
     setQuantities((current) => ({
       ...current,
       [activity]: Math.min(MAX_ADD_ON_QUANTITY, Math.max(0, (current[activity] ?? 0) + change)),
@@ -75,6 +82,10 @@ export function BookingForm({ id, today, units, activities, initial, points, app
     if (!unit || checkOut <= checkIn) {
       event.preventDefault();
       input.setCustomValidity("Choose a check-out date after check-in.");
+      input.reportValidity();
+    } else if (selectedActivities.some(({ date }) => date && !activityDateInTrip(date, today, checkIn, checkOut))) {
+      event.preventDefault();
+      input.setCustomValidity("Choose stay dates that include your add-ons, or edit the activity date.");
       input.reportValidity();
     }
   }
@@ -125,12 +136,14 @@ export function BookingForm({ id, today, units, activities, initial, points, app
               </div>
               <div className="trip-activity-action">
                 {item.rate && <p>{item.rate}</p>}
-                {quantities[item.id] ? <div className="trip-stepper" role="group" aria-label={`Quantity for ${item.name}`}>
+                {quantities[item.id] ? <>
+                  <button className="trip-package-edit" type="button" onClick={() => setChoosing(item)}>Edit package</button>
+                  <div className="trip-stepper" role="group" aria-label={`Quantity for ${item.name}`}>
                   <button type="button" aria-label={`Remove one ${item.name}`} onClick={() => adjust(item.id, -1)}>−</button>
                   <span aria-live="polite">{quantities[item.id]}</span>
                   <button type="button" aria-label={`Add one ${item.name}`} disabled={quantities[item.id] >= MAX_ADD_ON_QUANTITY}
                     onClick={() => adjust(item.id, 1)}>+</button>
-                </div> : <button className="trip-select" type="button" aria-label={`Add ${item.name}`} onClick={() => adjust(item.id, 1)}>Add</button>}
+                  </div></> : <button className="trip-select" type="button" aria-label={`Add ${item.name}`} onClick={() => setChoosing(item)}>Add</button>}
               </div>
             </article>)}
           </div>}
@@ -148,7 +161,13 @@ export function BookingForm({ id, today, units, activities, initial, points, app
         <form action={stayBookingHref(id)} method="get" onSubmit={review}>
             {unit && <input type="hidden" name="unit" value={unit.id} />}
             {selectedActivities.map(({ id }) =>
-              <input key={id} type="hidden" name={id} value={quantities[id]} />)}
+              <div key={id} hidden>
+                <input type="hidden" name={id} value={quantities[id]} />
+                {addOns[id] && <>
+                  <input type="hidden" name={`${id}-package`} value={addOns[id].packageId} />
+                  <input type="hidden" name={`${id}-date`} value={addOns[id].date} />
+                </>}
+              </div>)}
             <div className="booking-dates">
               <BookingDate label="Check-in" name="checkIn" min={today} value={checkIn} onChange={(event) => {
                 setCheckIn(event.target.value);
@@ -170,5 +189,12 @@ export function BookingForm({ id, today, units, activities, initial, points, app
     </aside>
     <a className="trip-mobile-cart" href="#trip-cart">Your trip <span>{count} {count === 1 ? "item" : "items"} <StayIcon name="arrow" /></span></a>
 
+    {choosing && <ActivityDialog activity={choosing} today={today} checkIn={checkIn} checkOut={checkOut}
+      initial={quantities[choosing.id] ? addOns[choosing.id] : null} onClose={() => setChoosing(null)} onAdd={(choice) => {
+        setAddOns({ ...addOns, [choosing.id]: choice });
+        if (!quantities[choosing.id]) adjust(choosing.id, 1);
+        document.getElementById("trip-cart")?.querySelector('input[name="checkOut"]')?.setCustomValidity("");
+        setChoosing(null);
+      }} />}
   </div>;
 }

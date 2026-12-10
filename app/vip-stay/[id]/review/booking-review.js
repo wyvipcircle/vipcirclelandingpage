@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { StayIcon } from "../../../stay-icon";
+import { bookedActivity } from "../../activity-packages";
+import { ActivityDialog } from "../activity-dialog";
 import { requestStay } from "../../booking-action";
 import { bookingDate, bookingDateFormat, stayBookingHref } from "../../booking-selection";
 import { linePrice, money, priceTotals } from "../../pricing";
@@ -10,31 +12,33 @@ import { MAX_ADD_ON_QUANTITY } from "../../trip";
 import { PaymentDialog } from "./payment-dialog";
 import { BookingAttribution, CheckInChoice } from "./review-options";
 
-export function BookingReview({ id, name, place, photo, unit, activities, selection, creators }) {
+export function BookingReview({ id, name, place, photo, unit, activities, selection, creators, today }) {
   const [quantities, setQuantities] = useState(selection.quantities);
+  const [addOns, setAddOns] = useState(selection.addOns);
+  const [choosing, setChoosing] = useState(null);
   const [checkInAs, setCheckInAs] = useState("");
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState(null);
   const busy = useRef(false);
-  const selected = activities.filter((item) => quantities[item.id]);
+  const selected = activities.filter((item) => quantities[item.id]).map((item) => bookedActivity(item, addOns[item.id]));
   const presentationOptions = unit.preview || selected.some((item) => item.preview);
   const presentationRates = unit.presentationRate || selected.some((item) => item.presentationRate);
   const nights = (bookingDate(selection.checkOut) - bookingDate(selection.checkIn)) / 86_400_000;
   const lineItems = [
     { id: unit.id, name: unit.name, detail: `${nights} ${nights === 1 ? "night" : "nights"}${unit.rate ? ` × ${unit.rate}` : ""}`, price: linePrice(unit.rate, nights) },
     ...selected.map((item) => ({
-      id: item.id, name: item.name, detail: item.rate ? `${quantities[item.id]} × ${item.rate}` : `Quantity: ${quantities[item.id]}`, price: linePrice(item.rate, quantities[item.id]),
+      id: item.id, name: item.packageName ? `${item.name} · ${item.packageName}` : item.name, detail: item.rate ? `${quantities[item.id]} × ${item.rate}` : `Quantity: ${quantities[item.id]}`, price: linePrice(item.rate, quantities[item.id]),
     })),
   ];
   const totals = priceTotals(lineItems.map(({ price }) => price));
   const hasUnpricedItems = lineItems.some(({ price }) => !price);
   const amount = [...totals].map(([currency, cents]) => money({ currency, cents })).join(" + ");
-  const editHref = stayBookingHref(id, { ...selection, quantities });
+  const editHref = stayBookingHref(id, { ...selection, quantities, addOns });
 
-  function adjust(key, change) {
+  function adjust(key, change, choices = addOns) {
     const next = { ...quantities, [key]: Math.min(MAX_ADD_ON_QUANTITY, Math.max(0, (quantities[key] ?? 0) + change)) };
     setQuantities(next);
-    window.history.replaceState(null, "", stayBookingHref(id, { ...selection, quantities: next }, true));
+    window.history.replaceState(null, "", stayBookingHref(id, { ...selection, quantities: next, addOns: choices }, true));
   }
 
   async function submit(event) {
@@ -47,7 +51,13 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
     const form = new FormData(event.currentTarget);
     for (const key of ["checkIn", "checkOut", "guests"]) form.set(key, selection[key]);
     form.set("unit", unit.id);
-    for (const item of selected) form.set(item.id, quantities[item.id]);
+    for (const item of selected) {
+      form.set(item.id, quantities[item.id]);
+      if (addOns[item.id]) {
+        form.set(`${item.id}-package`, addOns[item.id].packageId);
+        form.set(`${item.id}-date`, addOns[item.id].date);
+      }
+    }
     busy.current = true;
     setPending(true);
     setResult(null);
@@ -97,7 +107,11 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
             {selected.map((item) => <li key={item.id}>
               <div className="review-addon-info">
                 <img src={item.photo || photo || "/media/lifestyle-excursions.webp"} alt="" loading="lazy" />
-                <div><h3>{item.name}</h3>{item.rate && <p>{item.rate}</p>}</div>
+                <div><h3>{item.name}</h3>{item.packageName && <p>{item.packageName} · {bookingDateFormat.format(bookingDate(item.date))}</p>}
+                  {item.rate && <p>{item.rate}</p>}
+                  {!result?.success && <button className="trip-package-edit" type="button" disabled={pending}
+                    onClick={() => setChoosing(activities.find(({ id }) => id === item.id))}>Edit package</button>}
+                </div>
               </div>
               {result?.success ? <span>× {quantities[item.id]}</span> :
                 <div className="trip-stepper" role="group" aria-label={`Quantity for ${item.name}`}>
@@ -115,7 +129,7 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
               </div>
               <div className="review-extra-action">
                 {item.rate && <p>{item.rate}</p>}
-                <button disabled={pending} type="button" aria-label={`Add ${item.name}`} onClick={() => adjust(item.id, 1)}>Add +</button>
+                <button disabled={pending} type="button" aria-label={`Add ${item.name}`} onClick={() => setChoosing(item)}>Add +</button>
               </div>
             </article>)}
           </div>}
@@ -147,5 +161,12 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
         </>}
       </aside>
     </form>
+    {choosing && <ActivityDialog activity={choosing} today={today} checkIn={selection.checkIn} checkOut={selection.checkOut}
+      initial={quantities[choosing.id] ? addOns[choosing.id] : null} onClose={() => setChoosing(null)} onAdd={(choice) => {
+        const next = { ...addOns, [choosing.id]: choice };
+        setAddOns(next);
+        adjust(choosing.id, quantities[choosing.id] ? 0 : 1, next);
+        setChoosing(null);
+      }} />}
   </>;
 }

@@ -68,7 +68,7 @@ export async function submitApplication(intent, form) {
     details.service = text(form, "service", 120);
     if (!details.service) return { error: "Enter the service your business offers." };
   }
-  if (kind !== "property") details.description = text(form, "description", 800);
+  if (kind !== "property") details.description = text(form, "description", kind === "stay" ? 1600 : 800);
   if (kind === "influencer") {
     details.handle = text(form, "handle", 51);
     details.platform = text(form, "platform", 12);

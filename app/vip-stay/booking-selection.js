@@ -1,3 +1,4 @@
+import { activityPackages } from "./activity-packages";
 import { MAX_ADD_ON_QUANTITY } from "./trip";
 
 export const bookingDateFormat = new Intl.DateTimeFormat("en-GB", {
@@ -14,28 +15,49 @@ export function validBookingDate(value) {
   return Number.isFinite(date.valueOf()) && date.toISOString().slice(0, 10) === value;
 }
 
+export function activityChoice(activity, packageId, date) {
+  if (!validBookingDate(date) || !activityPackages(activity).some(({ id }) => id === packageId)) return null;
+  return { packageId, date };
+}
+
+export function activityDateInTrip(date, today, checkIn, checkOut) {
+  return date >= today && (!checkIn || date >= checkIn) && (!checkOut || date <= checkOut);
+}
+
 export function bookingSelection(query, activities) {
   const date = (key) => validBookingDate(query[key]) ? query[key] : "";
+  const quantities = Object.fromEntries(activities.flatMap(({ id }) => {
+    const value = query[id];
+    return typeof value === "string" && /^\d{1,2}$/.test(value) && Number(value) > 0 && Number(value) <= MAX_ADD_ON_QUANTITY
+      ? [[id, Number(value)]] : [];
+  }));
+  const addOns = Object.fromEntries(activities.flatMap((activity) => {
+    const { id } = activity;
+    const choice = quantities[id] && activityChoice(activity, query[`${id}-package`], query[`${id}-date`]);
+    return choice ? [[id, choice]] : [];
+  }));
   return {
     unitId: typeof query.unit === "string" ? query.unit : "",
     checkIn: date("checkIn"),
     checkOut: date("checkOut"),
     guests: typeof query.guests === "string" && /^\d{1,3}$/.test(query.guests) ? Number(query.guests) : null,
-    quantities: Object.fromEntries(activities.flatMap(({ id }) => {
-      const value = query[id];
-      return typeof value === "string" && /^\d{1,2}$/.test(value) && Number(value) > 0 && Number(value) <= MAX_ADD_ON_QUANTITY
-        ? [[id, Number(value)]] : [];
-    })),
+    quantities,
+    addOns,
   };
 }
 
 export function stayBookingHref(id, selection, review = false) {
   const path = `/vip-stay/${encodeURIComponent(id)}`;
   if (!selection) return `${path}/review`;
-  const { unitId, checkIn, checkOut, guests, quantities } = selection;
+  const { unitId, checkIn, checkOut, guests, quantities, addOns = {} } = selection;
   const query = new URLSearchParams({ unit: unitId, checkIn, checkOut, guests: guests ?? "" });
   for (const [key, quantity] of Object.entries(quantities)) {
-    if (quantity) query.set(key, quantity);
+    if (!quantity) continue;
+    query.set(key, quantity);
+    if (addOns[key]) {
+      query.set(`${key}-package`, addOns[key].packageId);
+      query.set(`${key}-date`, addOns[key].date);
+    }
   }
   return `${path}${review ? "/review" : ""}?${query}${review ? "" : "#trip-cart"}`;
 }

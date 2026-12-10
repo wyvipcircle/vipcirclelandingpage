@@ -3,7 +3,8 @@
 import { submitApplication } from "../application-actions";
 import { readSection } from "../cms/store";
 import { baliToday } from "../r/stay-data";
-import { validBookingDate } from "./booking-selection";
+import { bookedActivity } from "./activity-packages";
+import { activityChoice, activityDateInTrip, validBookingDate } from "./booking-selection";
 import { MAX_ADD_ON_QUANTITY, tripOptions } from "./trip";
 
 export async function requestStay(id, form) {
@@ -34,9 +35,19 @@ export async function requestStay(id, form) {
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_ADD_ON_QUANTITY) {
       return { error: "Choose a valid quantity for each add-on." };
     }
-    addOns.push(`${quantity} × ${item.name}`);
+    const packageId = form.get(`${item.id}-package`);
+    const date = form.get(`${item.id}-date`);
+    if (packageId !== null || date !== null) {
+      const choice = activityChoice(item, packageId, date);
+      if (!choice || !activityDateInTrip(date, baliToday(), checkIn, checkOut)) {
+        return { error: "Choose an available add-on package and a date within your stay." };
+      }
+      addOns.push(`${quantity} × ${item.name} · ${bookedActivity(item, choice).packageName} · ${date}`);
+    } else {
+      addOns.push(`${quantity} × ${item.name}`);
+    }
   }
-  if ([...form.keys()].some((key) => key.startsWith("activities-") && !activities.some(({ id }) => id === key))) {
+  if ([...form.keys()].some((key) => key.startsWith("activities-") && !activities.some(({ id }) => id === key.replace(/-(package|date)$/, "") && form.has(id)))) {
     return { error: "An add-on is no longer available. Refresh the property page and review your trip." };
   }
 
