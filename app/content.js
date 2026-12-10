@@ -237,7 +237,7 @@ export const communityFaqGroups = [{
   items: [
     qa("What is VIP Community?", "VIP Community connects creators, local hosts, and the people behind memorable stays and experiences in Bali."),
     qa("How can I join as a creator?", "Select “Join as a creator” and send your profile and contact details. The VIPCIRCLE team reviews creator applications."),
-    qa("Can I RSVP for a gathering?", "The events shown here are examples. Event dates, venues, and RSVP details will be shared when confirmed."),
+    qa("Can I RSVP for a gathering?", "Open a gathering to see the program, guest list, and registration options. Guest registration opens once the date and venue are confirmed."),
   ],
 }];
 

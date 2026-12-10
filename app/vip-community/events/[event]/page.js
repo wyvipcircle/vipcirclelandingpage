@@ -1,11 +1,17 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { dbConfigured } from "../../../cms/db";
 import { getContent } from "../../../cms/store";
-import { Header } from "../../../interactions";
+import { Header, InterestButton } from "../../../interactions";
 import { httpsUrl } from "../../../r/stay-data";
 import { PublicPage } from "../../../site";
 import { StayIcon } from "../../../stay-icon";
+import { countryName } from "../../../vip-stay/listings";
+import { countryFlag } from "../../guest-countries";
+import { exampleGuests, publicGatheringGuests } from "../../gathering-guests";
+import { registerGatheringGuest } from "../../gathering-registration";
+import { GuestDialog } from "./guest-dialog";
 import { communityGatherings, gatheringHref } from "../../gatherings";
 import "./gathering.css";
 
@@ -27,7 +33,8 @@ export default async function GatheringPage({ params }) {
   const { name, type, photo, detailPhoto, description, date, venue, agenda } = gathering;
   const scheduled = Boolean(date && venue);
   const rsvp = scheduled ? httpsUrl(gathering.rsvpUrl) : null;
-  const status = scheduled ? type : "Event preview";
+  const demo = !scheduled || !dbConfigured();
+  const guests = demo ? exampleGuests : await publicGatheringGuests(id);
   const otherGatherings = events.filter((event) => event.id !== id);
 
   return <PublicPage>
@@ -38,9 +45,9 @@ export default async function GatheringPage({ params }) {
         </div>
         <Header current="/vip-community" />
         <div className="gathering-masthead">
-          <p className="eyebrow">VIP Community <span aria-hidden="true">·</span> {status}</p>
+          <p className="eyebrow">VIP Community <span aria-hidden="true">·</span> {type}</p>
           <h1 id="gathering-title">{name}</h1>
-          {rsvp && <a className="button button-primary" href="#gathering-attendance">RSVP details <StayIcon name="down" /></a>}
+          <a className="button button-primary" href="#gathering-attendance">Join the gathering <StayIcon name="down" /></a>
         </div>
       </section>
 
@@ -69,7 +76,7 @@ export default async function GatheringPage({ params }) {
         {agenda.length > 0 && <section className="gathering-program" aria-labelledby="gathering-program-title">
           <img src={detailPhoto || photo} alt="" loading="lazy" />
           <div>
-            <h2 id="gathering-program-title">{scheduled ? "The program" : "What to expect"}</h2>
+            <h2 id="gathering-program-title">The program</h2>
             <ol>
               {agenda.map(({ title, description }, index) => <li key={index}>
                 <h3>{title}</h3>
@@ -81,10 +88,26 @@ export default async function GatheringPage({ params }) {
 
         <section id="gathering-attendance" className="gathering-attendance" aria-labelledby="gathering-attendance-title">
           <div>
-            <h2 id="gathering-attendance-title">Attendance</h2>
-            <p>{rsvp ? "RSVP to request a place at this gathering." : "RSVP details will be shared once attendance opens."}</p>
+            <h2 id="gathering-attendance-title">Join the gathering</h2>
+            <p>Come as a guest or explore VIP Circle membership.</p>
           </div>
-          {rsvp && <a className="button button-primary" href={rsvp}>RSVP <StayIcon name="upRight" /></a>}
+          <div className="gathering-attendance-actions">
+            <GuestDialog key={id} name={name} demo={demo} register={registerGatheringGuest.bind(null, id)} />
+            <InterestButton className="button gathering-secondary" intent="circle">Join VIP Circle</InterestButton>
+            {rsvp && <a className="gathering-rsvp-link" href={rsvp}>Event RSVP <StayIcon name="upRight" /></a>}
+          </div>
+        </section>
+
+        <section className="gathering-guests" aria-labelledby="gathering-guests-title">
+          <h2 id="gathering-guests-title">Who’s joining</h2>
+          {demo && <p className="gathering-guest-note">Example guest profiles</p>}
+          {guests.length > 0 ? <ul className="gathering-guest-list">
+            {guests.map((guest) => <li key={guest.id}>
+              {guest.photo ? <img src={guest.photo} alt="" width="58" height="58" loading="lazy" /> :
+                <span className="gathering-avatar" aria-hidden="true">{guest.name.trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join("")}</span>}
+              <div><h3>{guest.name}</h3><p><span aria-hidden="true">{countryFlag(guest.country)}</span> {countryName(guest.country)}</p></div>
+            </li>)}
+          </ul> : <p className="gathering-guest-note">Guests who share their profiles will appear here.</p>}
         </section>
 
         <nav className="gathering-related" aria-labelledby="gathering-related-title">

@@ -2,6 +2,9 @@ import Link from "next/link";
 import { requireSession } from "../cms/auth";
 import { cmsSections } from "../cms/fields";
 import { readSection } from "../cms/store";
+import { gatheringGuestContacts } from "../vip-community/gathering-guests";
+import { communityGatherings } from "../vip-community/gatherings";
+import { countryName } from "../vip-stay/listings";
 import { publish } from "./actions";
 import { Dashboard, Icon } from "./dashboard";
 import { AdminForm } from "./form";
@@ -52,6 +55,29 @@ function ContentField({ name, field, value }) {
   );
 }
 
+async function GatheringGuestContacts({ values }) {
+  const guests = await gatheringGuestContacts();
+  return <section className="cms-card cms-editor" aria-labelledby="guest-contacts-title">
+    <div className="cms-card-header">
+      <h2 id="guest-contacts-title">Event registrations</h2>
+      <p>Contact details are visible here to the event team.</p>
+    </div>
+    {communityGatherings(values).map(({ id, name }) => {
+      const roster = guests.filter((guest) => guest.event === id);
+      return <details className="cms-fields" key={id}>
+        <summary>{name} · {roster.length} <Icon name="chevron" /></summary>
+        <div className="cms-guest-roster">
+          {roster.length ? <ul>{roster.map((guest) => <li key={guest.id}>
+            <strong>{guest.name}</strong><span>{countryName(guest.country)}</span>
+            <span>{guest.email}</span><span>{guest.phone}</span>
+            {guest.contact && <span>{guest.contact}</span>}
+          </li>)}</ul> : <p>No registrations yet.</p>}
+        </div>
+      </details>;
+    })}
+  </section>;
+}
+
 export default async function AdminPage({ searchParams }) {
   const user = await requireSession();
   const query = await searchParams;
@@ -72,6 +98,7 @@ export default async function AdminPage({ searchParams }) {
         </Link>
       </header>
       {query.saved === "1" && <p role="status" className="cms-success cms-notice">Published. The website now shows the updated content.</p>}
+      {current === "vip-community" && <GatheringGuestContacts values={values} />}
       {cards !== null && <ShowcaseEditor section={current} revision={revision} cards={cards} notice={query.cardSaved} />}
       {groups.length > 0 && <div className="cms-content-grid">
         <section className="cms-card cms-editor" aria-labelledby="editor-title">

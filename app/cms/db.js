@@ -38,6 +38,20 @@ const tables = [
     INDEX vip_cms_session_email (email),
     INDEX vip_cms_session_expiry (expires_at)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+  `CREATE TABLE IF NOT EXISTS vip_gathering_guests (
+    id CHAR(36) NOT NULL PRIMARY KEY,
+    event_id VARCHAR(48) NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(254) NOT NULL,
+    phone VARCHAR(30) NOT NULL,
+    contact VARCHAR(80) NOT NULL,
+    country CHAR(2) NOT NULL,
+    public_profile BOOLEAN NOT NULL DEFAULT FALSE,
+    photo MEDIUMBLOB,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY vip_gathering_email (event_id, email),
+    INDEX vip_gathering_roster (event_id, public_profile, created_at)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
   `CREATE TABLE IF NOT EXISTS vip_cms_attempts (
     account_hash CHAR(64) NOT NULL PRIMARY KEY,
     attempts INT UNSIGNED NOT NULL,

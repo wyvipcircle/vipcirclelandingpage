@@ -14,7 +14,7 @@ import { CommunityPhotoGallery } from "./photo-gallery";
 
 export const metadata = {
   title: "VIP Community",
-  description: "Meet VIPCIRCLE’s featured travel creators and preview the kinds of gatherings we’re planning in Bali.",
+  description: "Meet VIPCIRCLE’s featured travel creators and explore gatherings in Bali.",
 };
 
 function CreatorSocialLinks({ creator }) {
@@ -50,7 +50,7 @@ export default async function VipCommunityPage() {
         heading={<><span>{community.heroTitle}</span><span><em>{community.heroAccent}</em></span></>}
         description={community.heroDescription}>
         <Join intent="creator">Join as a creator</Join>
-        <a href="#community-events" className="button button-glass">Preview gatherings</a>
+        <a href="#community-events" className="button button-glass">Explore gatherings</a>
       </Hero>
 
       <ProgramAbout id="community-about-title" content={community} requirements={communityRequirements} />
@@ -84,7 +84,7 @@ export default async function VipCommunityPage() {
       </section>
 
       <section className="section" id="community-events" aria-labelledby="community-events-title">
-        <Heading id="community-events-title" label="Event preview"
+        <Heading id="community-events-title" label="VIP Community Gatherings"
           description="From coffee with fellow creators to dinner with local hosts. Explore each gathering for its program and attendance details.">
           Get together <em>in Bali.</em>
         </Heading>
