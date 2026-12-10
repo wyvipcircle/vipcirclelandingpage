@@ -272,15 +272,9 @@ export function Gallery({ className, label, mobileOnly = false, continuous = fal
   const drag = useRef(null);
   const pauseUntil = useRef(0);
   const [copyCount, setCopyCount] = useState(0);
-  const [canGoBack, setCanGoBack] = useState(false);
-  const [canGoForward, setCanGoForward] = useState(false);
+  const draggedLink = useRef(false);
   const cards = Children.toArray(children);
   const cardCount = cards.length;
-
-  function updateControls(gallery) {
-    setCanGoBack(gallery.scrollLeft > 1);
-    setCanGoForward(gallery.scrollLeft < gallery.scrollWidth - gallery.clientWidth - 1);
-  }
 
   useLayoutEffect(() => {
     const gallery = viewport.current;
@@ -295,7 +289,6 @@ export function Gallery({ className, label, mobileOnly = false, continuous = fal
       const width = gallery.clientWidth - parseFloat(styles.paddingLeft) - parseFloat(styles.paddingRight);
       const scrollable = first && last && (!mobileOnly || mobile.matches) && last.right - first.left > width + 1;
       gallery.tabIndex = scrollable ? 0 : -1;
-      if (manual) updateControls(gallery);
       setCopyCount(!manual && scrollable && !motion.matches ? Math.min(cardCount, Math.ceil((width + gap) / (first.width + gap))) : 0);
     }
 
@@ -357,7 +350,7 @@ export function Gallery({ className, label, mobileOnly = false, continuous = fal
     pauseAfterInteraction();
   }
 
-  const gallery = (
+  return (
     <div
       className={`gallery ${className}`}
       role="region"
@@ -367,7 +360,6 @@ export function Gallery({ className, label, mobileOnly = false, continuous = fal
       ref={viewport}
       onScroll={(event) => {
         const gallery = event.currentTarget;
-        if (manual) updateControls(gallery);
         const nextCopy = gallery.children[cardCount];
         if (!nextCopy || drag.current || nextCopy.offsetWidth === 0) return;
         const loopStart = nextCopy.getBoundingClientRect().left - gallery.firstElementChild.getBoundingClientRect().left;
@@ -385,16 +377,36 @@ export function Gallery({ className, label, mobileOnly = false, continuous = fal
         moveGallery(event.currentTarget, event.key === "ArrowLeft" ? -1 : 1, behavior);
       }}
       onPointerDown={(event) => {
-        if (event.pointerType !== "mouse" || event.button !== 0 || event.target.closest("a, button")) return;
+        if (event.pointerType !== "mouse" || event.button !== 0) return;
+        draggedLink.current = false;
+        if (!manual && event.target.closest("a, button")) return;
         const gallery = event.currentTarget;
         if (gallery.scrollWidth <= gallery.clientWidth) return;
         drag.current = { id: event.pointerId, x: event.clientX, left: gallery.scrollLeft };
-        gallery.setPointerCapture(event.pointerId);
-        gallery.classList.add("is-dragging");
+        if (!manual) {
+          gallery.setPointerCapture(event.pointerId);
+          gallery.classList.add("is-dragging");
+        }
       }}
       onPointerMove={(event) => {
-        if (drag.current?.id !== event.pointerId) return;
-        event.currentTarget.scrollLeft = drag.current.left + drag.current.x - event.clientX;
+        const currentDrag = drag.current;
+        if (!currentDrag || currentDrag.id !== event.pointerId) return;
+        const gallery = event.currentTarget;
+        const delta = currentDrag.x - event.clientX;
+        if (manual && !draggedLink.current) {
+          if (Math.abs(delta) < 6) return;
+          draggedLink.current = true;
+          gallery.setPointerCapture(event.pointerId);
+          gallery.classList.add("is-dragging");
+        }
+        gallery.scrollLeft = currentDrag.left + delta;
+      }}
+      onPointerLeave={(event) => {
+        if (manual && !draggedLink.current) stopDrag(event);
+      }}
+      onDragStart={manual ? (event) => event.preventDefault() : undefined}
+      onClickCapture={(event) => {
+        if (manual && event.detail > 0 && draggedLink.current) event.preventDefault();
       }}
       onLostPointerCapture={stopDrag}
       onPointerUp={stopDrag}
@@ -412,21 +424,6 @@ export function Gallery({ className, label, mobileOnly = false, continuous = fal
       }))}
     </div>
   );
-
-  if (!manual) return gallery;
-
-  function navigate(direction) {
-    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
-    moveGallery(viewport.current, direction, behavior);
-  }
-
-  return <>
-    {gallery}
-    {(canGoBack || canGoForward) && <div className="gallery-controls">
-      <button type="button" aria-label="Previous categories" disabled={!canGoBack} onClick={() => navigate(-1)}>←</button>
-      <button type="button" aria-label="Next categories" disabled={!canGoForward} onClick={() => navigate(1)}>→</button>
-    </div>}
-  </>;
 }
 
 export function FAQ({ items }) {

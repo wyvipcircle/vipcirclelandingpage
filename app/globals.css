@@ -253,12 +253,13 @@ section[id] { scroll-margin-top: 20px; }
 .browse-experience-track .experience-card {
   flex: 0 0 calc((100% - (var(--experience-columns) - 1) * var(--gallery-gap)) / var(--experience-columns));
   scroll-snap-align: start;
+  justify-content: center;
+  text-align: center;
+  cursor: inherit;
 }
 .browse-experience-track .experience-card:focus-visible { outline-offset: -4px; outline-color: #fff; }
-.gallery-controls { display: flex; justify-content: end; gap: 8px; margin-top: 14px; }
-.gallery-controls button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: #fff; font-size: 1.2rem; }
-.gallery-controls button:hover:enabled { background: var(--wash); }
-.gallery-controls button:disabled { color: var(--muted); opacity: .45; cursor: default; }
+.browse-experience-track .experience-card h3 { font-size: clamp(.9rem, 1.4vw, 1.25rem); }
+.browse-experience-track.is-dragging { user-select: none; }
 @media (max-width: 1020px) { .gallery.browse-experience-track { --experience-columns: 3; } }
 @media (max-width: 760px) { .gallery.browse-experience-track { --experience-columns: 2; } }
 .gallery::-webkit-scrollbar { display: none; }
