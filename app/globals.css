@@ -849,3 +849,7 @@ section[id] { scroll-margin-top: 20px; }
   .partner-logos { flex: 0 1 100%; flex-wrap: wrap; justify-content: center; row-gap: 12px; padding-block: 12px; }
   .partner-logos + .partner-logos, [data-partner-repeat] { display: none; }
 }
+
+.vendor-map-locations { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.vendor-map-locations .button { min-height: 40px; padding-inline: 13px; background: #fff; border-color: var(--line); }
+.vendor-map-locations .button[aria-pressed="true"] { background: #25392f; color: #fff; border-color: #25392f; }

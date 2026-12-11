@@ -48,7 +48,7 @@ function routePopup(destination, message, directions, approximate) {
   return popup;
 }
 
-export function LifestyleMap({ points, active, onSelect, approximate, location }) {
+export function LifestyleMap({ points, active, onSelect, approximate, location, vendors = false }) {
   const canvas = useRef(null);
   const map = useRef(null);
   const routes = useRef(new Map());
@@ -120,6 +120,13 @@ export function LifestyleMap({ points, active, onSelect, approximate, location }
     state.instance.panTo(marker.getLatLng(), { animate: false });
     if (active === "property") return;
 
+    if (vendors) {
+      const query = new URLSearchParams({ api: "1", destination: destination.position.join(",") });
+      marker.setPopupContent(routePopup(destination, destination.illustrative ? "Illustrative location" : "Vendor location",
+        destination.illustrative ? "" : `https://www.google.com/maps/dir/?${query}`));
+      return;
+    }
+
     if (!origin) {
       marker.setPopupContent(routePopup(destination, "Villa location is needed to calculate the route."));
       return;
@@ -184,7 +191,7 @@ export function LifestyleMap({ points, active, onSelect, approximate, location }
       clearTimeout(timeout);
       line?.remove();
     };
-  }, [active, approximate, origin, points, ready]);
+  }, [active, approximate, origin, points, ready, vendors]);
 
   function resetView() {
     const instance = map.current?.instance;
@@ -196,9 +203,9 @@ export function LifestyleMap({ points, active, onSelect, approximate, location }
 
   const mapLink = location ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}` : "";
   const hasMap = points.length > 0 && !failed;
-  return <div className="lifestyle-map" id="experience-map">
+  return <div className="lifestyle-map" id={vendors ? "vendor-map" : "experience-map"}>
     {points.length > 0 && <div className="lifestyle-map-stage">
-      <div ref={canvas} className="lifestyle-map-canvas" role="region" aria-label="Map of the property and nearby activities" />
+      <div ref={canvas} className="lifestyle-map-canvas" role="region" aria-label={vendors ? "Map of vendor locations" : "Map of the property and nearby activities"} />
       {ready && points.length > 1 && <button type="button" className="trip-map-reset" onClick={resetView} aria-label="Reset map view" title="Reset map view">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
           <circle cx="12" cy="12" r="4" /><path d="M12 2v5m0 10v5M2 12h5m10 0h5" />

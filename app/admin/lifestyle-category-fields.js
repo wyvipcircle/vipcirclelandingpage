@@ -15,6 +15,10 @@ export function LifestyleCategoryFields({ card }) {
       <textarea name="vendors" defaultValue={card?.vendors} rows={4} maxLength={4000} />
       <small>Enter one provider name per line. Leave empty for categories without published providers.</small>
     </label>
+    <label>Vendor map locations
+      <textarea name="lifestyle-locations" defaultValue={card?.vendorLocations} rows={4} maxLength={6000} />
+      <small>One per line, using Vendor name | latitude, longitude. Only add locations verified for that vendor.</small>
+    </label>
     <details className="cms-fields">
       <summary>Packages</summary>
       <div>

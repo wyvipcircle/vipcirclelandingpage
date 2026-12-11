@@ -8,6 +8,7 @@ import { hasShowcase, readShowcaseCards } from "./showcase";
 import { countryName, stayFields } from "../vip-stay/listings";
 import { mapPoint, stayTrip, tripGroups } from "../vip-stay/trip";
 import { httpsUrl } from "../r/stay-data";
+import { providerLocations } from "../vip-lifestyle/provider-locations";
 import { lifestylePackageFields, maxLifestylePackages } from "../vip-lifestyle/categories";
 import { emailAddress } from "./auth";
 
@@ -282,6 +283,13 @@ function readLifestyleDetails(form) {
     throw new CmsInputError("Enter the provider list in up to 4,000 characters.");
   }
   const details = { vendors: vendors.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).join("\n") };
+  const locations = form.get("lifestyle-locations");
+  if (locations !== null) {
+    if (typeof locations !== "string" || locations.length > 6000 || providerLocations(locations).some((point) => !point)) {
+      throw new CmsInputError("Enter each vendor location as Name | latitude, longitude.");
+    }
+    details.vendorLocations = locations.trim();
+  }
   const description = form.get("lifestyle-description");
   if (description !== null) {
     if (typeof description !== "string" || description.trim().length > 500) {

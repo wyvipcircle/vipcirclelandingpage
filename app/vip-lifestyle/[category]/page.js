@@ -6,7 +6,9 @@ import { Hero, PublicPage } from "../../site";
 import { StayIcon } from "../../stay-icon";
 import { CategoryOffers } from "../category-offers";
 import { loadLifestyleCategory } from "../category-data";
+import "leaflet/dist/leaflet.css";
 import "../../vip-stay/[id]/property.css";
+import { VendorMap } from "../vendor-map";
 
 export async function generateMetadata({ params }) {
   const { category } = await loadLifestyleCategory((await params).category) || {};
@@ -21,7 +23,7 @@ export default async function LifestyleCategoryPage({ params }) {
   await connection();
   const listing = await loadLifestyleCategory((await params).category);
   if (!listing) notFound();
-  const { category, packages, providers, sample } = listing;
+  const { category, packages, providers, sample, mapPoints } = listing;
 
   return <PublicPage>
     <div className="lifestyle-category-page">
@@ -34,6 +36,7 @@ export default async function LifestyleCategoryPage({ params }) {
           <StayIcon name="left" /> All VIP Lifestyle categories
         </Link>
         <CategoryOffers providers={providers} packages={packages} sample={sample} category={category.id} today={baliToday()} />
+        <VendorMap points={mapPoints} />
       </div>
     </div>
   </PublicPage>;

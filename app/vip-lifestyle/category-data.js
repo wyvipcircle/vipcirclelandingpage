@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { getContent } from "../cms/store";
 import { lifestyleCategories } from "../content";
+import { providerLocations } from "./provider-locations";
 import { lifestyleEditorial } from "./categories";
 
 const sampleOffers = {
@@ -37,8 +38,10 @@ export function lifestyleCategoryData(category) {
   }));
   const vendors = (category.vendors || "").trim();
   const defaultVendors = lifestyleCategories.find(([, slug]) => slug === id)?.[2].join("\n");
-  const providers = sample && (!vendors || vendors === defaultVendors) ? editorial.previewProviders : [...new Set([
-    ...vendors.split(/\r?\n/), ...offers.map(({ provider }) => provider || ""),
+  const locations = providerLocations(category.vendorLocations).filter(Boolean);
+  const sampleProviders = sample && (!vendors || vendors === defaultVendors) && !locations.length;
+  const providers = sampleProviders ? editorial.previewProviders : [...new Set([
+    ...vendors.split(/\r?\n/), ...offers.map(({ provider }) => provider || ""), ...locations.map(({ name }) => name),
   ].map((name) => name.trim()).filter(Boolean))];
 
   const packages = offers.map((offer, index) => ({
@@ -46,5 +49,9 @@ export function lifestyleCategoryData(category) {
     id: createHash("sha256").update(JSON.stringify([index, offer.name, offer.provider])).digest("hex").slice(0, 16),
     image: offer.image || category.photo,
   }));
-  return { category, packages, providers, sample };
+  const previewPositions = [[-8.652, 115.121], [-8.691, 115.156], [-8.817, 115.086]];
+  const mapPoints = (sampleProviders && category.vendorLocations === undefined
+    ? providers.slice(0, previewPositions.length).map((name, index) => ({ name, position: previewPositions[index], illustrative: true }))
+    : locations).map((point, index) => ({ ...point, id: `vendor-${index}` }));
+  return { category, packages, providers, sample, mapPoints };
 }
