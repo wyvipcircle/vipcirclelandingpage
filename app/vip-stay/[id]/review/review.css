@@ -124,3 +124,8 @@
 .review-summary-stay .review-total > div { color: var(--summary-green); font-size: clamp(1.25rem, 2.6vw, 1.8rem); line-height: 1.15; }
 .review-summary-stay > .review-send { background: var(--summary-green); }
 .review-summary-stay > .review-send:hover:not(:disabled) { background: #344d40; }
+
+.review-modal-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; margin: 0 0 20px; }
+.review-modal-details > div { border-bottom: 1px solid var(--line); padding: 8px 0; }
+.review-modal-details dt { color: var(--muted); font-size: .8rem; }
+.review-modal-details dd { margin: 3px 0 0; font-weight: 560; overflow-wrap: anywhere; }

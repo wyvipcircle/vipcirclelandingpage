@@ -50,3 +50,9 @@ CMS_ADMIN_PASSWORD_HASH=your_generated_hash
 You can use a `mysql://` `DATABASE_URL` in place of the five `DB_*` variables. Run `npm run cms:password` in your terminal to generate an owner password and its hash. Save the password privately and enter only its hash in the server setting. Keep these values out of Git. Restart the Node.js app after adding them, then sign in at `/admin`.
 
 The app creates its tables on the first database connection. The public pages can still render their bundled content before the database is configured. Back up the database to preserve published content, images and staff accounts. For local development use the same variables in `.env.local` with a local MySQL or MariaDB instance.
+
+### Website booking simulations
+
+Apply the admin repository migration `202612110031_vip_direct_website_bookings.sql` and deploy its Bookings UI. Set `VIP_BOOKINGS_SUPABASE_URL` and `VIP_BOOKINGS_SUPABASE_SECRET_KEY` server-side to connect to that same Supabase project. Each bookable website property must match exactly one property name in Bookings, ignoring letter case and surrounding spaces.
+
+Website simulations create pending IDR bookings without confirming payment or generating referral commissions.

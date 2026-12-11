@@ -9,6 +9,7 @@ import { requestStay } from "../../booking-action";
 import { bookingDate, bookingDateFormat, stayBookingHref } from "../../booking-selection";
 import { linePrice, money, priceTotals } from "../../pricing";
 import { MAX_ADD_ON_QUANTITY } from "../../trip";
+import { simulateWebsiteBooking } from "../../website-booking";
 import { PaymentDialog } from "./payment-dialog";
 import { BookingAttribution, GuestDetails } from "./review-options";
 
@@ -161,7 +162,18 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
         {hasUnpricedItems && <p className="review-payment-note">Pricing is unavailable for some selections. Edit your trip to continue to payment.</p>}
         {(presentationOptions || presentationRates) && <p className="review-payment-note">Presentation pricing.</p>}
         {!result?.success && <>
-          <PaymentDialog property={name} amount={amount} beforeOpen={() => formRef.current.reportValidity()} available={!pending && !hasUnpricedItems && totals.size === 1} />
+          <PaymentDialog property={name} amount={amount}
+            beforeOpen={() => formRef.current.reportValidity()}
+            available={!pending && !hasUnpricedItems && totals.size === 1 && totals.has("IDR")}
+            stay={{
+              details: { checkIn: bookingDateFormat.format(bookingDate(selection.checkIn)), checkOut: bookingDateFormat.format(bookingDate(selection.checkOut)) },
+              selection: { ...selection, quantities, addOns },
+              readGuest: () => {
+                const form = new FormData(formRef.current);
+                return Object.fromEntries(["firstName", "lastName", "email", "phone"].map((key) => [key, form.get(key).trim()]));
+              },
+              save: (guest, method, token) => simulateWebsiteBooking(id, { ...selection, quantities, addOns }, guest, method, token),
+            }} />
           {totals.size > 1 && <p className="review-payment-note">Payment is available for trips priced in a single currency.</p>}
           {result?.error && <p className="form-error" role="alert">{result.error}</p>}
           {!presentationOptions && <button type="submit" className="review-request" disabled={pending}>
