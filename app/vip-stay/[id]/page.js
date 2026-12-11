@@ -51,7 +51,7 @@ export default async function DirectStayPage({ params, searchParams }) {
   const amenities = [...trip.amenities.filter((item) => item?.name), ...(preview?.amenities ?? [])];
   const points = [{ id: "property", name, coordinates: trip.coordinates }, ...activities].flatMap((item) => {
     const position = mapPoint(item.coordinates);
-    return position ? [{ id: item.id, name: item.name, position }] : [];
+    return position ? [{ id: item.id, name: item.name, position, photo: item.photo }] : [];
   });
 
   return (

@@ -14,11 +14,19 @@ function drivingRouteUrl(origin, destination) {
   return `${routeEndpoint}${points}?overview=simplified&geometries=geojson&generate_hints=false`;
 }
 
-function routePopup(name, message, directions, approximate) {
+function routePopup(destination, message, directions, approximate) {
   const popup = document.createElement("div");
   popup.className = "trip-route-popup";
+  if (destination.photo) {
+    const photo = document.createElement("img");
+    photo.className = "trip-route-photo";
+    photo.src = destination.photo;
+    photo.alt = "";
+    photo.decoding = "async";
+    popup.append(photo);
+  }
   const title = document.createElement("strong");
-  title.textContent = name;
+  title.textContent = destination.name;
   const details = document.createElement("p");
   details.setAttribute("role", "status");
   details.textContent = message;
@@ -66,6 +74,11 @@ export function LifestyleMap({ points, active, onSelect, approximate, location }
           maxZoom: 19,
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         }).addTo(instance);
+        if (origin && points.length > 1) {
+          instance.attributionControl.addAttribution(
+            '<a href="https://routing.openstreetmap.de/about.html">Routing by FOSSGIS / OSRM</a> · <a href="https://www.openstreetmap.org/fixthemap">Fix the map</a>',
+          );
+        }
         const markers = new Map();
         for (const point of points) {
           const icon = L.divIcon({
@@ -76,7 +89,7 @@ export function LifestyleMap({ points, active, onSelect, approximate, location }
           const marker = L.marker(point.position, { icon, title: point.name }).addTo(instance);
           const label = document.createElement("span");
           label.textContent = point.name;
-          marker.bindPopup(label);
+          marker.bindPopup(label, { maxWidth: 235, autoPanPadding: [14, 14] });
           marker.on("click", () => onSelect(point.id));
           markers.set(point.id, marker);
         }
@@ -95,7 +108,7 @@ export function LifestyleMap({ points, active, onSelect, approximate, location }
       instance?.remove();
       map.current = null;
     };
-  }, [points, onSelect]);
+  }, [points, origin, onSelect]);
 
   useEffect(() => {
     const state = map.current;
@@ -108,7 +121,7 @@ export function LifestyleMap({ points, active, onSelect, approximate, location }
     if (active === "property") return;
 
     if (!origin) {
-      marker.setPopupContent(routePopup(destination.name, "Villa location is needed to calculate the route."));
+      marker.setPopupContent(routePopup(destination, "Villa location is needed to calculate the route."));
       return;
     }
 
@@ -124,7 +137,7 @@ export function LifestyleMap({ points, active, onSelect, approximate, location }
     function showRoute(route) {
       const minutes = Math.max(1, Math.round(route.duration / 60));
       const distance = route.distance < 1000 ? `${Math.round(route.distance)} m` : `${(route.distance / 1000).toFixed(1)} km`;
-      marker.setPopupContent(routePopup(destination.name, `About ${minutes} min by car · ${distance}`, directions, approximate));
+      marker.setPopupContent(routePopup(destination, `About ${minutes} min by car · ${distance}`, directions, approximate));
       line = state.L.geoJSON(route.geometry, {
         interactive: false,
         style: { color: "#9a6b06", weight: 4, opacity: .88, dashArray: "6 5" },
@@ -155,7 +168,7 @@ export function LifestyleMap({ points, active, onSelect, approximate, location }
         showRoute(route);
       } catch {
         if (!controller.signal.aborted) {
-          marker.setPopupContent(routePopup(destination.name, "Driving estimate is unavailable.", directions, approximate));
+          marker.setPopupContent(routePopup(destination, "Driving estimate is unavailable.", directions, approximate));
         }
       }
     }
@@ -163,7 +176,7 @@ export function LifestyleMap({ points, active, onSelect, approximate, location }
     const cached = routes.current.get(url);
     if (cached) showRoute(cached);
     else {
-      marker.setPopupContent(routePopup(destination.name, "Calculating driving distance…", directions, approximate));
+      marker.setPopupContent(routePopup(destination, "Calculating driving distance…", directions, approximate));
       loadRoute();
     }
     return () => {
@@ -182,20 +195,25 @@ export function LifestyleMap({ points, active, onSelect, approximate, location }
   }
 
   const mapLink = location ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}` : "";
+  const hasMap = points.length > 0 && !failed;
   return <div className="lifestyle-map" id="experience-map">
-    {points.length > 0 && <div ref={canvas} className="lifestyle-map-canvas" role="region" aria-label="Map of the property and nearby activities" />}
+    {points.length > 0 && <div className="lifestyle-map-stage">
+      <div ref={canvas} className="lifestyle-map-canvas" role="region" aria-label="Map of the property and nearby activities" />
+      {ready && points.length > 1 && <button type="button" className="trip-map-reset" onClick={resetView} aria-label="Reset map view" title="Reset map view">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" /><path d="M12 2v5m0 10v5M2 12h5m10 0h5" />
+        </svg>
+      </button>}
+    </div>}
     <div className="lifestyle-map-legend">
-      {points.length > 0 && !failed ? <>
-        {points.some((point) => point.id === "property") && <span><i className="map-dot villa" /> {approximate ? "Approximate villa location" : "Property"}</span>}
-        {points.some((point) => point.id !== "property") && <span><i className="map-dot activity" /> VIP Lifestyle</span>}
-      </> : <span>{failed ? "The interactive map could not load." : "Map pins are coming soon for this property."}</span>}
-      {ready && points.length > 1 && <button type="button" className="trip-map-reset" onClick={resetView}>Reset map view</button>}
-      {active && active !== "property" && origin && !failed && <span>
-        <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noreferrer">Routing by FOSSGIS / OSRM</a>
-        <span aria-hidden="true">·</span>
-        <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noreferrer">Fix the map</a>
-      </span>}
-      {mapLink && <a href={mapLink} target="_blank" rel="noreferrer">Open area map</a>}
+      {hasMap ? <>
+        {origin && <span className="map-dot villa" role="img"
+          aria-label={approximate ? "Approximate villa location" : "Property"} title={approximate ? "Approximate villa location" : "Property"} />}
+        {points.some((point) => point.id !== "property") && <span className="map-dot activity" role="img" aria-label="VIP Lifestyle" title="VIP Lifestyle" />}
+      </> : <>
+        <span>{failed ? "The interactive map could not load." : "Map pins are coming soon for this property."}</span>
+        {mapLink && <a href={mapLink} target="_blank" rel="noreferrer">Open area map</a>}
+      </>}
     </div>
   </div>;
 }
