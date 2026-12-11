@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { StayIcon } from "../stay-icon";
 
-const rotationInterval = 5000;
+const rotationInterval = 2500;
 
 function advance(track, direction, reducedMotion) {
   const step = track.firstElementChild?.offsetWidth + parseFloat(getComputedStyle(track).columnGap);
@@ -20,7 +19,6 @@ export function ListingCarousel({ children }) {
   const viewport = useRef(null);
   const lastInteraction = useRef(0);
   const [overflow, setOverflow] = useState(false);
-  const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
@@ -41,7 +39,7 @@ export function ListingCarousel({ children }) {
   }, [children]);
 
   useEffect(() => {
-    if (!overflow || paused || reducedMotion) return;
+    if (!overflow || reducedMotion) return;
     const track = viewport.current;
     let visible = false;
     const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }, { threshold: .2 });
@@ -53,7 +51,7 @@ export function ListingCarousel({ children }) {
       }
     }, rotationInterval);
     return () => { observer.disconnect(); clearInterval(timer); };
-  }, [overflow, paused, reducedMotion]);
+  }, [overflow, reducedMotion]);
 
   function move(direction) {
     lastInteraction.current = performance.now();
@@ -61,13 +59,6 @@ export function ListingCarousel({ children }) {
   }
 
   return <div className="stay-carousel">
-    {overflow && <div className="stay-carousel-controls" aria-label="Stay gallery controls">
-      {!reducedMotion && <button type="button" className="stay-carousel-pause" onClick={() => setPaused(!paused)}>
-        {paused ? "Play slideshow" : "Pause slideshow"}
-      </button>}
-      <button type="button" className="icon-button" onClick={() => move(-1)} aria-label="Previous stays"><StayIcon name="left" /></button>
-      <button type="button" className="icon-button" onClick={() => move(1)} aria-label="Next stays"><StayIcon name="right" /></button>
-    </div>}
     <div className="stay-carousel-track" ref={viewport} role="region" aria-label="VIP Stay gallery" tabIndex={overflow ? 0 : undefined}
       onTouchStart={() => { lastInteraction.current = performance.now(); }}
       onTouchEnd={() => { lastInteraction.current = performance.now(); }}
