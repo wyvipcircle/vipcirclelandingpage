@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useState } from "react";
 import { Arrow } from "../../interactions";
 import { StayIcon } from "../../stay-icon";
 import { bookedActivity } from "../activity-packages";
@@ -48,20 +48,6 @@ export function BookingForm({ id, today, units, activities, initial, points, app
   const [active, setActive] = useState(null);
   const [checkIn, setCheckIn] = useState(initial.checkIn);
   const [checkOut, setCheckOut] = useState(initial.checkOut);
-  const activityList = useRef(null);
-  const selectMapPin = useCallback((id) => {
-    setActive(id);
-    const list = activityList.current;
-    if (!list || list.scrollHeight <= list.clientHeight) return;
-    const card = list.querySelector(`[data-activity-id="${CSS.escape(id)}"]`);
-    if (!card) return;
-    const panel = list.getBoundingClientRect();
-    const item = card.getBoundingClientRect();
-    if (item.top < panel.top || item.bottom > panel.bottom) {
-      const scale = list.currentCSSZoom || panel.height / list.offsetHeight;
-      list.scrollTop += (item.top - panel.top) / scale;
-    }
-  }, []);
   const unit = units.find((item) => item.id === unitId);
   const selectedActivities = activities.filter((item) => quantities[item.id]).map((item) => bookedActivity(item, addOns[item.id]));
   const count = (unit ? 1 : 0) + selectedActivities.length;
@@ -98,9 +84,9 @@ export function BookingForm({ id, today, units, activities, initial, points, app
         <p className="eyebrow">Reservations</p>
         <h2 id="accommodation-title">Choose your stay</h2>
         <div className="trip-units" role="group" aria-label="Accommodation options">
-          {units.map((item) => <article className="trip-unit" key={item.id}>
+          {units.map((item) => <article className="trip-unit" data-selected={unitId === item.id || undefined} key={item.id}>
             {item.photo && <img src={item.photo} alt="" loading="lazy" />}
-            <div>
+            <div className="trip-unit-copy">
               <h3>{item.name}</h3>
               {item.note && <p>{item.note}</p>}
               {item.guests && <p className="trip-capacity"><StayIcon name="users" /> Up to {item.guests} guests</p>}
@@ -119,36 +105,42 @@ export function BookingForm({ id, today, units, activities, initial, points, app
       <section className="trip-section" id="local-experiences" aria-labelledby="local-experiences-title">
         <p className="eyebrow">VIP Lifestyle</p>
         <h2 id="local-experiences-title">Around your stay</h2>
-        <p className="trip-body-copy">Explore the area and add experiences to your booking request.</p>
-        <div className="trip-explore" data-has-map={points.length > 0 || undefined}>
-          <LifestyleMap points={points} active={active} onSelect={selectMapPin} approximate={approximate} location={location} />
-          {activities.length === 0 && <p className="trip-body-copy">Add-ons are coming soon for this property.</p>}
-          {activities.length > 0 && <div className="trip-activities" ref={activityList} tabIndex={0} role="region" aria-label="Nearby activities">
-            {activities.map((item) => <article key={item.id} className="trip-activity" data-activity-id={item.id} data-highlighted={active === item.id || undefined}>
-              {item.photo && <img src={item.photo} alt="" loading="lazy" />}
+        <p className="trip-body-copy">Find a local experience, then choose a date and package to add it to your stay.</p>
+        {activities.length === 0 && <p className="trip-body-copy">Add-ons are coming soon for this property.</p>}
+        {activities.length > 0 && <div className="trip-activities">
+          {activities.map((item) => {
+            const choice = quantities[item.id] ? bookedActivity(item, addOns[item.id]) : null;
+            return <article key={item.id} className="trip-activity" data-highlighted={active === item.id || undefined}>
+              <img src={item.photo || "/media/lifestyle-excursions.webp"} alt="" loading="lazy" />
               <div className="trip-activity-copy">
                 <h3>{item.name}</h3>
                 {item.note && <p>{item.note}</p>}
                 {points.some((point) => point.id === item.id) && <a href="#experience-map" className="trip-map-link"
-                  onClick={(event) => {
-                    if (window.matchMedia("(min-width: 1200px)").matches) event.preventDefault();
-                    setActive(item.id);
-                  }}><StayIcon name="pin" /> Show on map</a>}
+                  onClick={() => setActive(item.id)}><StayIcon name="pin" /> Show on map</a>}
               </div>
               <div className="trip-activity-action">
-                {item.rate && <p>{item.rate}</p>}
-                {quantities[item.id] ? <>
+                {choice?.packageName && <p className="trip-activity-booked">{choice.packageName} · {bookingDateFormat.format(bookingDate(choice.date))}</p>}
+                {(choice?.rate || item.rate) && <p className="trip-card-rate">{choice?.rate || item.rate}</p>}
+                {choice ? <div className="trip-activity-controls">
                   <button className="trip-package-edit" type="button" onClick={() => setChoosing(item)}>Edit package</button>
                   <div className="trip-stepper" role="group" aria-label={`Quantity for ${item.name}`}>
-                  <button type="button" aria-label={`Remove one ${item.name}`} onClick={() => adjust(item.id, -1)}>−</button>
-                  <span aria-live="polite">{quantities[item.id]}</span>
-                  <button type="button" aria-label={`Add one ${item.name}`} disabled={quantities[item.id] >= MAX_ADD_ON_QUANTITY}
-                    onClick={() => adjust(item.id, 1)}>+</button>
-                  </div></> : <button className="trip-select" type="button" aria-label={`Add ${item.name}`} onClick={() => setChoosing(item)}>Add</button>}
+                    <button type="button" aria-label={`Remove one ${item.name}`} onClick={() => adjust(item.id, -1)}>−</button>
+                    <span aria-live="polite">{quantities[item.id]}</span>
+                    <button type="button" aria-label={`Add one ${item.name}`} disabled={quantities[item.id] >= MAX_ADD_ON_QUANTITY}
+                      onClick={() => adjust(item.id, 1)}>+</button>
+                  </div>
+                </div> : <button className="trip-select" type="button" aria-label={`Add ${item.name}`} onClick={() => setChoosing(item)}>
+                  Choose date <StayIcon name="arrow" />
+                </button>}
               </div>
-            </article>)}
-          </div>}
-        </div>
+            </article>;
+          })}
+        </div>}
+      </section>
+
+      <section className="trip-section" aria-labelledby="experience-map-title">
+        <h2 id="experience-map-title">Explore the area</h2>
+        <LifestyleMap points={points} active={active} onSelect={setActive} approximate={approximate} location={location} />
       </section>
     </div>
 

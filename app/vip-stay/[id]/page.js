@@ -11,6 +11,7 @@ import { countryName } from "../listings";
 import { startingStayRate } from "../pricing";
 import { propertyPreview } from "../property-preview";
 import { mapPoint, stayTrip, tripOptions } from "../trip";
+import { AmenityIcon } from "./amenity-icon";
 import { BookingForm } from "./booking-form";
 import { PropertyGallery } from "./property-gallery";
 import "./property.css";
@@ -37,7 +38,9 @@ export default async function DirectStayPage({ params, searchParams }) {
   const preview = propertyPreview(stay);
   const nightlyRate = startingStayRate(stay);
   const options = tripOptions(stay, trip);
-  const units = [...options.units, ...(preview?.units ?? [])];
+  const units = [...options.units, ...(preview?.units ?? [])].map((unit) => ({
+    ...unit, photo: unit.photo || photo,
+  }));
   const activities = [...options.activities, ...(preview?.activities ?? [])];
   const initial = bookingSelection(await searchParams, activities);
   const photos = [...new Map([
@@ -76,12 +79,13 @@ export default async function DirectStayPage({ params, searchParams }) {
           </section>
           {amenities.length > 0 && <section className="trip-section" aria-labelledby="property-amenities-title">
             <h2 id="property-amenities-title">What you get</h2>
-            <div className="property-amenities">
-              {amenities.map((item, index) => <article key={index} className="property-amenity photo-card">
-                {(item.photo || photo) && <img src={item.photo || photo} alt="" loading="lazy" />}
-                <h3>{item.name}</h3>
-              </article>)}
-            </div>
+            <ul className="property-amenities">
+              {amenities.map((item, index) => <li key={index} className="property-amenity">
+                <AmenityIcon name={item.name} />
+                <strong>{item.name}</strong>
+                {item.photo && <img src={item.photo} alt="" loading="lazy" />}
+              </li>)}
+            </ul>
           </section>}
         </BookingForm>
       </article>

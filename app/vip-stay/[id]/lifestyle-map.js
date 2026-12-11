@@ -68,6 +68,14 @@ export function LifestyleMap({ points, active, onSelect, approximate, location }
     }
   }, [active, ready]);
 
+  function resetView() {
+    const instance = map.current?.instance;
+    if (!instance) return;
+    instance.closePopup();
+    instance.fitBounds(points.map((point) => point.position), { padding: [32, 32], maxZoom: points.length === 1 ? 14 : 15 });
+    onSelect(null);
+  }
+
   const mapLink = location ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}` : "";
   return <div className="lifestyle-map" id="experience-map">
     {points.length > 0 && <div ref={canvas} className="lifestyle-map-canvas" role="region" aria-label="Map of the property and nearby activities" />}
@@ -76,6 +84,7 @@ export function LifestyleMap({ points, active, onSelect, approximate, location }
         {points.some((point) => point.id === "property") && <span><i className="map-dot villa" /> {approximate ? "Approximate villa location" : "Property"}</span>}
         {points.some((point) => point.id !== "property") && <span><i className="map-dot activity" /> VIP Lifestyle</span>}
       </> : <span>{failed ? "The interactive map could not load." : "Map pins are coming soon for this property."}</span>}
+      {ready && points.length > 1 && <button type="button" className="trip-map-reset" onClick={resetView}>Reset map view</button>}
       {mapLink && <a href={mapLink} target="_blank" rel="noreferrer">Open area map</a>}
     </div>
   </div>;
