@@ -6,18 +6,12 @@ import { vipStayFaqGroups, vipStayRequirements } from "../content";
 import { FAQ } from "../interactions";
 import { Heading, Hero, Join, ProgramAbout, PublicPage } from "../site";
 import { ListingCard } from "./listing-card";
-import { countryName, stayDestinations } from "./listings";
+import { countryName, stayDestinations, visibleListings } from "./listings";
 
 export const metadata = {
   title: "VIP Stay",
   description: "Browse villas, hotels, and resorts and request your booking directly with VIPCIRCLE.",
 };
-
-function visibleListings(cards) {
-  const featured = ["villa palem", "uluviu", "villa bugis"];
-  const selected = featured.flatMap((name) => cards.filter((card) => card.name.trim().toLowerCase() === name));
-  return [...selected, ...cards.filter((card) => !selected.includes(card))].slice(0, 6);
-}
 
 export default async function VipStayPage({ searchParams }) {
   await connection();

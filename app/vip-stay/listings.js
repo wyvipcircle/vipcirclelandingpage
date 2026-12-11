@@ -25,3 +25,9 @@ export const stayFields = [
   { key: "guests", label: "Maximum guests", max: 3, number: true },
   { key: "rate", label: "Manual starting nightly rate with currency (e.g. IDR 4,500,000)", max: 32 },
 ];
+
+export function visibleListings(cards) {
+  const featured = ["villa palem", "uluviu", "villa bugis"];
+  const selected = featured.flatMap((name) => cards.filter((card) => card.name.trim().toLowerCase() === name));
+  return [...selected, ...cards.filter((card) => !selected.includes(card))].slice(0, 6);
+}
