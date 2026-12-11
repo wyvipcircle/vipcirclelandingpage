@@ -26,12 +26,23 @@ const mediaId = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9
 
 export class CmsInputError extends Error {}
 
+const usReference = /\b(?:U\.S(?:\.A)?\.?(?![a-z])|US(?:A)?\b|[Uu]nited [Ss]tates\b|[Aa]merican\b)/;
+
+function useUpdatedBrandCopy(section, key, value) {
+  // Older CMS entries may still contain the company location previously used in the public copy.
+  return ((section === "about" && !/Image$/.test(key)) ||
+    (section === "footer" && key === "description") ||
+    (section === "faq" && key === "q0item0Body0")) && usReference.test(value);
+}
+
 function decodeRow(section, row) {
   const values = defaultValues(section);
   const stored = row ? JSON.parse(row.body) : {};
 
   for (const key of Object.keys(values)) {
-    if (Object.hasOwn(stored, key) && typeof stored[key] === typeof values[key]) values[key] = stored[key];
+    const value = stored[key];
+    if (Object.hasOwn(stored, key) && typeof value === typeof values[key] &&
+      !useUpdatedBrandCopy(section, key, value)) values[key] = value;
   }
   if (section === "home" && stored.heroVideoUrl && !values.heroImage) values.heroImage = homepageHeroPhotos.heroImage.value;
 

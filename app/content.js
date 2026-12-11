@@ -77,7 +77,7 @@ export const propertyQuestions = [
 
 export const faqGroups = [
   { title: "General", items: [
-    qa("What is VIPCIRCLE?", "VIPCIRCLE is a circle for creators, villa hosts and local vendors. We connect influential creators, exceptional properties and local experiences in one seamless booking and commission ecosystem. Born in Bali, managed by a U.S. company."),
+    qa("What is VIPCIRCLE?", "VIPCIRCLE is a circle for creators, villa hosts and local vendors. We connect influential creators, exceptional properties and local experiences in one seamless booking and commission ecosystem. Born in Bali."),
     qa("How does it work?", "Properties list their stays, creators share them using tracked links, and travelers discover stays and experiences through people they trust."),
     qa("What’s coming next to VIPCIRCLE?", "Explore VIP Stay, VIP Lifestyle, and VIP Community. VIP Pass and VIP Score are coming soon."),
     qa("Where does VIPCIRCLE operate?", "VIPCIRCLE starts in Bali, Indonesia."),

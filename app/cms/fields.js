@@ -133,11 +133,11 @@ const about = [
   group("Our vision", heading("vision", "Our Vision", "One circle. Every part of the", "trip.", "Our vision is simple. The people who inspire travel, host it and shape it belong in the same circle. VIPCIRCLE starts with stays and lifestyle, and grows into community, access and rewards.")),
   group("Our roots", {
     ...heading("roots", "Our Roots", "Ideas from the island.", "Standards"),
-    rootsTail: text("Heading after highlighted words", "from the U.S."),
+    rootsTail: text("Heading after highlighted words", "we share."),
     rootsImage: image("Roots image", "bali-origins.webp"),
     rootsAlt: text("Image description", "Illustration of friends meeting in a Bali pavilion"),
     rootsStory: long("Bali origin paragraph", "Bali is where creators, villa hosts and local vendors already cross paths over morning coffee, at sunset, and mid-shoot. Every idea behind VIPCIRCLE began in conversations like these, on the island, with the people we build for."),
-    rootsStandards: long("Accountability paragraph", "Ideas are born on the island, but VIPCIRCLE is run to the standards of a U.S. company. Clear terms, tracked bookings and confirmed payouts, so every partner can trust the circle."),
+    rootsStandards: long("Accountability paragraph", "VIPCIRCLE is built on clear terms, tracked bookings, and confirmed payouts so every partner knows what to expect."),
   }),
 ];
 
@@ -283,7 +283,7 @@ export const cmsSections = {
   faq: { title: "FAQ", path: "/faq", groups: faq },
   footer: { title: "Footer", path: "/", groups: [
     group("Contact and brand", {
-      description: long("Company description", "A VIP Circle for creators, villa hosts, and vendors. Born in Bali. Managed by a U.S. company."),
+      description: long("Company description", "A VIP Circle for creators, villa hosts, and vendors. Born in Bali."),
       email: text("Contact email", "hello@vipcircle.com", "email"),
       location: text("Location", "Bali, Indonesia"),
       hours: text("Business hours", "Mon–Fri, 09:00–18:00 WITA"),
