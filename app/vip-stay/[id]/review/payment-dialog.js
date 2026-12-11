@@ -69,12 +69,15 @@ export function PaymentDialog({ property, amount, available, beforeOpen, stay })
           <div><dt>Check-out</dt><dd>{stay.details.checkOut}</dd></div>
         </dl>}
         <div className="review-payment-amount"><span>{property}</span><strong>{amount}</strong></div>
-        <p className="review-payment-disclosure">{stay ? "Simulated payment. Your booking will be saved as pending." : "Payment demonstration. No charge or reservation is made."}</p>
+        <p className="review-payment-disclosure">{stay ? "Simulated payment. Your booking will be confirmed without a charge." : "Payment demonstration. No charge or reservation is made."}</p>
         {finished ? <div className="review-payment-finished" role="status" tabIndex={-1} ref={(node) => node?.focus()}>
           <StayIcon name="check" />
           <h3>Payment simulation complete</h3>
           <p>{method} · {amount}</p>
-          {reference && <p>Booking reference: {reference}</p>}
+          {reference && <p>Booking reference: <span title={reference}>{
+            reference.replace(/^VC-WEB-([0-9a-f]{8})-([0-9a-f]{4})-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+              (_, first, second) => "VC-WEB-" + (first + second).toUpperCase())
+          }</span></p>}
           <button type="button" className="button review-send" onClick={() => dialog.current.close()}>Back to booking</button>
         </div> : <>
           <fieldset className="review-payment-methods" disabled={saving}>
