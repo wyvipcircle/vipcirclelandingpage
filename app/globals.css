@@ -453,7 +453,7 @@ section[id] { scroll-margin-top: 20px; }
   .stay-listings { grid-template-columns: minmax(0, 1fr); }
 }
 .gallery.community-gallery {
-  --community-cards-per-view: 3;
+  --community-cards-per-view: 4;
   --gallery-gap: clamp(14px, 1.75vw, 26px);
   margin-top: clamp(24px, 3vw, 42px);
 }
