@@ -3,23 +3,25 @@
 import { useRef, useState } from "react";
 import { StayIcon } from "../../../stay-icon";
 
-export function CheckInChoice({ value, onChange, disabled }) {
-  return <>
-    <fieldset className="review-checkin" aria-labelledby="review-guest-title" disabled={disabled}>
-      <label>
-        <input type="radio" name="checkInAs" value="circle" required checked={value === "circle"} onChange={() => onChange("circle")} />
-        <span><span className="brand-mark" aria-hidden="true" /><strong>Join VIP Circle</strong><small>Request membership with your booking.</small></span>
-      </label>
-      <label>
-        <input type="radio" name="checkInAs" value="guest" required checked={value === "guest"} onChange={() => onChange("guest")} />
-        <span><StayIcon name="users" /><strong>Continue as guest</strong><small>Book with your name and email.</small></span>
-      </label>
-    </fieldset>
-    <div className="review-fields review-contact" hidden={!value}>
-      <label>Full name<input name="name" autoComplete="name" maxLength={120} required={Boolean(value)} disabled={!value || disabled} /></label>
-      <label>Email address<input type="email" name="email" autoComplete="email" maxLength={254} required={Boolean(value)} disabled={!value || disabled} /></label>
-    </div>
-  </>;
+export function GuestDetails({ disabled }) {
+  return <fieldset className="review-fields review-contact" aria-labelledby="review-guest-title" disabled={disabled}>
+    <label>
+      <span>Lead guest’s full name</span>
+      <input name="name" autoComplete="name" maxLength={120} required />
+    </label>
+    <label>
+      <span>Email address</span>
+      <input type="email" name="email" autoComplete="email" maxLength={254} required />
+    </label>
+    <label className="review-contact-wide">
+      <span>Phone number <small>Optional</small></span>
+      <input type="tel" name="phone" autoComplete="tel" maxLength={30} placeholder="+62 …" />
+    </label>
+    <label className="review-contact-wide">
+      <span>Special requests <small>Optional</small></span>
+      <textarea name="requests" rows={3} maxLength={300} placeholder="Expected arrival time, bedding preferences, or accessibility needs" />
+    </label>
+  </fieldset>;
 }
 
 function CreatorName({ creator }) {

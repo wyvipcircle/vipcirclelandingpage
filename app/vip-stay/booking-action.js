@@ -54,8 +54,12 @@ export async function requestStay(id, form) {
     return { error: "An add-on is no longer available. Refresh the property page and review your trip." };
   }
 
-  const checkInAs = form.get("checkInAs");
-  if (checkInAs !== "circle" && checkInAs !== "guest") return { error: "Choose how you’d like to check in." };
+  const phone = String(form.get("phone") ?? "").trim();
+  const requests = String(form.get("requests") ?? "").trim();
+  if (phone && (phone.length > 30 || !/^\+?[0-9 ()-]+$/.test(phone) || phone.replace(/\D/g, "").length < 6)) {
+    return { error: "Enter a valid phone number or leave it blank." };
+  }
+  if (requests.length > 300) return { error: "Keep special requests to 300 characters or fewer." };
   const voucher = form.get("voucher");
   if (voucher !== null && (typeof voucher !== "string" || !/^[A-Za-z0-9_-]{0,40}$/.test(voucher.trim()))) {
     return { error: "Enter a valid voucher code." };
@@ -72,18 +76,21 @@ export async function requestStay(id, form) {
   const application = new FormData();
   application.set("name", form.get("name") ?? "");
   application.set("email", form.get("email") ?? "");
-  application.set("description", [
+  const details = [
     "Direct VIP Stay booking request",
     `Property: ${property.name} (${property.id})`,
     `Check-in: ${checkIn}`,
     `Check-out: ${checkOut}`,
     `Guests: ${guests}`,
     `Stay option: ${unit.name}`,
-    `Check-in as: ${checkInAs === "circle" ? "VIP Circle membership interest" : "Guest"}`,
+    ...(phone ? [`Phone: ${phone}`] : []),
+    ...(requests ? [`Special requests: ${requests}`] : []),
     ...(voucher?.trim() ? [`Voucher to verify: ${voucher.trim()}`] : []),
     ...(creator ? [`Recommended by: ${creator.name}`] : []),
     ...(addOns.length ? ["VIP Lifestyle add-ons:", ...addOns] : []),
-  ].join("\n"));
+  ].join("\n");
+  if (details.length > 1600) return { error: "Shorten your special requests or reduce the number of add-ons, then try again." };
+  application.set("description", details);
 
   const result = await submitApplication("stay", application);
   if (result.error?.startsWith("We couldn’t")) return { error: "We couldn’t send your booking request. Please try again." };

@@ -10,13 +10,13 @@ import { bookingDate, bookingDateFormat, stayBookingHref } from "../../booking-s
 import { linePrice, money, priceTotals } from "../../pricing";
 import { MAX_ADD_ON_QUANTITY } from "../../trip";
 import { PaymentDialog } from "./payment-dialog";
-import { BookingAttribution, CheckInChoice } from "./review-options";
+import { BookingAttribution, GuestDetails } from "./review-options";
 
 export function BookingReview({ id, name, place, photo, unit, activities, selection, creators, today }) {
   const [quantities, setQuantities] = useState(selection.quantities);
   const [addOns, setAddOns] = useState(selection.addOns);
   const [choosing, setChoosing] = useState(null);
-  const [checkInAs, setCheckInAs] = useState("");
+  const formRef = useRef(null);
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState(null);
   const busy = useRef(false);
@@ -44,10 +44,6 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
   async function submit(event) {
     event.preventDefault();
     if (presentationOptions || busy.current || result?.success) return;
-    if (!checkInAs) {
-      event.currentTarget.querySelector('input[name="checkInAs"]').reportValidity();
-      return;
-    }
     const form = new FormData(event.currentTarget);
     for (const key of ["checkIn", "checkOut", "guests"]) form.set(key, selection[key]);
     form.set("unit", unit.id);
@@ -76,12 +72,14 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
     <p className="eyebrow review-label">VIP Stay</p>
     <h1>Your booking</h1>
 
-    <form className="review-layout" onSubmit={submit} aria-busy={pending}>
+    <form ref={formRef} className="review-layout" onSubmit={submit} aria-busy={pending}>
       <div className="review-details">
-        <section className="review-section" aria-labelledby="review-guest-title">
-          <h2 id="review-guest-title">Who’s checking in?</h2>
-          {result?.success ? <p role="status">Request received. We’ll email you to confirm availability and rates.</p> :
-            <CheckInChoice value={checkInAs} onChange={setCheckInAs} disabled={pending} />}
+        <section className="review-section review-guest" aria-labelledby="review-guest-title">
+          <h2 id="review-guest-title">Guest details</h2>
+          {result?.success ? <p role="status">Request received. We’ll email you to confirm availability and rates.</p> : <>
+            <p>Enter the details of the guest who will check in. We’ll send booking updates to this email address.</p>
+            <GuestDetails disabled={pending} />
+          </>}
         </section>
 
         <section className="review-section" aria-labelledby="review-stay-title">
@@ -98,6 +96,7 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
           <dl className="review-dates">
             <div><dt>Check-in</dt><dd>{bookingDateFormat.format(bookingDate(selection.checkIn))}</dd></div>
             <div><dt>Check-out</dt><dd>{bookingDateFormat.format(bookingDate(selection.checkOut))}</dd></div>
+            <div><dt>Guests</dt><dd>{selection.guests}</dd></div>
           </dl>
         </section>
 
@@ -152,7 +151,7 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
         {hasUnpricedItems && <p className="review-payment-note">Pricing is unavailable for some selections. Edit your trip to continue to payment.</p>}
         {(presentationOptions || presentationRates) && <p className="review-payment-note">Presentation pricing.</p>}
         {!result?.success && <>
-          <PaymentDialog property={name} amount={amount} available={!pending && !hasUnpricedItems && totals.size === 1} />
+          <PaymentDialog property={name} amount={amount} beforeOpen={() => formRef.current.reportValidity()} available={!pending && !hasUnpricedItems && totals.size === 1} />
           {totals.size > 1 && <p className="review-payment-note">Payment is available for trips priced in a single currency.</p>}
           {result?.error && <p className="form-error" role="alert">{result.error}</p>}
           {!presentationOptions && <button type="submit" className="review-request" disabled={pending}>
