@@ -1,22 +1,13 @@
 import Link from "next/link";
 import { StayIcon } from "../stay-icon";
 
-const featuredFacts = new Map([
-  ["villa palem", { bedrooms: "5", bathrooms: "5", area: "960" }],
-  ["uluviu", { bedrooms: "6", bathrooms: "7", area: "820" }],
-  ["villa bugis", { bedrooms: "4", bathrooms: "4", area: "540" }],
-  ["nor hood", { bedrooms: "3", bathrooms: "3", area: "310" }],
-]);
-
 export function ListingFacts({ stay, compact = false }) {
-  const fallback = compact ? featuredFacts.get(stay.name.trim().toLowerCase()) : null;
-  const bedrooms = stay.bedrooms || fallback?.bedrooms;
-  const bathrooms = stay.bathrooms || fallback?.bathrooms;
+  const { bedrooms, bathrooms, area } = stay;
   const bathLabel = compact ? "bathroom" : "bath";
   const facts = [
     ["bed", bedrooms, Number(bedrooms) === 1 ? " bedroom" : " bedrooms"],
     ["bath", bathrooms, ` ${bathLabel}${Number(bathrooms) === 1 ? "" : "s"}`],
-    ["area", stay.area || fallback?.area, " m²"],
+    ["area", area, " m²"],
     ...(!compact ? [["users", stay.guests, Number(stay.guests) === 1 ? " guest" : " guests"]] : []),
   ];
   if (!facts.some(([, value]) => value)) return null;

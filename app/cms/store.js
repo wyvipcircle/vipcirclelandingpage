@@ -2,6 +2,7 @@ import { stayRateSources } from "../vip-stay/pricing";
 import { randomUUID } from "node:crypto";
 import { cache } from "react";
 import { creatorPlatforms, normalizeCreatorHandle } from "../creator-socials";
+import { applyManagedStays, loadManagedCatalog } from "./managed-catalog";
 import { dbConfigured, getDatabase } from "./db";
 import { defaultValues, homepageHeroPhotos, sectionFields } from "./fields";
 import { hasShowcase, readShowcaseCards } from "./showcase";
@@ -65,7 +66,17 @@ export const getContent = cache(async (section) => {
     console.error("VIPCIRCLE CMS could not read the published section", section, error.code || error.name);
     content = decodeRow(section);
   }
-  return content.cards === null ? content.values : { ...content.values, showcaseCards: content.cards };
+  if (content.cards === null) return content.values;
+  let showcaseCards = content.cards;
+  if (section === "vip-stay" || section === "vip-lifestyle") {
+    const catalog = await loadManagedCatalog();
+    showcaseCards = section === "vip-stay"
+      ? applyManagedStays(content.cards, catalog?.properties)
+      : content.cards.map((card) => ({
+        ...card, managedProviders: catalog?.providers?.[card.id],
+      }));
+  }
+  return { ...content.values, showcaseCards };
 });
 
 async function makeWebp(file, label, hero = false) {

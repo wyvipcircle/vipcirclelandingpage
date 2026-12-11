@@ -1,7 +1,7 @@
 "use server";
 
 import { submitApplication } from "../application-actions";
-import { readSection } from "../cms/store";
+import { getContent } from "../cms/store";
 import { baliToday } from "../r/stay-data";
 import { bookedActivity } from "./activity-packages";
 import { activityChoice, activityDateInTrip, validBookingDate } from "./booking-selection";
@@ -13,8 +13,8 @@ export async function requestStay(id, form) {
   if ([...form.keys()].some((key) => key.startsWith("preview-")) || String(form.get("unit")).startsWith("preview-")) {
     return { error: "This selection is available in the presentation checkout only." };
   }
-  const { cards } = await readSection("vip-stay");
-  const property = cards.find((card) => card.id === id);
+  const { showcaseCards } = await getContent("vip-stay");
+  const property = showcaseCards.find((card) => card.id === id);
   if (!property) return { error: "This property is no longer listed." };
   if (property.presentationOnly) return { error: "This property is available in the presentation checkout only." };
 

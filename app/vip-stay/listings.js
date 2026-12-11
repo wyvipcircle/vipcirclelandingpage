@@ -26,8 +26,19 @@ export const stayFields = [
   { key: "rate", label: "Manual starting nightly rate with currency (e.g. IDR 4,500,000)", max: 32 },
 ];
 
+const publishedStays = [
+  ["property0", "Villa Palem", { bedrooms: "5", bathrooms: "5", area: "960" }],
+  ["property1", "Uluviu", { bedrooms: "6", bathrooms: "7", area: "820" }],
+  ["property3", "Villa Bugis", { bedrooms: "4", bathrooms: "4", area: "540" }],
+  ["asvara-villa-keiki", "Asvara Villa Keiki"],
+  ["the-young-villas", "The Young Villas"],
+  ["balitecture", "Balitecture"],
+];
+
 export function visibleListings(cards) {
-  const featured = ["villa palem", "uluviu", "villa bugis"];
-  const selected = featured.flatMap((name) => cards.filter((card) => card.name.trim().toLowerCase() === name));
-  return [...selected, ...cards.filter((card) => !selected.includes(card))].slice(0, 6);
+  return publishedStays.flatMap(([id, name, facts]) => {
+    const card = cards.find((entry) => entry.name.trim().toLowerCase() === name.toLowerCase())
+      || cards.find((entry) => entry.id === id);
+    return card ? [{ ...facts, ...card }] : [];
+  });
 }

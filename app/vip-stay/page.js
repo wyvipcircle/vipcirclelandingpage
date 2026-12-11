@@ -6,7 +6,7 @@ import { vipStayFaqGroups, vipStayRequirements } from "../content";
 import { FAQ } from "../interactions";
 import { Heading, Hero, Join, ProgramAbout, PublicPage } from "../site";
 import { ListingCard } from "./listing-card";
-import { countryName, stayDestinations, visibleListings } from "./listings";
+import { countryName, stayDestinations } from "./listings";
 
 export const metadata = {
   title: "VIP Stay",
@@ -44,7 +44,7 @@ export default async function VipStayPage({ searchParams }) {
           ))}
         </nav>}
         {cards.length ? <div className="stay-listings">
-          {visibleListings(cards).map((card) => <ListingCard stay={card} key={card.id} />)}
+          {cards.map((card) => <ListingCard stay={card} key={card.id} />)}
         </div> : <p className="listing-empty">No stays are listed for this selection yet.</p>}
       </section>
 

@@ -53,5 +53,14 @@ export function lifestyleCategoryData(category) {
   const mapPoints = (sampleProviders && category.vendorLocations === undefined
     ? providers.slice(0, previewPositions.length).map((name, index) => ({ name, position: previewPositions[index], illustrative: true }))
     : locations).map((point, index) => ({ ...point, id: `vendor-${index}` }));
+  if (Array.isArray(category.managedProviders)) {
+    const names = new Set(category.managedProviders.map(({ name }) => name));
+    const locations = category.managedProviders.flatMap(({ name, latitude, longitude }, index) =>
+      latitude == null || longitude == null ? [] : [{ name, position: [latitude, longitude], id: `vendor-${index}` }]);
+    return {
+      category, sample, providers: [...names], mapPoints: locations,
+      packages: names.size ? packages.filter(({ provider }) => !provider || names.has(provider)) : [],
+    };
+  }
   return { category, packages, providers, sample, mapPoints };
 }

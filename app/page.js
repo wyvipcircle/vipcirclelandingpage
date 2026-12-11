@@ -22,11 +22,7 @@ export default async function HomePage() {
   const [home, brands, community, faq, stay, lifestyle] = await Promise.all(
     ["home", "brands", "community", "faq", "vip-stay", "vip-lifestyle"].map(getContent),
   );
-  const properties = stay.showcaseCards;
-  const featuredStays = ["villa palem", "uluviu", "villa bugis"]
-    .map((name) => properties.find((card) => card.name.trim().toLowerCase() === name))
-    .filter(Boolean);
-  const homeStays = [...featuredStays, ...properties.filter((card) => !featuredStays.includes(card))].slice(0, 3);
+  const homeStays = stay.showcaseCards.slice(0, 3);
   const featured = ["nightlife", "spa", "surf", "coworking"];
   const experiences = [
     ...featured.flatMap((id) => lifestyle.showcaseCards.filter((card) => card.id === id)),
