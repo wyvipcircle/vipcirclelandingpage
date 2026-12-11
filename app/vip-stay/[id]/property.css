@@ -34,13 +34,32 @@
 .property-about .listing-facts { margin-top: 14px; font-size: .9rem; gap: 10px 19px; }
 .property-amenities { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
 .property-amenity {
-  display: flex; align-items: center; min-width: 0; min-height: 64px; gap: 11px; padding: 8px 11px;
-  border: 1px solid var(--line); border-radius: 12px; background: #fbf8f0;
+  display: flex; align-items: center; min-width: 0; min-height: 46px; gap: 10px;
 }
 .property-amenity strong { font-size: .92rem; font-weight: 580; overflow-wrap: anywhere; }
 .property-amenity-icon { flex: none; color: #5a471f; }
 .property-amenity-orbit { stroke: #a48134; }
 .property-amenity-dot { fill: var(--gold); stroke: #a48134; }
+
+.property-amenities-open { margin-top: 20px; border: 1px solid var(--line); background: #fff; }
+.property-amenities-open:hover { border-color: var(--gold-ink); background: var(--cream); }
+.property-amenities-dialog {
+  width: min(760px, 100% - 28px); max-height: calc(100dvh - 28px); padding: 0;
+  border: 1px solid var(--line); border-radius: 20px; color: var(--ink); background: #fff;
+  box-shadow: 0 24px 80px #17120c38;
+}
+.property-amenities-dialog::backdrop { background: #18161199; }
+.property-amenities-dialog header {
+  position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 16px clamp(16px, 4vw, 32px); border-bottom: 1px solid var(--line); background: #fff;
+}
+.property-amenities-full {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 20px;
+  padding: 16px clamp(16px, 4vw, 32px) 24px;
+}
+@media (max-width: 480px) {
+  .property-amenities-full { grid-template-columns: minmax(0, 1fr); }
+}
 
 .trip-planner { display: grid; align-items: start; grid-template-columns: minmax(0, 1fr) minmax(290px, 340px); gap: clamp(18px, 3vw, 42px); margin-top: clamp(20px, 3vw, 38px); }
 .trip-planner-main { container-type: inline-size; min-width: 0; }
@@ -85,8 +104,8 @@
   .trip-unit-copy, .trip-unit-action { padding-inline: 4px; }
   .trip-unit-action { padding-block-end: 3px; }
   .property-amenities { gap: 7px; }
-  .property-amenity { flex-direction: column; justify-content: center; gap: 4px; min-height: 80px; padding: 7px 4px; text-align: center; }
-  .property-amenity strong { font-size: .78rem; line-height: 1.24; }
+  .property-amenities .property-amenity { flex-direction: column; justify-content: center; gap: 5px; min-height: 61px; text-align: center; }
+  .property-amenities .property-amenity strong { font-size: .78rem; line-height: 1.24; }
   .property-amenity-icon { width: 30px; height: 30px; }
   .trip-activity-copy { padding: 11px 10px 8px; }
   .trip-activity-action { margin-inline: 10px; }

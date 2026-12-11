@@ -11,8 +11,8 @@ import { countryName } from "../listings";
 import { startingStayRate } from "../pricing";
 import { propertyPreview } from "../property-preview";
 import { mapPoint, stayTrip, tripOptions } from "../trip";
-import { AmenityIcon } from "./amenity-icon";
 import { BookingForm } from "./booking-form";
+import { PropertyAmenities } from "./property-amenities";
 import { PropertyGallery } from "./property-gallery";
 import "./property.css";
 
@@ -77,15 +77,7 @@ export default async function DirectStayPage({ params, searchParams }) {
             {trip.description && <p className="trip-body-copy">{trip.description}</p>}
             <ListingFacts stay={stay} />
           </section>
-          {amenities.length > 0 && <section className="trip-section" aria-labelledby="property-amenities-title">
-            <h2 id="property-amenities-title">What you get</h2>
-            <ul className="property-amenities">
-              {amenities.map((item, index) => <li key={index} className="property-amenity">
-                <AmenityIcon name={item.name} />
-                <strong>{item.name}</strong>
-              </li>)}
-            </ul>
-          </section>}
+          {amenities.length > 0 && <PropertyAmenities names={amenities.map(({ name }) => name)} />}
         </BookingForm>
       </article>
     </PublicPage>
