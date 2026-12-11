@@ -1,5 +1,6 @@
 import { communityCreators, lifestyleCategories, lifestyleWorkshopCategories, vipStayProperties } from "../content";
 import { lifestyleEditorial } from "../vip-lifestyle/categories";
+import { showcaseVillas } from "../vip-stay/showcase-villas";
 import { withCreatorHandles } from "../creator-socials";
 
 export function hasShowcase(section) {
@@ -24,15 +25,22 @@ export function readShowcaseCards(section, stored = {}) {
       const details = original ? { country: original.country, location: original.location, bedrooms: original.bedrooms, bathrooms: original.bathrooms, guests: original.guests } : {};
       return { ...details, ...card };
     };
-    if (Array.isArray(stored.showcaseCards)) return stored.showcaseCards.map(withStayDetails);
+    if (Array.isArray(stored.showcaseCards)) {
+      const cards = stored.showcaseCards.map(withStayDetails);
+      if (stored.stayShowcaseVillasSeeded) return cards;
+      const names = new Set(cards.map(({ name }) => name?.trim().toLowerCase()));
+      const ids = new Set(cards.map(({ id }) => id));
+      return [...cards, ...showcaseVillas.filter(({ id, name }) => !ids.has(id) && !names.has(name.toLowerCase()))];
+    }
     const previousValue = (key, fallback) => typeof stored[key] === "string" ? stored[key] : fallback;
-    return vipStayProperties.map(({ name, photo, logo, presentationOnly }, index) => withStayDetails({
+    const defaults = vipStayProperties.map(({ name, photo, logo, presentationOnly }, index) => withStayDetails({
       id: `property${index}`,
       name: previousValue(`property${index}Name`, name),
       photo: previousValue(`property${index}Photo`, `/media/${photo}`),
       logo: previousValue(`property${index}Logo`, logo ? `/media/${logo}` : ""),
       ...(presentationOnly && { presentationOnly }),
     }));
+    return [...defaults, ...showcaseVillas];
   }
   if (section === "vip-lifestyle") {
     const originalTitles = new Map(lifestyleCategories.map(([name, id]) => [id, name]));

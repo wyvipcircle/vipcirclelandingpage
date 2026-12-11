@@ -57,7 +57,7 @@ export default async function HomePage() {
           {home.featuredStayTitle} <em>{home.featuredStayAccent}</em>
         </Heading>
         <div className="stay-listings wide">
-          {homeStays.map((stay) => <ListingCard key={stay.id} stay={stay} compact />)}
+          {homeStays.map((stay) => <ListingCard key={stay.id} stay={stay} />)}
         </div>
       </section>}
 

@@ -1,12 +1,11 @@
 import Link from "next/link";
-import { startingStayRate } from "./pricing";
 import { StayIcon } from "../stay-icon";
-import { stayTrip } from "./trip";
 
 const featuredFacts = new Map([
   ["villa palem", { bedrooms: "5", bathrooms: "5", area: "960" }],
   ["uluviu", { bedrooms: "6", bathrooms: "7", area: "820" }],
   ["villa bugis", { bedrooms: "4", bathrooms: "4", area: "540" }],
+  ["nor hood", { bedrooms: "3", bathrooms: "3", area: "310" }],
 ]);
 
 export function ListingFacts({ stay, compact = false }) {
@@ -28,10 +27,8 @@ export function ListingFacts({ stay, compact = false }) {
   </ul>;
 }
 
-export function ListingCard({ stay, compact = false }) {
-  const { id, photo, name, location } = stay;
-  const rate = compact ? "" : startingStayRate(stay);
-  const description = compact ? "" : stayTrip(stay).description;
+export function ListingCard({ stay }) {
+  const { id, photo, name } = stay;
   return (
     <article className="listing-card">
       <div className="listing-media">
@@ -43,11 +40,8 @@ export function ListingCard({ stay, compact = false }) {
         </Link>
       </div>
       <div className="listing-copy">
-        <ListingFacts stay={stay} compact={compact} />
+        <ListingFacts stay={stay} compact />
         <h3>{name}</h3>
-        {!compact && location && <p className="listing-location"><StayIcon name="pin" />{location}</p>}
-        {description && <p className="listing-description">{description}</p>}
-        {rate && <p className="listing-rate"><small>From</small> {rate}<small> / night</small></p>}
       </div>
     </article>
   );

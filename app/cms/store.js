@@ -134,6 +134,7 @@ async function writeSection(section, revision, account, edit) {
     const overrides = Object.fromEntries(Object.entries(content.values).filter(([key, value]) => value !== fields[key].value));
     if (content.cards !== null) overrides.showcaseCards = content.cards;
     if (section === "vip-lifestyle") overrides.lifestyleWorkshopsSeeded = true;
+    if (section === "vip-stay") overrides.stayShowcaseVillasSeeded = true;
     await connection.execute(
       "UPDATE vip_cms_content SET body = ?, revision = revision + 1, updated_by = ? WHERE section = ?",
       [JSON.stringify(overrides), account.email, section],
@@ -395,6 +396,7 @@ export async function saveShowcaseCard(section, id, form, account) {
       card.video = video ? await writeVideo(connection, video)
         : form.get("video-remove") === "on" ? "" : current?.video ?? "";
     } else if (isStay) {
+      if (current?.presentationOnly) card.presentationOnly = true;
       for (const key of [...stayFields.map((field) => field.key), "rateSource"]) {
         if (Object.hasOwn(stayDetails, key)) card[key] = stayDetails[key];
         else if (current?.[key] !== undefined) card[key] = current[key];

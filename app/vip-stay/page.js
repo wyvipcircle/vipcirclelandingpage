@@ -5,6 +5,7 @@ import { getContent } from "../cms/store";
 import { vipStayFaqGroups, vipStayRequirements } from "../content";
 import { FAQ } from "../interactions";
 import { Heading, Hero, Join, ProgramAbout, PublicPage } from "../site";
+import { ListingCarousel } from "./listing-carousel";
 import { ListingCard } from "./listing-card";
 import { countryName, stayDestinations } from "./listings";
 
@@ -12,6 +13,17 @@ export const metadata = {
   title: "VIP Stay",
   description: "Browse villas, hotels, and resorts and request your booking directly with VIPCIRCLE.",
 };
+
+function listingColumns(cards) {
+  const featured = ["villa palem", "uluviu", "villa bugis"];
+  const selected = featured.flatMap((name) => cards.filter((card) => card.name.trim().toLowerCase() === name));
+  const sorted = [...selected, ...cards.filter((card) => !selected.includes(card))];
+  const firstRowLength = Math.min(3, Math.ceil(sorted.length / 2));
+  return [
+    ...sorted.slice(0, firstRowLength).flatMap((card, index) => [card, sorted[index + firstRowLength]].filter(Boolean)),
+    ...sorted.slice(firstRowLength * 2),
+  ];
+}
 
 export default async function VipStayPage({ searchParams }) {
   await connection();
@@ -34,7 +46,6 @@ export default async function VipStayPage({ searchParams }) {
       <section className="section stay-showcase" id="stay-showcase" aria-labelledby="stay-listings-title">
         <div className="section-heading">
           <h2 id="stay-listings-title">VIP Stays{countryLabel && <> in <em>{countryLabel}</em></>}</h2>
-          {stay.showcasePreview && <p className="section-description">Availability and rates are confirmed after you send a request.</p>}
         </div>
         {(destinations.length > 1 || country) && <nav className="listing-filters" aria-label="Filter stays by country">
           <Link href="/vip-stay#stay-showcase" aria-current={country ? undefined : "page"}>All stays</Link>
@@ -43,9 +54,9 @@ export default async function VipStayPage({ searchParams }) {
               aria-current={country === destination.country ? "page" : undefined}>{destination.name}</Link>
           ))}
         </nav>}
-        {cards.length ? <div className="stay-listings">
-          {cards.map((card) => <ListingCard stay={card} key={card.id} />)}
-        </div> : <p className="listing-empty">No stays are listed for this selection yet.</p>}
+        {cards.length ? <ListingCarousel key={country}>
+          {listingColumns(cards).map((card) => <ListingCard stay={card} key={card.id} />)}
+        </ListingCarousel> : <p className="listing-empty">No stays are listed for this selection yet.</p>}
       </section>
 
       <ProgramAbout id="stay-about-title" content={stay} requirements={vipStayRequirements} />
