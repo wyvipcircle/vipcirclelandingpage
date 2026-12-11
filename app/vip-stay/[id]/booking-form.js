@@ -45,6 +45,13 @@ export function BookingForm({ id, today, units, activities, initial, points, app
   const [quantities, setQuantities] = useState(initial.quantities);
   const [addOns, setAddOns] = useState(initial.addOns);
   const [choosing, setChoosing] = useState(null);
+  const [shownOptions, setShownOptions] = useState({});
+  const groups = new Map();
+  for (const activity of activities) {
+    const key = activity.category || activity.id;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(activity);
+  }
   const [active, setActive] = useState(null);
   const [checkIn, setCheckIn] = useState(initial.checkIn);
   const [checkOut, setCheckOut] = useState(initial.checkOut);
@@ -108,13 +115,17 @@ export function BookingForm({ id, today, units, activities, initial, points, app
         <p className="trip-body-copy">Find a local experience, then choose a date and package to add it to your stay.</p>
         {activities.length === 0 && <p className="trip-body-copy">Add-ons are coming soon for this property.</p>}
         {activities.length > 0 && <div className="trip-activities">
-          {activities.map((item) => {
+          {Array.from(groups, ([group, items]) => {
+            const item = items.find((entry) => entry.id === shownOptions[group]) || items.find((entry) => quantities[entry.id]) || items[0];
             const choice = quantities[item.id] ? bookedActivity(item, addOns[item.id]) : null;
-            return <article key={item.id} className="trip-activity" data-highlighted={active === item.id || undefined}>
+            return <article key={group} className="trip-activity" data-highlighted={active === item.id || undefined}>
               <img src={item.photo || "/media/lifestyle-excursions.webp"} alt="" loading="lazy" />
               <div className="trip-activity-copy">
-                <h3>{item.name}</h3>
-                {item.note && <p>{item.note}</p>}
+                <h3>{item.categoryName || item.name}</h3>
+                {items.length > 1 ? <select aria-label={`Experience for ${item.categoryName}`} value={item.id}
+                  onChange={(event) => setShownOptions({ ...shownOptions, [group]: event.target.value })}>
+                  {items.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+                </select> : item.categoryName !== item.name && <p>{item.name}</p>}
                 {points.some((point) => point.id === item.id) && <a href="#experience-map" className="trip-map-link"
                   onClick={() => setActive(item.id)}><StayIcon name="pin" /> Show on map</a>}
               </div>
@@ -133,7 +144,7 @@ export function BookingForm({ id, today, units, activities, initial, points, app
               </div>
               {!choice && <button className="trip-activity-choose" type="button" aria-label={`Choose date for ${item.name}`}
                 onClick={() => setChoosing(item)}>
-                Choose date <StayIcon name="arrow" />
+                Choose date <StayIcon name="calendar" />
               </button>}
             </article>;
           })}

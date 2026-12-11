@@ -21,7 +21,11 @@ const sampleOffers = {
 export async function loadLifestyleCategory(id) {
   const { showcaseCards } = await getContent("vip-lifestyle");
   const category = showcaseCards.find((card) => card.id === id);
-  if (!category) return null;
+  return category ? lifestyleCategoryData(category) : null;
+}
+
+export function lifestyleCategoryData(category) {
+  const { id } = category;
 
   const editorial = Object.hasOwn(lifestyleEditorial, id) ? lifestyleEditorial[id] : null;
   const sample = category.packages.length === 0 && Boolean(editorial);

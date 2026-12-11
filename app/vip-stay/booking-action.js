@@ -5,6 +5,7 @@ import { readSection } from "../cms/store";
 import { baliToday } from "../r/stay-data";
 import { bookedActivity } from "./activity-packages";
 import { activityChoice, activityDateInTrip, validBookingDate } from "./booking-selection";
+import { stayLifestyleActivities } from "./stay-lifestyle";
 import { MAX_ADD_ON_QUANTITY, tripOptions } from "./trip";
 
 export async function requestStay(id, form) {
@@ -23,7 +24,8 @@ export async function requestStay(id, form) {
   if (!validBookingDate(checkIn) || !validBookingDate(checkOut) || checkIn < baliToday() || checkOut <= checkIn) {
     return { error: "Choose a valid check-in date and a later check-out date." };
   }
-  const { units, activities } = tripOptions(property);
+  const { units, activities: propertyActivities } = tripOptions(property);
+  const activities = await stayLifestyleActivities(propertyActivities);
   const unit = units.find(({ id }) => id === form.get("unit"));
   if (!unit) return { error: "Select a current accommodation option." };
   if (!Number.isInteger(guests) || guests < 1 || guests > (Number(unit.guests) || 100)) {

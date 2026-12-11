@@ -32,6 +32,7 @@ export function ActivityDialog({ activity, today, checkIn, checkOut, initial, on
     <div className="activity-dialog-content">
       <section aria-labelledby="activity-date-title">
         <h3 id="activity-date-title">Choose a date</h3>
+        {activity.note && <p className="trip-body-copy">{activity.note}</p>}
         <ActivityCalendar firstDate={firstDate} lastDate={checkOut} date={date} onChange={setDate} />
       </section>
       <fieldset className="activity-packages" disabled={!validDate}>

@@ -7,6 +7,7 @@ import { PublicPage } from "../../../site";
 import { StayIcon } from "../../../stay-icon";
 import { activityDateInTrip, bookingSelection, stayBookingHref } from "../../booking-selection";
 import { countryName } from "../../listings";
+import { stayLifestyleActivities } from "../../stay-lifestyle";
 import { propertyPreview } from "../../property-preview";
 import { tripOptions } from "../../trip";
 import { BookingReview } from "./booking-review";
@@ -25,7 +26,7 @@ export default async function ReviewPage({ params, searchParams }) {
   const query = await searchParams;
   const options = tripOptions(stay);
   const preview = propertyPreview(stay);
-  const activities = [...options.activities, ...(preview?.activities ?? [])];
+  const activities = await stayLifestyleActivities([...options.activities, ...(preview?.activities ?? [])]);
   const units = [...options.units, ...(preview?.units ?? [])];
   const selection = bookingSelection(query, activities);
   const unit = units.find(({ id }) => id === selection.unitId);

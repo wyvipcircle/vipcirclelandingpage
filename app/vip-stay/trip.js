@@ -17,8 +17,8 @@ export const tripGroups = [
 
 const pool = { name: "Swimming pool", note: "An outdoor pool at the property." };
 const spa = { name: "Wellness", note: "Ask about treatments and wellness facilities.", photo: "/media/lifestyle-spa.webp", illustrative: true };
-const dining = { name: "Private dining", note: "Ask us to arrange a meal at the villa.", photo: "/media/lifestyle-dining.webp" };
-const massage = { name: "Spa treatment", note: "Request a treatment during your stay.", photo: "/media/lifestyle-spa.webp" };
+const dining = { category: "dining", name: "Private dining", note: "Ask us to arrange a meal at the villa.", photo: "/media/lifestyle-dining.webp" };
+const massage = { category: "spa", name: "Spa treatment", note: "Request a treatment during your stay.", photo: "/media/lifestyle-spa.webp" };
 
 const examples = {
   "villa palem": {
@@ -33,8 +33,8 @@ const examples = {
     approximate: true,
     amenities: [pool, spa],
     activities: [
-      { name: "Beach club day", note: "Request beach club access near Melasti Beach.", photo: "/media/lifestyle-club.webp", coordinates: "-8.848275, 115.159772" },
-      { name: "Surf lesson", note: "Request a guided session in the Dreamland Beach area.", photo: "/media/lifestyle-surf.webp", coordinates: "-8.7994, 115.1179" },
+      { category: "nightlife", name: "Beach club day", note: "Request beach club access near Melasti Beach.", photo: "/media/lifestyle-club.webp", coordinates: "-8.848275, 115.159772" },
+      { category: "surf", name: "Surf lesson", note: "Request a guided session in the Dreamland Beach area.", photo: "/media/lifestyle-surf.webp", coordinates: "-8.7994, 115.1179" },
       massage,
       dining,
     ],

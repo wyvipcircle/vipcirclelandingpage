@@ -9,6 +9,7 @@ import { bookingSelection } from "../booking-selection";
 import { ListingFacts } from "../listing-card";
 import { countryName } from "../listings";
 import { startingStayRate } from "../pricing";
+import { stayLifestyleActivities } from "../stay-lifestyle";
 import { propertyPreview } from "../property-preview";
 import { mapPoint, stayTrip, tripOptions } from "../trip";
 import { BookingForm } from "./booking-form";
@@ -41,7 +42,7 @@ export default async function DirectStayPage({ params, searchParams }) {
   const units = [...options.units, ...(preview?.units ?? [])].map((unit) => ({
     ...unit, photo: unit.photo || photo,
   }));
-  const activities = [...options.activities, ...(preview?.activities ?? [])];
+  const activities = await stayLifestyleActivities([...options.activities, ...(preview?.activities ?? [])]);
   const initial = bookingSelection(await searchParams, activities);
   const photos = [...new Map([
     ...(photo ? [[photo, { src: photo, alt: name }]] : []),

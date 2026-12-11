@@ -30,6 +30,7 @@ const defaultMenu = [
 ];
 
 export function activityPackages(activity) {
+  if (activity.packages) return activity.packages;
   const menu = menus.find(([pattern]) => pattern.test(activity.name))?.[1] ?? defaultMenu;
   return menu.map(([name, includes], index) => {
     const base = linePrice(activity.rate, 1);
