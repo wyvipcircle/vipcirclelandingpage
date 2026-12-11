@@ -10,7 +10,7 @@ export async function UpcomingWorld({ icon, image }) {
     <PublicPage>
       <Hero variant="coming-soon" current={world.href} label="Coming soon" image={image}
         heading={<>VIP <em>{world.name}</em></>} description={world.text}>
-        <a href="/#ecosystem" className="button button-primary">Explore Our Circle</a>
+        <a href="/about-us#vision" className="button button-primary">Explore Our Circle</a>
       </Hero>
     </PublicPage>
   );

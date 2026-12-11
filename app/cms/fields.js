@@ -73,7 +73,8 @@ const home = [
     heroStay: text("Stay button", "Browse VIP Stays"),
     heroCreator: text("Creator button", "Join as a VIP Influencer"),
   }),
-  group("Ecosystem", heading("ecosystem", "The VIPCIRCLE Ecosystem", "Five worlds, one", "circle.")),
+  group("Featured stays", heading("featuredStay", "VIP Stay", "Find your Bali", "hideaway.",
+    "Explore private villas, from quiet countryside estates to poolside retreats.")),
   group("Travel trends", heading("travel", "The New Era of Travel", "Why influencers are a", "game-changer",
     "Travelers don’t just want somewhere to stay. They want to experience the destinations, villas, restaurants, and adventures they see through creators they trust.")),
   group("Why VIPCIRCLE", {

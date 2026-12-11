@@ -70,7 +70,7 @@ export function tripOptions(stay, trip = stayTrip(stay)) {
   return {
     units: units.length ? units : [{
       id: "stay", name: /villa|uluviu/i.test(stay.name) ? "Private villa" : "Entire property", note: stay.bedrooms ? `${stay.bedrooms} ${stay.bedrooms === "1" ? "bedroom" : "bedrooms"}` : "",
-      guests: stay.guests, rate: startingStayRate(stay), presentationRate: !displayRate(stay.rate),
+      guests: stay.guests, rate: startingStayRate(stay), preview: stay.presentationOnly, presentationRate: !displayRate(stay.rate),
     }],
     activities: entries("activities").map(withActivityDisplayRate),
   };

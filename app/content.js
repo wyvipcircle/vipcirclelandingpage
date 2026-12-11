@@ -134,6 +134,7 @@ export const vipStayProperties = [
   { name: "Villa Palem", photo: "villa-palem.webp", logo: "villa-palem-logo.webp", country: "ID", location: "Tabanan, Bali", bedrooms: "5", guests: "11" },
   { name: "Uluviu", photo: "uluviu.webp", logo: "uluviu-logo.webp", country: "ID", location: "Ungasan, Bali", bedrooms: "6", bathrooms: "7" },
   { name: "Nor Hood", photo: "nor-hood.webp", logo: "nor-hood-logo.webp" },
+  { name: "Villa Bugis", photo: "villa-bugis-illustrative.webp", country: "ID", location: "Seminyak, Bali", presentationOnly: true },
 ];
 
 export const vipStayFaqGroups = [{

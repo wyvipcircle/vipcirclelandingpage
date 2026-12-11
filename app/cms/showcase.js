@@ -21,17 +21,17 @@ export function readShowcaseCards(section, stored = {}) {
   if (section === "vip-stay") {
     const withStayDetails = (card) => {
       const original = vipStayProperties.find(({ name }) => name.toLowerCase() === card.name?.trim().toLowerCase());
-      const details = original ? { country: original.country, location: original.location, bedrooms: original.bedrooms, bathrooms: original.bathrooms, guests: original.guests }
-        : card.name?.trim().toLowerCase() === "villa bugis" ? { country: "ID", location: "Seminyak, Bali" } : {};
+      const details = original ? { country: original.country, location: original.location, bedrooms: original.bedrooms, bathrooms: original.bathrooms, guests: original.guests } : {};
       return { ...details, ...card };
     };
     if (Array.isArray(stored.showcaseCards)) return stored.showcaseCards.map(withStayDetails);
     const previousValue = (key, fallback) => typeof stored[key] === "string" ? stored[key] : fallback;
-    return vipStayProperties.map(({ name, photo, logo }, index) => withStayDetails({
+    return vipStayProperties.map(({ name, photo, logo, presentationOnly }, index) => withStayDetails({
       id: `property${index}`,
       name: previousValue(`property${index}Name`, name),
       photo: previousValue(`property${index}Photo`, `/media/${photo}`),
-      logo: previousValue(`property${index}Logo`, `/media/${logo}`),
+      logo: previousValue(`property${index}Logo`, logo ? `/media/${logo}` : ""),
+      ...(presentationOnly && { presentationOnly }),
     }));
   }
   if (section === "vip-lifestyle") {

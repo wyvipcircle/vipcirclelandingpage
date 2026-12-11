@@ -15,6 +15,7 @@ export async function requestStay(id, form) {
   const { cards } = await readSection("vip-stay");
   const property = cards.find((card) => card.id === id);
   if (!property) return { error: "This property is no longer listed." };
+  if (property.presentationOnly) return { error: "This property is available in the presentation checkout only." };
 
   const checkIn = form.get("checkIn");
   const checkOut = form.get("checkOut");

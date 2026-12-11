@@ -9,7 +9,8 @@ import PartnerMarquee from "./partner-marquee";
 import { Arrow, FAQ, Gallery } from "./interactions";
 import { LifestyleCategoryCards } from "./vip-lifestyle/category-cards";
 import { StayIcon } from "./stay-icon";
-import { Ecosystem, Heading, Hero, Join, PublicPage } from "./site";
+import { ListingCard } from "./vip-stay/listing-card";
+import { Heading, Hero, Join, PublicPage } from "./site";
 
 const stats = [
   [73, "Say influencer recommendations influenced their travel booking decisions."],
@@ -26,6 +27,11 @@ export default async function HomePage() {
     ...destination,
     count: stay.showcaseCards.filter((card) => card.country === destination.country).length,
   }));
+  const properties = stay.showcaseCards;
+  const featuredStays = ["villa palem", "uluviu", "villa bugis"]
+    .map((name) => properties.find((card) => card.name.trim().toLowerCase() === name))
+    .filter(Boolean);
+  const homeStays = [...featuredStays, ...properties.filter((card) => !featuredStays.includes(card))].slice(0, 3);
   const featured = ["nightlife", "spa", "surf", "coworking"];
   const experiences = [
     ...featured.flatMap((id) => lifestyle.showcaseCards.filter((card) => card.id === id)),
@@ -46,10 +52,14 @@ export default async function HomePage() {
         <PartnerMarquee content={brands} />
       </div>
 
-      <section className="section" id="ecosystem" aria-labelledby="ecosystem-title">
-        <Heading label={home.ecosystemLabel} id="ecosystem-title">{home.ecosystemTitle} <em>{home.ecosystemAccent}</em></Heading>
-        <Ecosystem />
-      </section>
+      {homeStays.length > 0 && <section className="section home-stays" id="featured-stays" aria-labelledby="featured-stays-title">
+        <Heading id="featured-stays-title" label={home.featuredStayLabel} description={home.featuredStayDescription}>
+          {home.featuredStayTitle} <em>{home.featuredStayAccent}</em>
+        </Heading>
+        <div className="stay-listings wide">
+          {homeStays.map((stay) => <ListingCard key={stay.id} stay={stay} compact />)}
+        </div>
+      </section>}
 
       <section className="section" aria-labelledby="travel-title">
         <Heading id="travel-title" label={home.travelLabel}
