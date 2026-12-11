@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Gallery } from "../interactions";
 import { StayIcon } from "../stay-icon";
 import { lifestyleCategoryHref } from "./categories";
 
@@ -12,18 +11,7 @@ export function LifestyleCategoryCards({ cards, featured = false }) {
     </Link>
   ));
 
-  if (featured) {
-    const firstCards = links.slice(0, 8);
-    const moreCards = links.slice(8);
-
-    return <div className="home-experiences wide">
-      <div className="home-experience-grid">{firstCards}</div>
-      {moreCards.length > 0 && <div className="home-experience-more">
-        <h3>More experiences</h3>
-        <Gallery className="home-experience-track" label="More VIP Lifestyle categories" manual controls>{moreCards}</Gallery>
-      </div>}
-    </div>;
-  }
+  if (featured) return <div className="home-experiences wide">{links}</div>;
 
   return <div className="browse-grid browse-experiences wide">{links}</div>;
 }

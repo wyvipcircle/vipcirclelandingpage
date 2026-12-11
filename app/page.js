@@ -61,6 +61,14 @@ export default async function HomePage() {
         </div>
       </section>}
 
+      <section className="section" id="experiences" aria-labelledby="lifestyle-title">
+        <Heading id="lifestyle-title" label={home.experienceLabel} description={home.experienceDescription}>
+          {home.experienceTitle} <em>{home.experienceAccent}</em>
+        </Heading>
+        {experiences.length > 0 && <LifestyleCategoryCards cards={experiences} featured />}
+        <div className="center-action"><Link href="/vip-lifestyle#lifestyle-showcase" className="button button-primary">{home.experienceButton} <Arrow /></Link></div>
+      </section>
+
       <section className="section" aria-labelledby="travel-title">
         <Heading id="travel-title" label={home.travelLabel}
           description={home.travelDescription}>
@@ -112,14 +120,6 @@ export default async function HomePage() {
           })}
         </div>
       </section>}
-
-      <section className="section" id="experiences" aria-labelledby="lifestyle-title">
-        <Heading id="lifestyle-title" label={home.experienceLabel} description={home.experienceDescription}>
-          {home.experienceTitle} <em>{home.experienceAccent}</em>
-        </Heading>
-        {experiences.length > 0 && <LifestyleCategoryCards cards={experiences} featured />}
-        <div className="center-action"><Link href="/vip-lifestyle#lifestyle-showcase" className="button button-primary">{home.experienceButton} <Arrow /></Link></div>
-      </section>
 
       <section className="section editorial-gallery creator-showcase" id="showcase" aria-labelledby="showcase-title">
         <Heading label={community.headingLabel} id="showcase-title" description={community.headingDescription}>

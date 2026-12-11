@@ -1,4 +1,4 @@
-import { communityCreators, lifestyleCategories, vipStayProperties } from "../content";
+import { communityCreators, lifestyleCategories, lifestyleWorkshopCategories, vipStayProperties } from "../content";
 import { lifestyleEditorial } from "../vip-lifestyle/categories";
 import { withCreatorHandles } from "../creator-socials";
 
@@ -37,12 +37,18 @@ export function readShowcaseCards(section, stored = {}) {
   if (section === "vip-lifestyle") {
     const originalTitles = new Map(lifestyleCategories.map(([name, id]) => [id, name]));
     const legacy = (key, fallback) => typeof stored[key] === "string" ? stored[key] : fallback;
-    const cards = Array.isArray(stored.showcaseCards) ? stored.showcaseCards : lifestyleCategories.map(([name, id, vendors]) => ({
+    const seedCategory = ([name, id, vendors]) => ({
       id,
       name: legacy(`${id}Title`, name),
       photo: legacy(`${id}Photo`, `/media/lifestyle-${id}.webp`),
       vendors: legacy(`${id}Vendors`, vendors.join("\n")),
-    }));
+    });
+    const cards = Array.isArray(stored.showcaseCards) ? [...stored.showcaseCards] : lifestyleCategories.map(seedCategory);
+    if (!stored.lifestyleWorkshopsSeeded) {
+      // Add newly launched categories to older catalogs without overwriting edited cards.
+      const missingWorkshops = lifestyleWorkshopCategories.filter(([, id]) => !cards.some((card) => card.id === id));
+      cards.push(...missingWorkshops.map(seedCategory));
+    }
     return cards.map((card) => {
       const editorial = Object.hasOwn(lifestyleEditorial, card.id) ? lifestyleEditorial[card.id] : null;
       return {

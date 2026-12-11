@@ -122,6 +122,7 @@ async function writeSection(section, revision, account, edit) {
     const fields = sectionFields(section);
     const overrides = Object.fromEntries(Object.entries(content.values).filter(([key, value]) => value !== fields[key].value));
     if (content.cards !== null) overrides.showcaseCards = content.cards;
+    if (section === "vip-lifestyle") overrides.lifestyleWorkshopsSeeded = true;
     await connection.execute(
       "UPDATE vip_cms_content SET body = ?, revision = revision + 1, updated_by = ? WHERE section = ?",
       [JSON.stringify(overrides), account.email, section],

@@ -99,6 +99,26 @@ export const lifestyleEditorial = {
       ["Mobility & Recovery", "Guided mobility work and a recovery routine you can take back to your stay."],
     ],
   },
+  cooking: {
+    title: "Balinese Cooking Classes",
+    description: "Cook with local ingredients, learn the spice pastes behind Balinese dishes, and sit down to the meal you made.",
+    previewProviders: ["Dapur Pagi", "Sore Spice Kitchen", "Teras Rasa"],
+    previewPackages: [
+      ["A Balinese Kitchen", "Make a spice paste and prepare a traditional meal in a guided hands-on class."],
+      ["Market to Table", "Pick out produce with your host, then prepare lunch together."],
+      ["Private Villa Cooking Class", "Cook a Balinese menu with a chef in the comfort of your villa."],
+    ],
+  },
+  workshops: {
+    title: "Artisan Workshops",
+    description: "Spend time in a local studio and learn to work with clay, wax, or silver alongside a maker.",
+    previewProviders: ["Studio Tanah", "Cap Sore", "Bengkel Perak"],
+    previewPackages: [
+      ["Clay by Hand", "Shape a small bowl while learning the basics of working with clay."],
+      ["Batik at the Studio", "Draw a motif with wax and dye a small piece of fabric to take home."],
+      ["Make a Silver Ring", "Learn to shape, texture, and polish a simple silver ring."],
+    ],
+  },
 };
 
 export function lifestyleCategoryHref(id) {

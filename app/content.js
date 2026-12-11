@@ -148,6 +148,11 @@ export const vipStayFaqGroups = [{
   ],
 }];
 
+export const lifestyleWorkshopCategories = [
+  ["Balinese Cooking Classes", "cooking", []],
+  ["Artisan Workshops", "workshops", []],
+];
+
 export const lifestyleCategories = [
   ["Photography & Videography", "photography", ["Bali Photo Spot", "BaliLens", "Senjalight"]],
   ["Restaurants & Private Dining", "dining", ["myCHEF", "di Mare at Karma Kandara", "Gooseberry"]],
@@ -159,6 +164,7 @@ export const lifestyleCategories = [
   ["Yoga", "yoga", ["BaliPrivateYoga", "Alchemy Yoga & Meditation Center", "Morning Light Yoga"]],
   ["Gyms", "fitness", ["Bambu Fitness", "360 Move Uluwatu", "Jaya Gym"]],
   ["Coworking", "coworking", ["BWORK Uluwatu", "The Space Bali", "Uluwatu Hub"]],
+  ...lifestyleWorkshopCategories,
 ];
 
 export const lifestyleRequirements = [

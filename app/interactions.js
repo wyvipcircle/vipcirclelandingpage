@@ -4,7 +4,6 @@ import { Children, cloneElement, createContext, useContext, useEffect, useId, us
 import Link from "next/link";
 import { submitApplication } from "./application-actions";
 import { ApplicationFields } from "./application-fields";
-import { StayIcon } from "./stay-icon";
 import { interestOptions, navigation } from "./content";
 
 const InterestContext = createContext(null);
@@ -272,22 +271,11 @@ function moveGallery(gallery, direction, behavior) {
   gallery.scrollBy({ left: direction * step, behavior });
 }
 
-function galleryDirections(gallery) {
-  const canGoBack = gallery.scrollLeft > 1;
-  const canGoForward = gallery.scrollLeft + gallery.clientWidth < gallery.scrollWidth - 1;
-  if (canGoBack && canGoForward) return "both";
-  if (canGoBack) return "back";
-  if (canGoForward) return "forward";
-  return "";
-}
-
-export function Gallery({ className, label, mobileOnly = false, continuous = false, manual = false, controls = false, children }) {
+export function Gallery({ className, label, mobileOnly = false, continuous = false, manual = false, children }) {
   const viewport = useRef(null);
   const drag = useRef(null);
   const pauseUntil = useRef(0);
   const [copyCount, setCopyCount] = useState(0);
-  const [availableDirections, setAvailableDirections] = useState("");
-  const galleryId = useId();
   const draggedLink = useRef(false);
   const cards = Children.toArray(children);
   const cardCount = cards.length;
@@ -306,7 +294,6 @@ export function Gallery({ className, label, mobileOnly = false, continuous = fal
       const scale = galleryScale(gallery);
       const scrollable = first && last && (!mobileOnly || mobile.matches) && (last.right - first.left) / scale > width + 1;
       gallery.tabIndex = scrollable ? 0 : -1;
-      if (controls) setAvailableDirections(galleryDirections(gallery));
       setCopyCount(!manual && scrollable && !motion.matches ? Math.min(cardCount, Math.ceil((width + gap) / (first.width / scale + gap))) : 0);
     }
 
@@ -320,7 +307,7 @@ export function Gallery({ className, label, mobileOnly = false, continuous = fal
       mobile.removeEventListener("change", measure);
       motion.removeEventListener("change", measure);
     };
-  }, [cardCount, mobileOnly, manual, controls]);
+  }, [cardCount, mobileOnly, manual]);
 
   useEffect(() => {
     if (!copyCount) return;
@@ -368,16 +355,9 @@ export function Gallery({ className, label, mobileOnly = false, continuous = fal
     pauseAfterInteraction();
   }
 
-  function step(direction) {
-    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
-    pauseAfterInteraction();
-    moveGallery(viewport.current, direction, behavior);
-  }
-
-  const track = (
+  return (
     <div
       className={`gallery ${className}`}
-      id={controls ? galleryId : undefined}
       role="region"
       aria-label={label}
       data-gallery-continuous={continuous && copyCount > 0 ? "" : undefined}
@@ -385,7 +365,6 @@ export function Gallery({ className, label, mobileOnly = false, continuous = fal
       ref={viewport}
       onScroll={(event) => {
         const gallery = event.currentTarget;
-        if (controls) setAvailableDirections(galleryDirections(gallery));
         const nextCopy = gallery.children[cardCount];
         if (!nextCopy || drag.current || nextCopy.offsetWidth === 0) return;
         const loopStart = (nextCopy.getBoundingClientRect().left - gallery.firstElementChild.getBoundingClientRect().left) / galleryScale(gallery);
@@ -398,7 +377,9 @@ export function Gallery({ className, label, mobileOnly = false, continuous = fal
         if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
         if (event.currentTarget.scrollWidth <= event.currentTarget.clientWidth) return;
         event.preventDefault();
-        step(event.key === "ArrowLeft" ? -1 : 1);
+        const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+        pauseAfterInteraction();
+        moveGallery(event.currentTarget, event.key === "ArrowLeft" ? -1 : 1, behavior);
       }}
       onPointerDown={(event) => {
         if (event.pointerType !== "mouse" || event.button !== 0) return;
@@ -448,17 +429,6 @@ export function Gallery({ className, label, mobileOnly = false, continuous = fal
       }))}
     </div>
   );
-  if (!controls) return track;
-
-  return <>
-    {track}
-    {availableDirections && <div className="gallery-controls">
-      <button type="button" className="icon-button" aria-label="Previous categories" aria-controls={galleryId}
-        disabled={availableDirections === "forward"} onClick={() => step(-1)}><StayIcon name="left" /></button>
-      <button type="button" className="icon-button" aria-label="Next categories" aria-controls={galleryId}
-        disabled={availableDirections === "back"} onClick={() => step(1)}><StayIcon name="right" /></button>
-    </div>}
-  </>;
 }
 
 export function FAQ({ items, initiallyOpen = true }) {
