@@ -21,6 +21,12 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
   const [result, setResult] = useState(null);
   const busy = useRef(false);
   const selected = activities.filter((item) => quantities[item.id]).map((item) => bookedActivity(item, addOns[item.id]));
+  const availableCategories = new Map();
+  for (const item of activities) {
+    if (item.category && !quantities[item.id] && !availableCategories.has(item.category)) {
+      availableCategories.set(item.category, item);
+    }
+  }
   const presentationOptions = unit.preview || selected.some((item) => item.preview);
   const presentationRates = unit.presentationRate || selected.some((item) => item.presentationRate);
   const nights = (bookingDate(selection.checkOut) - bookingDate(selection.checkIn)) / 86_400_000;
@@ -119,11 +125,11 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
                 </div>}
             </li>)}
           </ul> : <p>No add-ons in your booking yet.</p>}
-          {!result?.success && activities.some((item) => !quantities[item.id]) && <div className="review-extras">
-            {activities.filter((item) => !quantities[item.id]).map((item) => <article className="review-extra" key={item.id}>
+          {!result?.success && availableCategories.size > 0 && <div className="review-extras">
+            {[...availableCategories.values()].map((item) => <article className="review-extra" key={item.id}>
               <div className="photo-card">
                 {(item.photo || photo) && <img src={item.photo || photo} alt="" loading="lazy" />}
-                <h3>{item.name}</h3>
+                <h3>{item.categoryName}</h3>
               </div>
               <div className="review-extra-action">
                 {item.rate && <p>{item.rate}</p>}
