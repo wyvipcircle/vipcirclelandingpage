@@ -77,7 +77,6 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
         <section className="review-section review-guest" aria-labelledby="review-guest-title">
           <h2 id="review-guest-title">Guest details</h2>
           {result?.success ? <p role="status">Request received. We’ll email you to confirm availability and rates.</p> : <>
-            <p>Enter the details of the guest who will check in. We’ll send booking updates to this email address.</p>
             <GuestDetails disabled={pending} />
           </>}
         </section>

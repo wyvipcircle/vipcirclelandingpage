@@ -5,21 +5,12 @@ import { StayIcon } from "../../../stay-icon";
 
 export function GuestDetails({ disabled }) {
   return <fieldset className="review-fields review-contact" aria-labelledby="review-guest-title" disabled={disabled}>
+    <label>First name<input name="firstName" autoComplete="given-name" maxLength={59} required /></label>
+    <label>Last name<input name="lastName" autoComplete="family-name" maxLength={60} required /></label>
+    <label>Email<input type="email" name="email" autoComplete="email" maxLength={254} required /></label>
     <label>
-      <span>Lead guest’s full name</span>
-      <input name="name" autoComplete="name" maxLength={120} required />
-    </label>
-    <label>
-      <span>Email address</span>
-      <input type="email" name="email" autoComplete="email" maxLength={254} required />
-    </label>
-    <label className="review-contact-wide">
       <span>Phone number <small>Optional</small></span>
-      <input type="tel" name="phone" autoComplete="tel" maxLength={30} placeholder="+62 …" />
-    </label>
-    <label className="review-contact-wide">
-      <span>Special requests <small>Optional</small></span>
-      <textarea name="requests" rows={3} maxLength={300} placeholder="Expected arrival time, bedding preferences, or accessibility needs" />
+      <input type="tel" name="phone" autoComplete="tel" maxLength={30} />
     </label>
   </fieldset>;
 }

@@ -45,14 +45,9 @@
   .review-extras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .review-price-items li > span { flex-shrink: 1; }
 }
-.review-guest { padding: clamp(16px, 2.6vw, 32px); border: 1px solid var(--line); border-radius: 16px; background: #faf8f2; }
-.review-guest h2 { margin-bottom: 7px; }
-.review-contact { min-width: 0; margin: 18px 0 0; padding: 0; border: 0; gap: 16px; }
-.review-contact-wide { grid-column: 1 / -1; }
+.review-contact { min-width: 0; margin: 0; padding: 0; border: 0; gap: 16px; }
 .review-contact small { margin-inline-start: 4px; color: var(--muted); font-weight: 400; }
-.review-contact :is(input, textarea) { background: #fff; color: var(--ink); }
-.review-contact textarea { width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid #d8d0bf; border-radius: 8px; font: inherit; font-size: 1rem; resize: vertical; }
-.review-contact ::placeholder { color: #696458; font-size: .87rem; }
+.review-contact input { background: #fff; color: var(--ink); }
 .review-dates { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .review-attribution { min-width: 0; padding: 0; border: 0; }
 .review-attribution [hidden] { display: none; }

@@ -55,11 +55,14 @@ export async function requestStay(id, form) {
   }
 
   const phone = String(form.get("phone") ?? "").trim();
-  const requests = String(form.get("requests") ?? "").trim();
+  const firstName = String(form.get("firstName") ?? "").trim();
+  const lastName = String(form.get("lastName") ?? "").trim();
+  if (!firstName || !lastName || firstName.length > 59 || lastName.length > 60) {
+    return { error: "Enter the guest’s first and last names." };
+  }
   if (phone && (phone.length > 30 || !/^\+?[0-9 ()-]+$/.test(phone) || phone.replace(/\D/g, "").length < 6)) {
     return { error: "Enter a valid phone number or leave it blank." };
   }
-  if (requests.length > 300) return { error: "Keep special requests to 300 characters or fewer." };
   const voucher = form.get("voucher");
   if (voucher !== null && (typeof voucher !== "string" || !/^[A-Za-z0-9_-]{0,40}$/.test(voucher.trim()))) {
     return { error: "Enter a valid voucher code." };
@@ -74,7 +77,7 @@ export async function requestStay(id, form) {
   }
 
   const application = new FormData();
-  application.set("name", form.get("name") ?? "");
+  application.set("name", firstName + " " + lastName);
   application.set("email", form.get("email") ?? "");
   const details = [
     "Direct VIP Stay booking request",
@@ -84,12 +87,11 @@ export async function requestStay(id, form) {
     `Guests: ${guests}`,
     `Stay option: ${unit.name}`,
     ...(phone ? [`Phone: ${phone}`] : []),
-    ...(requests ? [`Special requests: ${requests}`] : []),
     ...(voucher?.trim() ? [`Voucher to verify: ${voucher.trim()}`] : []),
     ...(creator ? [`Recommended by: ${creator.name}`] : []),
     ...(addOns.length ? ["VIP Lifestyle add-ons:", ...addOns] : []),
   ].join("\n");
-  if (details.length > 1600) return { error: "Shorten your special requests or reduce the number of add-ons, then try again." };
+  if (details.length > 1600) return { error: "Reduce the number of add-ons, then try again." };
   application.set("description", details);
 
   const result = await submitApplication("stay", application);
