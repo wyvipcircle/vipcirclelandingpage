@@ -121,7 +121,7 @@ export function BookingForm({ id, today, units, activities, initial, points, app
               <div className="trip-activity-action">
                 {choice?.packageName && <p className="trip-activity-booked">{choice.packageName} · {bookingDateFormat.format(bookingDate(choice.date))}</p>}
                 {(choice?.rate || item.rate) && <p className="trip-card-rate">{choice?.rate || item.rate}</p>}
-                {choice ? <div className="trip-activity-controls">
+                {choice && <div className="trip-activity-controls">
                   <button className="trip-package-edit" type="button" onClick={() => setChoosing(item)}>Edit package</button>
                   <div className="trip-stepper" role="group" aria-label={`Quantity for ${item.name}`}>
                     <button type="button" aria-label={`Remove one ${item.name}`} onClick={() => adjust(item.id, -1)}>−</button>
@@ -129,10 +129,12 @@ export function BookingForm({ id, today, units, activities, initial, points, app
                     <button type="button" aria-label={`Add one ${item.name}`} disabled={quantities[item.id] >= MAX_ADD_ON_QUANTITY}
                       onClick={() => adjust(item.id, 1)}>+</button>
                   </div>
-                </div> : <button className="trip-select" type="button" aria-label={`Add ${item.name}`} onClick={() => setChoosing(item)}>
-                  Choose date <StayIcon name="arrow" />
-                </button>}
+                </div>}
               </div>
+              {!choice && <button className="trip-activity-choose" type="button" aria-label={`Choose date for ${item.name}`}
+                onClick={() => setChoosing(item)}>
+                Choose date <StayIcon name="arrow" />
+              </button>}
             </article>;
           })}
         </div>}
