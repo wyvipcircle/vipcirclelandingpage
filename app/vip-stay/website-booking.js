@@ -74,7 +74,7 @@ export async function simulateWebsiteBooking(id, selection, contact, method, tok
     return await recordBooking({
       booking_reference: "VC-WEB-" + token, property_name: property.name, arrival: checkIn, departure: checkOut,
       value_idr: totals.get("IDR") / 100,
-      contact: { ...guest, guests, accommodation: unit.name,
+      contact: { ...guest, guests, accommodation: unit.name, propertyId: property.propertyId,
         addOns: selected.map(({ id, name, packageName, date, rate }) => ({
           name, packageName, date, quantity: quantities[id], amountIdr: linePrice(rate, quantities[id]).cents / 100,
         })) },

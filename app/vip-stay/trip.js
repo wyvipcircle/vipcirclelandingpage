@@ -69,7 +69,8 @@ export function tripOptions(stay, trip = stayTrip(stay)) {
   const units = entries("units").map((unit) => ({ ...unit, rate: displayRate(unit.rate) }));
   return {
     units: units.length ? units : [{
-      id: "stay", name: /villa|uluviu/i.test(stay.name) ? "Private villa" : "Entire property", note: stay.bedrooms ? `${stay.bedrooms} ${stay.bedrooms === "1" ? "bedroom" : "bedrooms"}` : "",
+      id: "stay", name: stay.type && stay.type !== "Villa" ? `${stay.type} stay`
+        : /villa|uluviu/i.test(stay.name) ? "Private villa" : "Entire property", note: stay.bedrooms ? `${stay.bedrooms} ${stay.bedrooms === "1" ? "bedroom" : "bedrooms"}` : "",
       guests: stay.guests, rate: startingStayRate(stay), preview: stay.presentationOnly, presentationRate: !displayRate(stay.rate),
     }],
     activities: entries("activities").map(withActivityDisplayRate),

@@ -2,7 +2,7 @@ import { stayRateSources } from "../vip-stay/pricing";
 import { randomUUID } from "node:crypto";
 import { cache } from "react";
 import { creatorPlatforms, normalizeCreatorHandle } from "../creator-socials";
-import { applyManagedStays, loadManagedCatalog } from "./managed-catalog";
+import { applyManagedCreators, applyManagedStays, loadManagedCatalog } from "./managed-catalog";
 import { dbConfigured, getDatabase } from "./db";
 import { defaultValues, homepageHeroPhotos, sectionFields } from "./fields";
 import { hasShowcase, readShowcaseCards } from "./showcase";
@@ -68,13 +68,13 @@ export const getContent = cache(async (section) => {
   }
   if (content.cards === null) return content.values;
   let showcaseCards = content.cards;
-  if (section === "vip-stay" || section === "vip-lifestyle") {
+  if (["vip-stay", "vip-lifestyle", "vip-community"].includes(section)) {
     const catalog = await loadManagedCatalog();
-    showcaseCards = section === "vip-stay"
-      ? applyManagedStays(content.cards, catalog?.properties)
-      : content.cards.map((card) => ({
-        ...card, managedProviders: catalog?.providers?.[card.id],
-      }));
+    if (section === "vip-stay") showcaseCards = applyManagedStays(content.cards, catalog?.properties);
+    if (section === "vip-community") showcaseCards = await applyManagedCreators(content.cards, catalog?.creators);
+    if (section === "vip-lifestyle") showcaseCards = content.cards.map((card) => ({
+      ...card, managedProviders: catalog?.providers?.[card.id],
+    }));
   }
   return { ...content.values, showcaseCards };
 });

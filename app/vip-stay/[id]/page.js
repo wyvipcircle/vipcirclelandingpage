@@ -64,7 +64,7 @@ export default async function DirectStayPage({ params, searchParams }) {
           points={points} approximate={trip.approximate} location={place ? `${name}, ${place}` : null}>
           <div className="property-intro">
             <div>
-              <p className="eyebrow">VIP Stay</p>
+              <p className="eyebrow">VIP Stay{stay.type && stay.type !== "Villa" ? ` · ${stay.type}` : ""}</p>
               <h1>{name}</h1>
               {place && <p className="listing-location"><StayIcon name="pin" />{place}</p>}
               {nightlyRate && <p className="property-nightly-rate">

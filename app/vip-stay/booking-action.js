@@ -71,8 +71,8 @@ export async function requestStay(id, form) {
   if (creatorId && voucher?.trim()) return { error: "Choose either a voucher or a creator recommendation." };
   let creator;
   if (creatorId) {
-    const community = await readSection("vip-community");
-    creator = community.cards.find(({ id }) => id === creatorId);
+    const community = await getContent("vip-community");
+    creator = community.showcaseCards.find(({ id }) => id === creatorId);
     if (!creator) return { error: "This creator is no longer listed. Select a current creator." };
   }
 

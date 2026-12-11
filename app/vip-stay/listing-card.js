@@ -31,6 +31,7 @@ export function ListingCard({ stay }) {
         </Link>
       </div>
       <div className="listing-copy">
+        {stay.type && stay.type !== "Villa" && <p className="eyebrow">{stay.type}</p>}
         <ListingFacts stay={stay} compact />
         <h3>{name}</h3>
       </div>

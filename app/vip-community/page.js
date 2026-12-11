@@ -17,21 +17,38 @@ export const metadata = {
   description: "Meet VIPCIRCLE’s featured travel creators and explore gatherings in Bali.",
 };
 
+const managedPlatforms = [
+  ["youtubeUrl", "youtubeHandle", "YouTube", ["youtube.com", "youtu.be"]],
+  ["instagramUrl", "instagramHandle", "Instagram", ["instagram.com"]],
+  ["tiktokUrl", "tiktokHandle", "TikTok", ["tiktok.com"]],
+];
+
 function CreatorSocialLinks({ creator }) {
-  const accounts = creatorPlatforms.filter(({ key }) => creator[key]);
+  const accounts = creator.managed ? managedPlatforms.flatMap(([urlKey, key, name, domains]) => {
+    const raw = creator[urlKey];
+    if (!raw || !URL.canParse(raw)) return [];
+    const url = new URL(raw);
+    if (url.protocol !== "https:" || url.username || url.password ||
+        !domains.some((domain) => url.hostname === domain || url.hostname.endsWith("." + domain))) return [];
+    const firstSegment = url.pathname.split("/")[1];
+    const isHandle = firstSegment?.startsWith("@") || key === "instagramHandle";
+    return [{ key, name, href: url.href, label: isHandle && firstSegment ? "@" + firstSegment.replace(/^@/, "") : name }];
+  }) : creatorPlatforms.flatMap(({ key, name, origin, prefix }) =>
+    creator[key] ? [{ key, name, href: `${origin}${prefix}${encodeURIComponent(creator[key])}`, label: `@${creator[key]}` }] : []);
   if (!accounts.length) return null;
 
   return (
     <ul className="creator-social-links" aria-label={`Social media for ${creator.name}`}>
-      {accounts.map(({ key, name, origin, prefix }) => (
+      {accounts.map(({ key, name, href, label }) => (
         <li key={key}>
-          <a href={`${origin}${prefix}${encodeURIComponent(creator[key])}`} target="_blank" rel="noopener noreferrer" aria-label={`${name} @${creator[key]}`}>
+          <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`${name} · ${creator.name}`}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinejoin="round" aria-hidden="true">
-              {key === "youtubeHandle" ? <><rect x="2" y="5" width="20" height="14" rx="4" /><path d="m10 9 5 3-5 3z" /></> : (
+              {key === "youtubeHandle" ? <><rect x="2" y="5" width="20" height="14" rx="4" /><path d="m10 9 5 3-5 3z" /></> :
+                key === "tiktokHandle" ? <path d="M14 4v11a4 4 0 1 1-4-4m4-7c0 3 2 5 5 5" /> : (
                 <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.7" r="1" fill="currentColor" stroke="none" /></>
               )}
             </svg>
-            <span>@{creator[key]}</span>
+            <span>{label}</span>
           </a>
         </li>
       ))}
