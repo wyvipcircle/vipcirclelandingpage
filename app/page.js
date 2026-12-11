@@ -132,7 +132,7 @@ export default async function HomePage() {
             const title = community[`card${index}Title`];
             const fallback = <img src={photo} alt={community[`card${index}Alt`]} loading="lazy" draggable={false} />;
             return (
-              <EditorialSlide key={image} index={index} caption={title}>
+              <EditorialSlide key={image} index={index}>
                 {video ? <ShowcaseVideo key={video} src={video} poster={photo} title={title} fallback={fallback} /> : fallback}
               </EditorialSlide>
             );
