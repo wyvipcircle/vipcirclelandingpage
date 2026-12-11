@@ -9,7 +9,7 @@ import { displayRate, linePrice, money } from "../../../vip-stay/pricing";
 import { loadLifestyleCategory } from "../../category-data";
 import { lifestyleCategoryHref } from "../../categories";
 import { PackageInclusions } from "../../package-inclusions";
-import { CheckoutContact } from "./checkout-contact";
+import { CheckoutContact, CheckoutPayment } from "./checkout-contact";
 import "../../../vip-stay/[id]/property.css";
 import "../../../vip-stay/[id]/review/review.css";
 
@@ -28,6 +28,7 @@ export default async function LifestyleCheckoutPage({ params, searchParams }) {
   const price = linePrice(offer?.rate, 1);
   const amount = price ? money(price) : "";
   const providerUrl = offer?.url;
+  const displayDate = date ? bookingDateFormat.format(bookingDate(date)) : "";
   const canSimulate = price?.currency === "IDR" && price.cents % 100 === 0;
 
   return <PublicPage>
@@ -44,21 +45,25 @@ export default async function LifestyleCheckoutPage({ params, searchParams }) {
               {offer.image && <img src={offer.image} alt="" />}
               <div><p>{provider || category.name}</p><h3>{offer.name}</h3>{offer.description && <p>{offer.description}</p>}</div>
             </div>
-            <dl className="review-dates"><div><dt>Date</dt><dd>{bookingDateFormat.format(bookingDate(date))}</dd></div></dl>
+            <dl className="review-dates"><div><dt>Date</dt><dd>{displayDate}</dd></div></dl>
             <PackageInclusions includes={offer.includes} />
           </section>
-          {!providerUrl && canSimulate && <CheckoutContact name={offer.name} amount={amount}
-            category={slug} selection={{ packageId: offer.id, date, provider: provider || "" }}
-            displayDate={bookingDateFormat.format(bookingDate(date))} provider={provider} />}
+          {!providerUrl && canSimulate && <CheckoutContact />}
         </div>
-        <aside className="review-summary">
-          <h2>Booking summary</h2>
+        <aside className="review-summary booking-summary-card" aria-labelledby="lifestyle-summary-title">
+          <h2 id="lifestyle-summary-title">Booking summary</h2>
+          <dl className="booking-summary-facts">
+            <div><dt>Date</dt><dd>{displayDate}</dd></div>
+            <div><dt>Provider</dt><dd>{provider || category.name}</dd></div>
+          </dl>
           <ul className="review-price-items"><li><strong>{offer.name}</strong><span>{displayRate(offer.rate)}</span></li></ul>
-          {amount && <div className="review-total"><span>Total</span><div>{amount}</div></div>}
+          {amount && <div className="booking-summary-total"><span>Total</span><strong>{amount}</strong></div>}
           {providerUrl
-            ? <a className="button review-send" href={providerUrl} target="_blank" rel="noreferrer">Continue with provider <StayIcon name="external" /></a>
+            ? <a className="button button-primary review-send" href={providerUrl} target="_blank" rel="noreferrer">Continue with provider <StayIcon name="external" /></a>
             : canSimulate
-              ? <p className="review-payment-note">Simulated payment · no charge.</p>
+              ? <><CheckoutPayment name={offer.name} amount={amount} category={slug}
+                selection={{ packageId: offer.id, date, provider: provider || "" }} displayDate={displayDate} provider={provider} />
+                <p className="review-payment-note">Simulated payment · no charge.</p></>
               : <p className="review-payment-note">Online payment is unavailable for this package.</p>}
         </aside>
       </div> : <p className="review-empty">Choose a package and a valid date to continue.</p>}

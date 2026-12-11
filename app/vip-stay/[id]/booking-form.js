@@ -158,12 +158,8 @@ export function BookingForm({ id, today, units, activities, initial, points, app
     </div>
 
     <aside className="trip-booking-rail" id="trip-cart" aria-labelledby="trip-cart-title">
-      <div className="direct-booking">
+      <div className="direct-booking booking-summary-card">
         <h2 id="trip-cart-title">Booking summary</h2>
-        <div aria-live="polite">
-          {count > 0 ? <CheckoutItems unit={unit} activities={selectedActivities} quantities={quantities} />
-            : <p>Choose a stay to start your booking.</p>}
-        </div>
         <form action={stayBookingHref(id)} method="get" onSubmit={review}>
             {unit && <input type="hidden" name="unit" value={unit.id} />}
             {selectedActivities.map(({ id }) =>
@@ -184,8 +180,13 @@ export function BookingForm({ id, today, units, activities, initial, points, app
                 event.target.setCustomValidity("");
               }} />
             </div>
+            <dl className="booking-summary-facts"><div><dt>Guests</dt><dd>{guests}</dd></div></dl>
+            <div aria-live="polite">
+              {count > 0 ? <CheckoutItems unit={unit} activities={selectedActivities} quantities={quantities} />
+                : <p>Choose a stay to start your booking.</p>}
+            </div>
             <input type="hidden" name="guests" value={guests} />
-            {totals.size > 0 && <div className="trip-summary-total" aria-live="polite">
+            {totals.size > 0 && <div className="booking-summary-total" aria-live="polite">
               <span>{prices.some((price) => !price) ? "Estimated subtotal" : "Estimated total"}</span>
               <strong>{[...totals].map(([currency, cents]) => money({ currency, cents })).join(" + ")}</strong>
             </div>}

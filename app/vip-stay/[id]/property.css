@@ -86,20 +86,20 @@
 .trip-activities { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .trip-activity { display: flex; flex-direction: column; }
 .trip-activity > img { width: 100%; height: clamp(76px, 7.2vw, 112px); object-fit: cover; background: var(--wash); }
-.trip-activity-copy { flex: 1; padding: 10px 12px 4px; }
+.trip-activity-copy { flex: 1; padding: 13px 12px 6px; }
 .trip-activity h3 { font: 600 1rem/1.2 var(--sans); }
 .trip-activity-copy select { width: 100%; margin-top: 5px; padding: 4px; font: inherit; font-size: .82rem; border: 1px solid var(--line); border-radius: 5px; background: white; }
 .trip-activity .trip-map-link { min-height: 25px; margin: 0; }
-.trip-activity-action { display: grid; gap: 8px; margin: 0 12px; padding: 5px 0 9px; }
+.trip-activity-action { display: grid; gap: 8px; margin: 0 12px; padding: 7px 0 11px; }
 .trip-activity-choose {
   display: flex; align-items: center; justify-content: space-between; gap: 5px;
   min-height: 42px; width: 100%; padding: 8px 12px; border: 0;
-  background: #25392f; color: #fffaf0; font-size: .85rem; font-weight: 650;
+  background: var(--gold); color: var(--ink); font-size: .85rem; font-weight: 650;
   text-align: start; transition: background-color .2s ease;
 }
-.trip-activity-choose svg { flex: none; color: #ebd7a7; width: 16px; }
-.trip-activity-choose:hover { background: #344d40; }
-.trip-activity-choose:focus-visible { outline: 2px solid #fff1cb; outline-offset: -4px; }
+.trip-activity-choose svg { flex: none; color: currentColor; width: 16px; }
+.trip-activity-choose:hover { background: #ffd547; }
+.trip-activity-choose:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
 .trip-activity-action .trip-activity-booked { margin: 0; }
 .trip-activity-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px; }
 @container (max-width: 630px) {
@@ -159,10 +159,8 @@
 .trip-pin svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
 
 .trip-booking-rail { position: sticky; top: 16px; scroll-margin-top: 16px; }
-.direct-booking { position: relative; padding: clamp(15px, 2vw, 24px); border: 1px solid var(--line); border-top: 3px solid var(--gold); border-radius: 12px; background: #fff; }
-.direct-booking h2 { font-size: 1.6rem; font-weight: 570; letter-spacing: -.04em; }
 .direct-booking p { margin-top: 7px; color: var(--muted); font-size: .86rem; line-height: 1.4; }
-.direct-booking form { display: grid; gap: 10px; margin-top: 14px; }
+.direct-booking form { display: grid; gap: 15px; margin-top: 15px; }
 .booking-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .direct-booking label { display: grid; min-width: 0; gap: 6px; font-size: .81rem; font-weight: 550; }
 .direct-booking input, .booking-date-control { width: 100%; min-width: 0; min-height: 46px; padding: 8px 10px; border: 1px solid #d9d2c4; border-radius: 9px; background: #fff; color: var(--ink); }
@@ -185,8 +183,6 @@
 @media (max-width: 360px) {
   .booking-date-control { font-size: .8rem; }
 }
-.trip-summary-total { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 12px 0 4px; border-top: 1px solid var(--line); font-size: .84rem; }
-.trip-summary-total strong { color: var(--ink); text-align: right; font-size: 1.03rem; }
 .trip-mobile-cart { display: none; }
 
 @media (max-width: 900px) {

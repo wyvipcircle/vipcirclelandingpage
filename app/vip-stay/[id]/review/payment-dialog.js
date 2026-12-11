@@ -49,7 +49,7 @@ export function PaymentDialog({ property, amount, available, beforeOpen, stay })
   }
 
   return <>
-    <button type="button" className="button review-send" ref={opener} onClick={open} disabled={!available || Boolean(reference)}>
+    <button type="button" className="button button-primary review-send" ref={opener} onClick={open} disabled={!available || Boolean(reference)}>
       {stay ? "Continue to Payment" : `Pay ${amount}`} <StayIcon name="arrow" />
     </button>
     <dialog className="review-payment" ref={dialog} aria-labelledby="review-payment-title" onCancel={(event) => {
@@ -84,7 +84,7 @@ export function PaymentDialog({ property, amount, available, beforeOpen, stay })
             reference.replace(/^VC-WEB-([0-9a-f]{8})-([0-9a-f]{4})-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
               (_, first, second) => "VC-WEB-" + (first + second).toUpperCase())
           }</span></p>}
-          <button type="button" className="button review-send" onClick={() => dialog.current.close()}>Back to booking</button>
+          <button type="button" className="button button-primary review-send" onClick={() => dialog.current.close()}>Back to booking</button>
         </div> : <>
           <fieldset className="review-payment-methods" disabled={saving}>
             <legend>Payment method</legend>
@@ -103,7 +103,7 @@ export function PaymentDialog({ property, amount, available, beforeOpen, stay })
             <div><dt>Cardholder name</dt><dd>Demo cardholder</dd></div>
           </dl> : <p className="review-wallet-note">{method} selected for this demonstration.</p>}
           {error && <p className="form-error" role="alert">{error}</p>}
-          <button type="button" className="button review-send" onClick={simulate} disabled={saving}>
+          <button type="button" className="button button-primary review-send" onClick={simulate} disabled={saving}>
             {saving ? "Saving booking…" : "Simulate payment"} <StayIcon name="arrow" />
           </button>
         </>}

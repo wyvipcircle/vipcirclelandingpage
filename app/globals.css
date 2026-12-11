@@ -486,10 +486,10 @@ section[id] { scroll-margin-top: 20px; }
 .lifestyle-package-choose {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   width: 100%; min-height: 47px; padding: 10px clamp(16px, 1.9vw, 26px);
-  border: 0; background: #ebca79; color: #292013; font-size: .86rem; font-weight: 650;
+  border: 0; background: var(--gold); color: var(--ink); font-size: .86rem; font-weight: 650;
   text-align: start;
 }
-.lifestyle-package-choose:hover { background: #dfb85c; }
+.lifestyle-package-choose:hover { background: #ffd547; }
 .lifestyle-package-choose:focus-visible { outline: 2px solid #4d3610; outline-offset: -4px; }
 @media (max-width: 760px) {
   .lifestyle-category-page .hero { min-height: 360px; }
@@ -853,3 +853,30 @@ section[id] { scroll-margin-top: 20px; }
 .vendor-map-locations { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .vendor-map-locations .button { min-height: 40px; padding-inline: 13px; background: #fff; border-color: var(--line); }
 .vendor-map-locations .button[aria-pressed="true"] { background: #25392f; color: #fff; border-color: #25392f; }
+
+
+.booking-summary-card {
+  padding: clamp(18px, 2.4vw, 32px);
+  border: 1px solid var(--line);
+  border-block-start: 4px solid var(--gold);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 10px 30px #2523180d;
+  overflow-wrap: anywhere;
+}
+.booking-summary-card h2 { margin-bottom: 14px; font-size: clamp(1.35rem, 2.45vw, 1.85rem); font-weight: 580; line-height: 1.14; letter-spacing: -.045em; }
+.booking-summary-facts { margin: 0; }
+.booking-summary-facts > div {
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: 12px; padding-block: 11px; border-bottom: 1px solid var(--line); font-size: .9rem;
+}
+.booking-summary-facts dt { color: var(--muted); }
+.booking-summary-facts dd { margin: 0; text-align: end; font-weight: 620; }
+.booking-summary-total {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: 6px 12px; padding-top: 15px; border-top: 1px solid var(--line); font-size: .9rem;
+}
+.booking-summary-total > :last-child {
+  margin-inline-start: auto; text-align: end; font-variant-numeric: tabular-nums; font-weight: 700;
+  font-size: clamp(1.15rem, 2.35vw, 1.65rem); line-height: 1.18;
+}
