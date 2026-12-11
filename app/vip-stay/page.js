@@ -44,9 +44,10 @@ export default async function VipStayPage({ searchParams }) {
       </Hero>
 
       <section className="section stay-showcase" id="stay-showcase" aria-labelledby="stay-listings-title">
-        <div className="section-heading">
-          <h2 id="stay-listings-title">VIP Stays{countryLabel && <> in <em>{countryLabel}</em></>}</h2>
-        </div>
+        <Heading id="stay-listings-title" label={countryLabel ? `${stay.listingsLabel} · ${countryLabel}` : stay.listingsLabel}
+          description={stay.listingsDescription}>
+          {stay.listingsTitle} <em>{stay.listingsAccent}</em>
+        </Heading>
         {(destinations.length > 1 || country) && <nav className="listing-filters" aria-label="Filter stays by country">
           <Link href="/vip-stay#stay-showcase" aria-current={country ? undefined : "page"}>All stays</Link>
           {destinations.map((destination) => (

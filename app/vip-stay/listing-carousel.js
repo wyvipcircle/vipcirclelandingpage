@@ -45,7 +45,7 @@ export function ListingCarousel({ children }) {
     const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }, { threshold: .2 });
     observer.observe(track);
     const timer = window.setInterval(() => {
-      if (visible && !document.hidden && !track.matches(":hover, :focus-within") &&
+      if (visible && !document.hidden && !track.matches(":focus-within") &&
         performance.now() - lastInteraction.current >= rotationInterval) {
         advance(track, 1, false);
       }
@@ -62,7 +62,9 @@ export function ListingCarousel({ children }) {
     <div className="stay-carousel-track" ref={viewport} role="region" aria-label="VIP Stay gallery" tabIndex={overflow ? 0 : undefined}
       onTouchStart={() => { lastInteraction.current = performance.now(); }}
       onTouchEnd={() => { lastInteraction.current = performance.now(); }}
-      onWheel={() => { lastInteraction.current = performance.now(); }}
+      onWheel={(event) => {
+        if (event.deltaX || event.shiftKey) lastInteraction.current = performance.now();
+      }}
       onKeyDown={(event) => {
         if (!overflow || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
         event.preventDefault();

@@ -185,9 +185,8 @@ const vipStay = [
       [`requirement${index}Copy`, long(`Requirement ${index + 1} description`, copy)],
     ])),
   }),
-  group("Showcase", {
-    showcasePreview: text("Show booking availability note", true, "boolean"),
-  }),
+  group("Stay listings", heading("listings", "VIP Stay", "Discover your next", "escape.",
+    "Explore handpicked stays, from private pool villas to quiet hillside retreats.")),
   ...faqContentGroups(vipStayFaqGroups),
 ];
 
