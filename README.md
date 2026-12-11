@@ -56,3 +56,5 @@ The app creates its tables on the first database connection. The public pages ca
 Apply the admin repository migration `202612110031_vip_direct_website_bookings.sql` and deploy its Bookings UI. Set `VIP_BOOKINGS_SUPABASE_URL` and `VIP_BOOKINGS_SUPABASE_SECRET_KEY` server-side to connect to that same Supabase project. Each bookable website property must match exactly one property name in Bookings, ignoring letter case and surrounding spaces.
 
 Apply the admin repository migration `202612110033_vip_booking_review.sql` for website simulations to create confirmed IDR bookings. Simulations do not confirm actual payment or generate referral commissions.
+
+Apply `202612110034_vip_booking_types.sql` from the admin repository before deploying the three-type Bookings dashboard and checkout. In-house IDR Lifestyle checkouts record standalone experience simulations. Packages that redirect to an external provider use that provider’s checkout.

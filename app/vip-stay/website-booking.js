@@ -2,27 +2,45 @@
 
 import { getContent } from "../cms/store";
 import { baliToday, tokenPattern } from "../r/stay-data";
+import { loadLifestyleCategory } from "../vip-lifestyle/category-data";
 import { bookedActivity } from "./activity-packages";
-import { activityDateInTrip, bookingDate, bookingSelection } from "./booking-selection";
+import { activityDateInTrip, bookingDate, bookingSelection, validBookingDate } from "./booking-selection";
 import { linePrice, priceTotals } from "./pricing";
 import { propertyPreview } from "./property-preview";
 import { stayLifestyleActivities } from "./stay-lifestyle";
 import { tripOptions } from "./trip";
 
-export async function simulateWebsiteBooking(id, selection, contact, method, token) {
-  const error = "We couldn’t save the booking simulation. Please try again.";
-  if (!tokenPattern.test(token) || !["Apple Pay", "Link", "Card"].includes(method) || !selection || !contact) return { error };
+const saveError = "We couldn’t save the booking simulation. Please try again.";
+
+function validatedGuest(contact, method, token) {
+  if (typeof token !== "string" || !tokenPattern.test(token) || !["Apple Pay", "Link", "Card"].includes(method) || !contact) return null;
   const name = [contact.firstName, contact.lastName].map((part) => typeof part === "string" ? part.trim() : "");
   const email = typeof contact.email === "string" ? contact.email.trim() : "";
   const phone = typeof contact.phone === "string" ? contact.phone.trim() : "";
   if (name.some((part) => !part || part.length > 60) || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-      (phone && (phone.length > 30 || !/^\+?[0-9 ()-]+$/.test(phone) || phone.replace(/\D/g, "").length < 6))) {
-    return { error: "Check the guest name, email and phone number." };
-  }
+      (phone && (phone.length > 30 || !/^\+?[0-9 ()-]+$/.test(phone) || phone.replace(/\D/g, "").length < 6))) return null;
+  return { name: name.join(" "), email, phone: phone || null, method };
+}
 
+async function recordBooking(details) {
   const base = process.env.VIP_BOOKINGS_SUPABASE_URL;
   const key = process.env.VIP_BOOKINGS_SUPABASE_SECRET_KEY;
   if (!base || !key) return { error: "Booking simulations are currently unavailable." };
+
+  const headers = { apikey: key, "Content-Type": "application/json" };
+  if (!key.startsWith("sb_secret_")) headers.Authorization = "Bearer " + key;
+  const response = await fetch(new URL("/rest/v1/rpc/vip_record_website_booking", base), {
+    method: "POST", headers, signal: AbortSignal.timeout(8000), cache: "no-store",
+    body: JSON.stringify(details),
+  });
+  if (!response.ok) return { error: saveError };
+  const reference = await response.json();
+  return typeof reference === "string" ? { reference } : { error: saveError };
+}
+
+export async function simulateWebsiteBooking(id, selection, contact, method, token) {
+  const guest = validatedGuest(contact, method, token);
+  if (!guest || !selection) return { error: "Check the guest name, email and phone number." };
 
   try {
     const { showcaseCards } = await getContent("vip-stay");
@@ -53,21 +71,44 @@ export async function simulateWebsiteBooking(id, selection, contact, method, tok
     if (prices.some((price) => !price) || totals.size !== 1 || !totals.has("IDR") || totals.get("IDR") % 100 !== 0) {
       return { error: "A complete IDR price is required to simulate payment." };
     }
-    const headers = { apikey: key, "Content-Type": "application/json" };
-    if (!key.startsWith("sb_secret_")) headers.Authorization = "Bearer " + key;
-    const response = await fetch(new URL("/rest/v1/rpc/vip_record_website_booking", base), {
-      method: "POST", headers, signal: AbortSignal.timeout(8000), cache: "no-store",
-      body: JSON.stringify({
-        booking_reference: "VC-WEB-" + token, property_name: property.name, arrival: checkIn, departure: checkOut,
-        value_idr: totals.get("IDR") / 100,
-        contact: { name: name.join(" "), email, phone: phone || null, guests, accommodation: unit.name, method,
-          addOns: selected.map(({ id, name, packageName, date }) => ({ name, packageName, date, quantity: quantities[id] })) },
-      }),
+    return await recordBooking({
+      booking_reference: "VC-WEB-" + token, property_name: property.name, arrival: checkIn, departure: checkOut,
+      value_idr: totals.get("IDR") / 100,
+      contact: { ...guest, guests, accommodation: unit.name,
+        addOns: selected.map(({ id, name, packageName, date, rate }) => ({
+          name, packageName, date, quantity: quantities[id], amountIdr: linePrice(rate, quantities[id]).cents / 100,
+        })) },
     });
-    if (!response.ok) return { error };
-    const reference = await response.json();
-    return typeof reference === "string" ? { reference } : { error };
   } catch {
-    return { error };
+    return { error: saveError };
+  }
+}
+
+export async function simulateLifestyleBooking(categoryId, selection, contact, method, token) {
+  const guest = validatedGuest(contact, method, token);
+  if (!guest || !selection) return { error: "Check the guest name, email and phone number." };
+  const { date, packageId, provider } = selection;
+  if (!validBookingDate(date) || date < baliToday()) return { error: "Choose a valid experience date." };
+
+  try {
+    const listing = await loadLifestyleCategory(categoryId);
+    const offer = listing?.packages.find((item) => item.id === packageId);
+    if (!offer || offer.url || (listing.sample && listing.providers.length && !listing.providers.includes(provider))) {
+      return { error: "Choose an available package and provider." };
+    }
+    const price = linePrice(offer.rate, 1);
+    if (price?.currency !== "IDR" || price.cents % 100 !== 0) {
+      return { error: "A complete IDR price is required to simulate payment." };
+    }
+    return await recordBooking({
+      booking_reference: "VC-WEB-" + token, property_name: null, arrival: date, departure: null,
+      value_idr: price.cents / 100,
+      contact: { ...guest, addOns: [{
+        name: offer.name, provider: listing.sample ? provider : offer.provider, category: listing.category.name,
+        date, quantity: 1, amountIdr: price.cents / 100,
+      }] },
+    });
+  } catch {
+    return { error: saveError };
   }
 }

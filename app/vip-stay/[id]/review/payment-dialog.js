@@ -64,9 +64,15 @@ export function PaymentDialog({ property, amount, available, beforeOpen, stay })
           <div><dt>Guest name</dt><dd>{guest.firstName} {guest.lastName}</dd></div>
           <div><dt>Email</dt><dd>{guest.email}</dd></div>
           <div><dt>Phone number</dt><dd>{guest.phone || "—"}</dd></div>
-          <div><dt>Property</dt><dd>{property}</dd></div>
-          <div><dt>Check-in</dt><dd>{stay.details.checkIn}</dd></div>
-          <div><dt>Check-out</dt><dd>{stay.details.checkOut}</dd></div>
+          {stay.details.experienceDate ? <>
+            <div><dt>Experience</dt><dd>{property}</dd></div>
+            <div><dt>Date</dt><dd>{stay.details.experienceDate}</dd></div>
+            {stay.details.provider && <div><dt>Provider</dt><dd>{stay.details.provider}</dd></div>}
+          </> : <>
+            <div><dt>Property</dt><dd>{property}</dd></div>
+            <div><dt>Check-in</dt><dd>{stay.details.checkIn}</dd></div>
+            <div><dt>Check-out</dt><dd>{stay.details.checkOut}</dd></div>
+          </>}
         </dl>}
         <div className="review-payment-amount"><span>{property}</span><strong>{amount}</strong></div>
         <p className="review-payment-disclosure">{stay ? "Simulated payment. Your booking will be confirmed without a charge." : "Payment demonstration. No charge or reservation is made."}</p>

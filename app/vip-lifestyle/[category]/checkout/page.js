@@ -28,6 +28,7 @@ export default async function LifestyleCheckoutPage({ params, searchParams }) {
   const price = linePrice(offer?.rate, 1);
   const amount = price ? money(price) : "";
   const providerUrl = offer?.url;
+  const canSimulate = price?.currency === "IDR" && price.cents % 100 === 0;
 
   return <PublicPage>
     <div className="direct-stay-header"><Header current="/vip-lifestyle" /></div>
@@ -46,7 +47,9 @@ export default async function LifestyleCheckoutPage({ params, searchParams }) {
             <dl className="review-dates"><div><dt>Date</dt><dd>{bookingDateFormat.format(bookingDate(date))}</dd></div></dl>
             <PackageInclusions includes={offer.includes} />
           </section>
-          {!providerUrl && amount && <CheckoutContact name={offer.name} amount={amount} />}
+          {!providerUrl && canSimulate && <CheckoutContact name={offer.name} amount={amount}
+            category={slug} selection={{ packageId: offer.id, date, provider: provider || "" }}
+            displayDate={bookingDateFormat.format(bookingDate(date))} provider={provider} />}
         </div>
         <aside className="review-summary">
           <h2>Booking summary</h2>
@@ -54,8 +57,8 @@ export default async function LifestyleCheckoutPage({ params, searchParams }) {
           {amount && <div className="review-total"><span>Total</span><div>{amount}</div></div>}
           {providerUrl
             ? <a className="button review-send" href={providerUrl} target="_blank" rel="noreferrer">Continue with provider <StayIcon name="external" /></a>
-            : amount
-              ? <p className="review-payment-note">This checkout does not charge or reserve the experience.</p>
+            : canSimulate
+              ? <p className="review-payment-note">Simulated payment · no charge.</p>
               : <p className="review-payment-note">Online payment is unavailable for this package.</p>}
         </aside>
       </div> : <p className="review-empty">Choose a package and a valid date to continue.</p>}
