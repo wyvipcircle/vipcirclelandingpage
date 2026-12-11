@@ -614,6 +614,19 @@ section[id] { scroll-margin-top: 20px; }
 .dialog-body form, .dialog-body label { display: grid; gap: 14px; }
 .dialog-body label { gap: 6px; font-size: .94rem; font-weight: 550; }
 .dialog-body :is(input, select, textarea) { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #d3cbb7; border-radius: 9px; color: inherit; font: inherit; background: #fff; }
+.host-ota { min-width: 0; margin: 0; padding: 0; border: 0; }
+.host-ota legend { padding: 0; font-size: .94rem; font-weight: 550; }
+.host-ota .form-note { margin: 4px 0 9px; }
+.host-ota-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.dialog-body .host-ota-options label {
+  display: flex; align-items: center; gap: 7px; min-height: 40px; padding: 7px 9px;
+  border: 1px solid var(--line); border-radius: 9px; font-size: .86rem; cursor: pointer;
+}
+.host-ota-options label:last-child { grid-column: 1 / -1; }
+.host-ota-options label:has(input:checked) { border-color: var(--gold-ink); background: var(--cream); }
+.dialog-body .host-ota-options input {
+  width: 1rem; height: 1rem; min-height: 0; margin: 0; padding: 0; flex: none; accent-color: var(--gold-ink);
+}
 .dialog-body textarea { resize: vertical; }
 .application-choices { display: grid; gap: 10px; }
 .application-choices .button { justify-content: center; }

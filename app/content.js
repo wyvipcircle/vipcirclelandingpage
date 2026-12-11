@@ -85,7 +85,7 @@ export const faqGroups = [
   ] },
   { title: "Hotels & Villas", items: [
     fees, benefit,
-    qa("How do I get started?", "Choose Become a Partner and tell us about your property. Onboarding covers your listing, photos, rooms and commission terms."),
+    qa("How do I get started?", "Choose Become a Host and tell us about your property. Onboarding covers your listing, photos, rooms and commission terms."),
     experiences,
   ] },
   { title: "Creators", items: [
@@ -247,5 +247,5 @@ export const interestOptions = {
   stay: { title: "Join VIP Stay", description: "Register your interest in discovering places to stay with VIPCIRCLE." },
   creator: { title: "Join as a VIP Influencer", description: "Tell us how to reach you about joining VIPCIRCLE as a creator." },
   vendor: { title: "Join as a Vendor", description: "Tell us about the experiences or services your business offers." },
-  partner: { title: "Become a Partner", description: "Tell us a little about yourself and your property." },
+  partner: { title: "Become a Host", description: "Tell us a little about yourself and your property." },
 };

@@ -1,6 +1,6 @@
 "use server";
 
-import { propertyOtaOptions } from "./property-application-options";
+import { noPropertyOta, otherPropertyPms, propertyOtaOptions, propertyPmsOptions } from "./property-application-options";
 
 const applicationKinds = { stay: "stay", creator: "influencer", vendor: "vendor", partner: "property" };
 const unavailable = "We couldn’t submit your application. Please try again later.";
@@ -40,17 +40,31 @@ export async function submitApplication(intent, form) {
   }
   if (kind === "property") {
     const bookingUrl = text(form, "booking_url", 500);
-    const ota = form.get("primary_ota");
-    if (ota && !propertyOtaOptions.includes(ota)) return { error: "Choose an OTA from the list." };
+    const primaryOta = form.get("primary_ota");
+    const otas = [...new Set(form.getAll("otas"))];
+    if ((primaryOta && !propertyOtaOptions.includes(primaryOta)) ||
+      otas.some((ota) => !propertyOtaOptions.includes(ota))) {
+      return { error: "Choose OTAs from the list." };
+    }
+    if (otas.length > 1 && otas.includes(noPropertyOta)) {
+      return { error: "Choose either your OTAs or direct bookings only." };
+    }
+
+    const pms = form.get("pms");
+    if (pms && !propertyPmsOptions.includes(pms)) return { error: "Choose a PMS from the list." };
+    const pmsName = pms === otherPropertyPms ? text(form, "other_pms", 160) : pms;
+    if (pms === otherPropertyPms && !pmsName) return { error: "Enter your PMS name up to 160 characters." };
     const companyInput = form.get("property_management_company");
     if (companyInput !== null && (typeof companyInput !== "string" || companyInput.trim().length > 160)) {
       return { error: "Enter a property management company name up to 160 characters." };
     }
     const company = companyInput?.trim();
-    if (ota || company) {
+    if (primaryOta || otas.length || pmsName || company) {
       details.profile_details = {
         onboarding: {
-          ...(ota && { primary_ota: ota }),
+          ...(primaryOta && { primary_ota: primaryOta }),
+          ...(otas.length && { otas }),
+          ...(pmsName && { property_management_system: pmsName }),
           ...(company && { property_management_company: company }),
         },
       };

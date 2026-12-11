@@ -1,4 +1,44 @@
-import { propertyOtaOptions } from "./property-application-options";
+import { useState } from "react";
+import { noPropertyOta, otherPropertyPms, propertyOtaOptions, propertyPmsOptions } from "./property-application-options";
+
+function HostPlatformFields() {
+  const [otas, setOtas] = useState([]);
+  const [pms, setPms] = useState("");
+
+  function toggleOta(option, checked) {
+    setOtas((selected) => {
+      if (!checked) return selected.filter((item) => item !== option);
+      if (option === noPropertyOta) return [option];
+      return [...selected.filter((item) => item !== noPropertyOta), option];
+    });
+  }
+
+  return <>
+    <fieldset className="host-ota">
+      <legend>Which OTAs do you use? (optional)</legend>
+      <p className="form-note">Select all that apply.</p>
+      <div className="host-ota-options">
+        {propertyOtaOptions.map((option) => (
+          <label key={option}>
+            <input type="checkbox" name="otas" value={option} checked={otas.includes(option)}
+              onChange={(event) => toggleOta(option, event.target.checked)} />
+            {option}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <label>
+      Which property management system (PMS) do you use? (optional)
+      <select name="pms" value={pms} onChange={(event) => setPms(event.target.value)}>
+        <option value="">Select a PMS</option>
+        {propertyPmsOptions.map((option) => <option key={option}>{option}</option>)}
+      </select>
+    </label>
+    {pms === otherPropertyPms && <label>
+      PMS name<input name="other_pms" maxLength={160} required />
+    </label>}
+  </>;
+}
 
 export function ApplicationFields({ intent }) {
   const business = intent === "partner" || intent === "vendor";
@@ -19,13 +59,7 @@ export function ApplicationFields({ intent }) {
             </select>
           </label>
           <label>Booking website (optional)<input name="booking_url" type="url" maxLength={500} /></label>
-          <label>
-            Which OTA do you primarily use? (optional)
-            <select name="primary_ota" defaultValue="">
-              <option value="">Select a booking platform</option>
-              {propertyOtaOptions.map((option) => <option key={option} value={option}>{option}</option>)}
-            </select>
-          </label>
+          <HostPlatformFields />
           <label>
             Which property management company do you use? (optional)
             <input name="property_management_company" maxLength={160} placeholder="Company name or Self-managed" />
