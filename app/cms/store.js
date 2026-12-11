@@ -30,7 +30,15 @@ export class CmsInputError extends Error {}
 
 const usReference = /\b(?:U\.S(?:\.A)?\.?(?![a-z])|US(?:A)?\b|[Uu]nited [Ss]tates\b|[Aa]merican\b)/;
 
+const previousOnboardingButtons = {
+  onboarding0Button: "Start Getting Bookings",
+  onboarding1Button: "Start Earning Today",
+  onboarding2Button: "Join as a Vendor",
+};
+
 function useUpdatedBrandCopy(section, key, value) {
+  if (section === "home" && Object.hasOwn(previousOnboardingButtons, key) &&
+      value === previousOnboardingButtons[key]) return true;
   // Older CMS entries may still contain the company location previously used in the public copy.
   return ((section === "about" && !/Image$/.test(key)) ||
     (section === "footer" && key === "description") ||
