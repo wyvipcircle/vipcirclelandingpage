@@ -47,19 +47,27 @@ const audiences = [
 
 export const onboarding = [
   {
-    title: "For hotels", intent: "partner", button: "Start Getting Bookings",
+    title: "For VIP Stay", intent: "partner", button: "Start Getting Bookings",
     steps: [
-      ["Create your profile", "Set up your property with photos, rooms and commission terms. Guided onboarding gets you live fast."],
-      ["Partner with creators", "Vetted travel creators discover your hotel and promote it to engaged audiences across social, blogs and video."],
-      ["Get direct bookings", "Every referral and booking is tracked in real time. You pay commission only when a guest actually stays."],
+      ["Create your profile", "Add your property photos, accommodation options, and commission terms."],
+      ["Partner with creators", "Work with travel creators who can introduce your property to their audiences."],
+      ["Get direct bookings", "Track creator referrals and pay commission on eligible stays."],
     ],
   },
   {
-    title: "For creators", intent: "creator", button: "Start Earning Today",
+    title: "For VIP Influencer", intent: "creator", button: "Start Earning Today",
     steps: [
-      ["Sign up free", "Create your creator profile in minutes. No fees and no commitments."],
-      ["Choose hotels to promote", "Browse verified hotels, get unique tracking links, media bundles and ready-to-use materials."],
-      ["Earn on every stay", "Get paid for eligible stays you drive, with clicks, referrals and conversions visible in real time."],
+      ["Sign up free", "Tell us about yourself, your audience, and where you share content."],
+      ["Find stays to share", "Choose properties that suit your audience and share them with a tracking link."],
+      ["Earn on every stay", "Earn commission on eligible bookings made through your links."],
+    ],
+  },
+  {
+    title: "For VIP Vendor", intent: "vendor", button: "Join as a Vendor",
+    steps: [
+      ["Apply as a vendor", "Tell us about your business, where you operate, and the services you offer."],
+      ["Create three packages", "Give travelers three options with clear pricing, availability, and inclusions."],
+      ["Reach travelers", "Offer experiences such as spa treatments, surf lessons, or private dining as stay add-ons."],
     ],
   },
 ];
@@ -92,7 +100,7 @@ const home = [
     ...heading("experience", "VIPCIRCLE Lifestyle", "Live Bali like a", "VIP.", "From beachfront afternoons to private tables, discover experiences for the way you like to spend your time in Bali."),
     experienceButton: text("Explore button", "Explore VIPCIRCLE Lifestyle"),
   }),
-  group("How it works", heading("works", "For Hotels & Creators", "How it", "works.", "Whether you run a property or tell stories for a living, getting started takes minutes.")),
+  group("How it works", heading("works", "Partner with VIPCIRCLE", "How it", "works.", "List your property, share stays with your audience, or offer experiences travelers can add to their trip.")),
   ...onboarding.map(({ title, button, steps }, index) => group(title, {
     [`onboarding${index}Title`]: text("Card title", title),
     [`onboarding${index}Button`]: text("Button", button),
