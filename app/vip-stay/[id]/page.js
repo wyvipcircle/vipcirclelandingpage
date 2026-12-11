@@ -83,7 +83,6 @@ export default async function DirectStayPage({ params, searchParams }) {
               {amenities.map((item, index) => <li key={index} className="property-amenity">
                 <AmenityIcon name={item.name} />
                 <strong>{item.name}</strong>
-                {item.photo && <img src={item.photo} alt="" loading="lazy" />}
               </li>)}
             </ul>
           </section>}

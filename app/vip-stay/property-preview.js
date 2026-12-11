@@ -8,9 +8,11 @@ const gallery = [
 ];
 
 const amenities = [
-  { name: "Breakfast terrace", note: "Example of a breakfast setup for villa guests.", photo: photo("breakfast"), illustrative: true },
-  { name: "Open-air lounge", note: "Example of a shaded lounge for afternoons together.", photo: photo("about-cabana"), illustrative: true },
-];
+  "Breakfast terrace", "Open-air lounge", "High-speed Wi-Fi", "Air conditioning",
+  "King bedrooms", "Outdoor shower", "Fitness studio", "Sunset views",
+  "Airport transfers", "On-site parking", "Daily housekeeping", "Laundry service",
+  "In-room safe", "Coffee station",
+].map((name) => ({ name, illustrative: true }));
 
 const gardenSuiteRate = "IDR 2,800,000";
 
