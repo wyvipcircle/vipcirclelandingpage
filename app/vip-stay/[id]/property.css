@@ -130,6 +130,12 @@
 .trip-map-reset { min-height: 32px; padding: 0; border: 0; background: none; }
 .map-dot { display: inline-block; width: 10px; aspect-ratio: 1; border-radius: 50%; background: #211d14; }
 .map-dot.villa { background: var(--gold); }
+.trip-route-popup { display: grid; gap: 5px; font-family: var(--sans); }
+.trip-route-popup strong { font-size: .88rem; }
+.trip-route-popup p { margin: 0; color: #6d5100; font-weight: 650; }
+.trip-route-popup small { color: var(--muted); }
+.trip-route-popup a { justify-self: start; color: #694f04; text-decoration: underline; }
+
 .trip-pin { display: grid; place-items: center; border: 2px solid white; border-radius: 50%; background: #211d14; color: white; box-shadow: 0 2px 7px #0004; }
 .trip-pin-villa { color: var(--ink); background: var(--gold); }
 .trip-pin svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
