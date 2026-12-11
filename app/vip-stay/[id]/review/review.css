@@ -103,3 +103,24 @@
 .review-payment-finished { margin-top: 24px; }
 .review-payment-finished > svg { color: var(--gold-ink); }
 .review-payment-finished p { margin-top: 6px; color: var(--muted); }
+
+.review-summary-stay {
+  --summary-green: #25392f;
+  border-block-start: 4px solid var(--summary-green);
+  background: #fff;
+  box-shadow: 0 10px 30px #2523180d;
+}
+.review-summary-stay-details { margin: 0; }
+.review-summary-stay-details > div {
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: 12px; padding-block: 11px; border-bottom: 1px solid var(--line); font-size: .9rem;
+}
+.review-summary-stay-details dt { color: var(--muted); }
+.review-summary-stay-details dd { margin: 0; text-align: end; font-weight: 620; }
+.review-summary-stay .review-price-items li { border-color: var(--line); }
+.review-summary-stay .review-price-items li:first-child { border: 0; }
+.review-summary-stay .review-attribution { margin: 14px 0; }
+.review-summary-stay .review-total { border-color: var(--line); padding-top: 16px; }
+.review-summary-stay .review-total > div { color: var(--summary-green); font-size: clamp(1.25rem, 2.6vw, 1.8rem); line-height: 1.15; }
+.review-summary-stay > .review-send { background: var(--summary-green); }
+.review-summary-stay > .review-send:hover:not(:disabled) { background: #344d40; }

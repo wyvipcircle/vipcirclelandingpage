@@ -140,16 +140,21 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
         </section>}
       </div>
 
-      <aside className="review-summary" aria-labelledby="review-price-title">
-        <h2 id="review-price-title">Price details</h2>
-        {!result?.success && <BookingAttribution creators={creators} disabled={pending} />}
+      <aside className="review-summary review-summary-stay" aria-labelledby="review-price-title">
+        <h2 id="review-price-title">Booking summary</h2>
+        <dl className="review-summary-stay-details">
+          <div><dt>Check-in</dt><dd>{bookingDateFormat.format(bookingDate(selection.checkIn))}</dd></div>
+          <div><dt>Check-out</dt><dd>{bookingDateFormat.format(bookingDate(selection.checkOut))}</dd></div>
+          <div><dt>Guests</dt><dd>{selection.guests}</dd></div>
+        </dl>
         <ul className="review-price-items" aria-live="polite">
           {lineItems.map(({ id, name, detail, price }) => <li key={id}>
             <div><strong>{name}</strong><p>{detail}</p></div>
             <span>{price ? money(price) : "Unavailable"}</span>
           </li>)}
         </ul>
-        <div className="review-total">
+        {!result?.success && <BookingAttribution creators={creators} disabled={pending} />}
+        <div className="review-total" aria-live="polite">
           <strong>{totals.size && hasUnpricedItems ? "Estimated subtotal" : "Estimated total"}</strong>
           <div>{totals.size ? [...totals].map(([currency, cents]) => <p key={currency}>{money({ currency, cents })}</p>) : <p>On request</p>}</div>
         </div>
