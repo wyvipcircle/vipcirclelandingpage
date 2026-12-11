@@ -8,7 +8,6 @@ import { EditorialSlide } from "./editorial-slide";
 import PartnerMarquee from "./partner-marquee";
 import { Arrow, FAQ, Gallery } from "./interactions";
 import { LifestyleCategoryCards } from "./vip-lifestyle/category-cards";
-import { StayIcon } from "./stay-icon";
 import { ListingCard } from "./vip-stay/listing-card";
 import { Heading, Hero, Join, PublicPage } from "./site";
 
@@ -20,13 +19,9 @@ const stats = [
 
 export default async function HomePage() {
   await connection();
-  const [home, brands, community, faq, stay, lifestyle, destinationContent] = await Promise.all(
-    ["home", "brands", "community", "faq", "vip-stay", "vip-lifestyle", "stay-destinations"].map(getContent),
+  const [home, brands, community, faq, stay, lifestyle] = await Promise.all(
+    ["home", "brands", "community", "faq", "vip-stay", "vip-lifestyle"].map(getContent),
   );
-  const destinations = destinationContent.showcaseCards.map((destination) => ({
-    ...destination,
-    count: stay.showcaseCards.filter((card) => card.country === destination.country).length,
-  }));
   const properties = stay.showcaseCards;
   const featuredStays = ["villa palem", "uluviu", "villa bugis"]
     .map((name) => properties.find((card) => card.name.trim().toLowerCase() === name))
@@ -97,29 +92,6 @@ export default async function HomePage() {
           ))}
         </Gallery>
       </section>
-
-      {destinations.length > 0 && <section className="section" id="destinations" aria-labelledby="destinations-title">
-        <Heading id="destinations-title" label={home.stayLabel} description={home.stayDescription}>
-          {home.stayTitle} <em>{home.stayAccent}</em>
-        </Heading>
-        <div className="browse-grid browse-destinations wide">
-          {destinations.map(({ id, country, name, photo, count }) => {
-            const available = count > 0;
-            const Card = available ? Link : "article";
-            return (
-              <Card className="browse-card photo-card" key={id}
-                href={available ? `/vip-stay?country=${country.toLowerCase()}#stay-showcase` : undefined}>
-                <img src={photo} alt="" loading="lazy" />
-                <div className="browse-card-copy">
-                  <h3>{name}</h3>
-                  <p>{available ? `${count} VIP ${count === 1 ? "Stay" : "Stays"} Listed` : "Coming Soon"}</p>
-                </div>
-                {available && <span className="browse-card-icon"><StayIcon name="arrow" /></span>}
-              </Card>
-            );
-          })}
-        </div>
-      </section>}
 
       <section className="section editorial-gallery creator-showcase" id="showcase" aria-labelledby="showcase-title">
         <Heading label={community.headingLabel} id="showcase-title" description={community.headingDescription}>
