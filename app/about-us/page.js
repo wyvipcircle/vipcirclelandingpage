@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { getContent } from "../cms/store";
 import { Ecosystem, Heading, Hero, Join, PublicPage } from "../site";
+import { StayIcon } from "../stay-icon";
 
 export const metadata = { title: "About Us", description: "Born in Bali. Meet the idea and the people behind VIPCIRCLE." };
 
@@ -32,7 +33,11 @@ export default async function AboutPage() {
             description={about.ideaDescription}>
             {about.ideaTitle}<br /> {about.ideaMiddle}<br /> <em>{about.ideaAccent}</em>?
           </Heading>
-          <ul><li>Creators earn</li><li>Properties grow</li><li>Locals get discovered</li></ul>
+          <ul className="idea-benefits" role="list">
+            <li><StayIcon name="users" /> Creators earn</li>
+            <li><StayIcon name="house" /> Properties grow</li>
+            <li><StayIcon name="pin" /> Locals get discovered</li>
+          </ul>
         </div>
       </section>
       <section className="section" id="vision" aria-labelledby="vision-title">
