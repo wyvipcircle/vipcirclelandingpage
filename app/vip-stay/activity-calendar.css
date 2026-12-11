@@ -1,0 +1,8 @@
+.activity-calendar { max-width: 370px; margin: 12px auto 20px; padding: 6px 10px 10px; border: 1px solid var(--line); border-radius: 11px; }
+.activity-month { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+.activity-month .trip-icon-button:disabled { opacity: .35; cursor: default; }
+.activity-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
+.activity-days abbr { padding: 5px 0; color: var(--muted); text-decoration: none; font-size: .72rem; }
+.activity-days button { min-height: 40px; padding: 0; border: 1px solid transparent; border-radius: var(--button-radius); background: transparent; font-size: .87rem; }
+.activity-days button:hover:enabled, .activity-days button[aria-pressed=true] { border-color: var(--gold-ink); background: var(--cream); }
+.activity-days button:disabled { color: #817e75; opacity: .6; cursor: default; }

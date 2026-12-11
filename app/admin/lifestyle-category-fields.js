@@ -23,7 +23,7 @@ export function LifestyleCategoryFields({ card }) {
           <summary>{values.name || "New package"}</summary>
           <div>
             {lifestylePackageFields.map(({ key, label, max }) => <label key={key}>{label}
-              {key === "description"
+              {(key === "description" || key === "includes")
                 ? <textarea name={`lifestyle-package-${index}-${key}`} defaultValue={values[key]} rows={3} maxLength={max} />
                 : <input name={`lifestyle-package-${index}-${key}`} type={key === "url" ? "url" : "text"} defaultValue={values[key]} maxLength={max} />}
             </label>)}

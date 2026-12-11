@@ -467,18 +467,32 @@ section[id] { scroll-margin-top: 20px; }
 .lifestyle-provider-list input:checked + .lifestyle-provider-mark { border-color: var(--gold-ink); box-shadow: inset 0 0 0 1px var(--gold-ink); }
 .lifestyle-provider-list input:focus-visible + .lifestyle-provider-mark { outline: 2px solid var(--ink); outline-offset: 3px; }
 .lifestyle-package-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 2vw, 24px); margin-top: 20px; }
-.lifestyle-package { position: relative; display: grid; align-items: end; min-height: clamp(245px, 28vw, 370px); border-radius: 17px; isolation: isolate; overflow: hidden; background: #282219; color: #fff; overflow-wrap: anywhere; }
-.lifestyle-package img, .lifestyle-package::after { position: absolute; inset: 0; width: 100%; height: 100%; }
-.lifestyle-package img { object-fit: cover; }
-.lifestyle-package:nth-child(3n + 2) img { object-position: 35% center; }
-.lifestyle-package:nth-child(3n) img { object-position: 68% center; }
-.lifestyle-package::after { content: ""; background: linear-gradient(0deg, #100e0bf5, #100e0bba 34%, #100e0b15 75%); }
-.lifestyle-package-copy { position: relative; z-index: 1; padding: clamp(17px, 2.1vw, 28px); }
-.lifestyle-package-copy .eyebrow { color: #ffe2a1; margin-bottom: 7px; }
-.lifestyle-package h3 { margin-bottom: 7px; font-size: clamp(1.25rem, 2vw, 1.65rem); font-weight: 500; letter-spacing: -.035em; }
-.lifestyle-package-copy p:not(.eyebrow) { color: #f4f0e8; line-height: 1.48; font-size: .95rem; }
-.lifestyle-package-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 13px; }
-.lifestyle-package-actions .button { min-height: 44px; }
+.lifestyle-package {
+  display: flex; flex-direction: column; min-width: 0; overflow: hidden;
+  border: 1px solid #e8dfcd; border-radius: 18px; background: #fcfaf4; overflow-wrap: anywhere;
+}
+.lifestyle-package > img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: var(--wash); }
+.lifestyle-package-copy { flex: 1; padding: clamp(16px, 1.9vw, 26px); }
+.lifestyle-package-copy .eyebrow { color: #725318; margin-bottom: 8px; }
+.lifestyle-package h3 { margin-bottom: 9px; font: 400 clamp(1.85rem, 3vw, 2.7rem)/1.02 var(--serif); letter-spacing: -.025em; }
+.lifestyle-package-description, .lifestyle-inclusions { color: var(--muted); font-size: .87rem; line-height: 1.5; }
+.lifestyle-inclusions { margin-top: 16px; }
+.lifestyle-inclusions > p { margin-bottom: 6px; color: var(--ink); font-size: .78rem; font-weight: 650; }
+.lifestyle-inclusions ul { display: grid; gap: 6px; }
+.lifestyle-inclusions li { display: flex; align-items: center; gap: 8px; }
+.lifestyle-inclusions svg { flex: none; color: #725318; }
+.lifestyle-package-rate {
+  margin-inline: clamp(16px, 1.9vw, 26px); padding: 12px 0;
+  border-top: 1px solid #e8dfcd; color: var(--ink); font-size: .9rem; font-weight: 650;
+}
+.lifestyle-package-choose {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  width: 100%; min-height: 47px; padding: 10px clamp(16px, 1.9vw, 26px);
+  border: 0; background: #ebca79; color: #292013; font-size: .86rem; font-weight: 650;
+  text-align: start;
+}
+.lifestyle-package-choose:hover { background: #dfb85c; }
+.lifestyle-package-choose:focus-visible { outline: 2px solid #4d3610; outline-offset: -4px; }
 @media (max-width: 760px) {
   .lifestyle-category-page .hero { min-height: 360px; }
   .lifestyle-provider-list { gap: 7px; }

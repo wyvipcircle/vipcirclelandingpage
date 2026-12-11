@@ -130,6 +130,7 @@ export const lifestylePackageFields = [
   { key: "name", label: "Package name", max: 80 },
   { key: "provider", label: "Provider (optional)", max: 100 },
   { key: "description", label: "Description (optional)", max: 400 },
+  { key: "includes", label: "Inclusions (one per line, optional)", max: 600 },
   { key: "rate", label: "Price with currency (optional)", max: 64 },
   { key: "url", label: "HTTPS details or booking link (optional)", max: 500 },
 ];

@@ -289,7 +289,7 @@ function readLifestyleDetails(form) {
   for (let index = 0; index < count; index++) {
     const entry = {};
     for (const { key, label, max } of lifestylePackageFields) {
-      const value = form.get(`lifestyle-package-${index}-${key}`);
+      const value = form.get(`lifestyle-package-${index}-${key}`) ?? (key === "includes" ? "" : null);
       if (typeof value !== "string" || value.trim().length > max) {
         throw new CmsInputError(`Check “${label}” for package ${index + 1}.`);
       }

@@ -3,12 +3,13 @@
 import { useRef, useState } from "react";
 import { StayIcon } from "../../../stay-icon";
 
-export function PaymentDialog({ property, amount, available }) {
+export function PaymentDialog({ property, amount, available, beforeOpen }) {
   const dialog = useRef(null);
   const [method, setMethod] = useState("Card");
   const [finished, setFinished] = useState(false);
 
   function open() {
+    if (beforeOpen && !beforeOpen()) return;
     setFinished(false);
     setMethod("Card");
     dialog.current.showModal();

@@ -1,18 +1,27 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { StayIcon } from "../stay-icon";
+import { ActivityCalendar } from "../vip-stay/activity-calendar";
+import { lifestyleCategoryHref } from "./categories";
+import { PackageInclusions } from "./package-inclusions";
 
-export function CategoryOffers({ providers, packages, preview, photo }) {
+export function CategoryOffers({ providers, packages, sample, category, today }) {
   const [selectedProvider, selectProvider] = useState(providers[0]);
+  const [chosenPackage, setChosenPackage] = useState(null);
+  const [date, setDate] = useState("");
+  const dialog = useRef(null);
+
+  function chooseDate(offer) {
+    setChosenPackage(offer);
+    setDate("");
+    dialog.current.showModal();
+  }
+
   return <>
     <section className="lifestyle-providers" aria-labelledby="lifestyle-providers-title">
       <h2 id="lifestyle-providers-title">Local providers</h2>
-      {preview && <p className="lifestyle-directory-note" id="lifestyle-provider-help">
-        Choose a provider to preview the same three packages.
-      </p>}
-      {preview && providers.length > 0 ? <fieldset className="lifestyle-provider-list"
-        aria-labelledby="lifestyle-providers-title" aria-describedby="lifestyle-provider-help">
+      {sample && providers.length > 0 ? <fieldset className="lifestyle-provider-list" aria-labelledby="lifestyle-providers-title">
         {providers.map((provider) => <label key={provider}>
           <input type="radio" name="lifestyle-provider" value={provider}
             checked={selectedProvider === provider} onChange={() => selectProvider(provider)} />
@@ -25,24 +34,43 @@ export function CategoryOffers({ providers, packages, preview, photo }) {
 
     <section id="lifestyle-packages" className="lifestyle-packages" aria-labelledby="lifestyle-packages-title">
       <h2 id="lifestyle-packages-title">Packages</h2>
-      {preview && <p className="lifestyle-directory-note" role="status">
-        {selectedProvider ? `Preview with ${selectedProvider}. ` : "Package preview. "}Availability to be confirmed.
-      </p>}
       {packages.length === 0 && <p className="lifestyle-directory-note">Packages will appear here once published.</p>}
       <div className="lifestyle-package-list">
-        {packages.map(({ name, provider, description, rate, url, image }, index) => <article className="lifestyle-package" key={index}>
-          <img src={image || photo} alt="" loading="lazy" />
+        {packages.map((offer) => <article className="lifestyle-package" key={offer.id}>
+          {offer.image && <img src={offer.image} alt="" loading="lazy" />}
           <div className="lifestyle-package-copy">
-            {provider && <p className="eyebrow">{provider}</p>}
-            <h3>{name}</h3>
-            {description && <p>{description}</p>}
-            {(rate || url) && <div className="lifestyle-package-actions">
-              {rate && <p>{rate}</p>}
-              {url && <a className="button button-primary" href={url}>View package <StayIcon name="external" /></a>}
-            </div>}
+            {(offer.provider || (sample && selectedProvider)) && <p className="eyebrow">{offer.provider || selectedProvider}</p>}
+            <h3>{offer.name}</h3>
+            {offer.description && <p className="lifestyle-package-description">{offer.description}</p>}
+            <PackageInclusions includes={offer.includes} />
           </div>
+          {offer.rate && <p className="lifestyle-package-rate">{offer.rate}</p>}
+          <button className="lifestyle-package-choose" type="button" aria-haspopup="dialog"
+            aria-label={`Choose date for ${offer.name}`} onClick={() => chooseDate(offer)}>
+            Choose date <StayIcon name="arrow" />
+          </button>
         </article>)}
       </div>
+
+      <dialog className="activity-dialog lifestyle-date-dialog" ref={dialog} aria-labelledby="lifestyle-date-title"
+        onClose={() => setChosenPackage(null)}>
+        <header>
+          <div><p className="eyebrow">VIP Lifestyle</p><h2 id="lifestyle-date-title">{chosenPackage?.name || "Choose a date"}</h2></div>
+          <form method="dialog"><button type="submit" className="trip-icon-button" aria-label="Close calendar"><StayIcon name="close" /></button></form>
+        </header>
+        {chosenPackage && <form action={`${lifestyleCategoryHref(category)}/checkout`} method="get">
+          <input type="hidden" name="package" value={chosenPackage.id} />
+          <input type="hidden" name="date" value={date} />
+          {sample && selectedProvider && <input type="hidden" name="provider" value={selectedProvider} />}
+          <div className="activity-dialog-content">
+            <h3>Choose a date</h3>
+            <ActivityCalendar firstDate={today} date={date} onChange={setDate} />
+          </div>
+          <footer>
+            <button type="submit" className="button button-primary" disabled={!date}>Continue to checkout <StayIcon name="arrow" /></button>
+          </footer>
+        </form>}
+      </dialog>
     </section>
   </>;
 }
