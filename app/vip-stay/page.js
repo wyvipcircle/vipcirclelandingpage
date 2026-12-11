@@ -5,7 +5,6 @@ import { getContent } from "../cms/store";
 import { vipStayFaqGroups, vipStayRequirements } from "../content";
 import { FAQ } from "../interactions";
 import { Heading, Hero, Join, ProgramAbout, PublicPage } from "../site";
-import { ListingCarousel } from "./listing-carousel";
 import { ListingCard } from "./listing-card";
 import { countryName, stayDestinations } from "./listings";
 
@@ -14,15 +13,10 @@ export const metadata = {
   description: "Browse villas, hotels, and resorts and request your booking directly with VIPCIRCLE.",
 };
 
-function listingColumns(cards) {
+function visibleListings(cards) {
   const featured = ["villa palem", "uluviu", "villa bugis"];
   const selected = featured.flatMap((name) => cards.filter((card) => card.name.trim().toLowerCase() === name));
-  const sorted = [...selected, ...cards.filter((card) => !selected.includes(card))];
-  const firstRowLength = Math.min(3, Math.ceil(sorted.length / 2));
-  return [
-    ...sorted.slice(0, firstRowLength).flatMap((card, index) => [card, sorted[index + firstRowLength]].filter(Boolean)),
-    ...sorted.slice(firstRowLength * 2),
-  ];
+  return [...selected, ...cards.filter((card) => !selected.includes(card))].slice(0, 6);
 }
 
 export default async function VipStayPage({ searchParams }) {
@@ -55,9 +49,9 @@ export default async function VipStayPage({ searchParams }) {
               aria-current={country === destination.country ? "page" : undefined}>{destination.name}</Link>
           ))}
         </nav>}
-        {cards.length ? <ListingCarousel key={country}>
-          {listingColumns(cards).map((card) => <ListingCard stay={card} key={card.id} />)}
-        </ListingCarousel> : <p className="listing-empty">No stays are listed for this selection yet.</p>}
+        {cards.length ? <div className="stay-listings">
+          {visibleListings(cards).map((card) => <ListingCard stay={card} key={card.id} />)}
+        </div> : <p className="listing-empty">No stays are listed for this selection yet.</p>}
       </section>
 
       <ProgramAbout id="stay-about-title" content={stay} requirements={vipStayRequirements} />
