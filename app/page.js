@@ -50,6 +50,9 @@ export default async function HomePage() {
         <div className="stay-listings wide">
           {homeStays.map((stay) => <ListingCard key={stay.id} stay={stay} />)}
         </div>
+        <div className="center-action">
+          <Link href="/vip-stay#stay-showcase" className="button button-primary">Explore all villas <Arrow /></Link>
+        </div>
       </section>}
 
       <section className="section" id="experiences" aria-labelledby="lifestyle-title">
