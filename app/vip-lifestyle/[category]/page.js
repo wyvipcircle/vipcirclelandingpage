@@ -23,20 +23,21 @@ export default async function LifestyleCategoryPage({ params }) {
   await connection();
   const listing = await loadLifestyleCategory((await params).category);
   if (!listing) notFound();
-  const { category, packages, providers, sample, mapPoints } = listing;
+  const { category, packages, providers, sample, mapLocations } = listing;
 
   return <PublicPage>
     <div className="lifestyle-category-page">
       <Hero variant="vip-lifestyle" label="VIP Lifestyle" image={category.photo}
         heading={category.name} description={category.description}>
+        <a href="#vendor-locations" className="button button-glass">View vendor locations</a>
         <a href="#lifestyle-packages" className="button button-primary">Explore packages</a>
       </Hero>
       <div className="wide lifestyle-category-content">
         <Link className="lifestyle-back" href="/vip-lifestyle#lifestyle-showcase">
           <StayIcon name="left" /> All VIP Lifestyle categories
         </Link>
+        <VendorMap locations={mapLocations} overview />
         <CategoryOffers providers={providers} packages={packages} sample={sample} category={category.id} today={baliToday()} />
-        <VendorMap points={mapPoints} />
       </div>
     </div>
   </PublicPage>;

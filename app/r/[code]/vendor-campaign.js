@@ -42,7 +42,7 @@ export function VendorCampaign({ vendor }) {
       </section>}
       <CategoryOffers providers={[]} packages={vendor.packages} category={vendor.slug} today={baliToday()}
         campaign={vendor.code} bookable={vendor.bookable} samplePricing={vendor.samplePricing} />
-      {points.length > 0 ? <VendorMap points={points} /> : vendor.location && <section className="trip-section">
+      {points.length > 0 ? <VendorMap locations={points} /> : vendor.location && <section className="trip-section">
         <h2>Location</h2><p className="trip-body-copy">{vendor.location}</p>
         <a className="button" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(vendor.name + ", " + vendor.location)}`}
           target="_blank" rel="noopener noreferrer">Search on Google Maps <StayIcon name="external" /></a>

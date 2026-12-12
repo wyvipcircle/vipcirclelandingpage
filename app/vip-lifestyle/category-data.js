@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { getContent } from "../cms/store";
 import { lifestyleCategories } from "../content";
+import { mapPoint } from "../vip-stay/trip";
 import { providerLocations } from "./provider-locations";
 import { lifestyleEditorial } from "./categories";
 
@@ -49,18 +50,18 @@ export function lifestyleCategoryData(category) {
     id: createHash("sha256").update(JSON.stringify([index, offer.name, offer.provider])).digest("hex").slice(0, 16),
     image: offer.image || category.photo,
   }));
-  const previewPositions = [[-8.652, 115.121], [-8.691, 115.156], [-8.817, 115.086]];
-  const mapPoints = (sampleProviders && category.vendorLocations === undefined
-    ? providers.slice(0, previewPositions.length).map((name, index) => ({ name, position: previewPositions[index], illustrative: true }))
-    : locations).map((point, index) => ({ ...point, id: `vendor-${index}` }));
   if (Array.isArray(category.managedProviders)) {
     const names = new Set(category.managedProviders.map(({ name }) => name));
-    const locations = category.managedProviders.flatMap(({ name, latitude, longitude }, index) =>
-      latitude == null || longitude == null ? [] : [{ name, position: [latitude, longitude], id: `vendor-${index}` }]);
     return {
-      category, sample, providers: [...names], mapPoints: locations,
+      category, sample, providers: [...names],
+      mapLocations: category.managedProviders.map(({ name, location, latitude, longitude }, index) => ({
+        id: `vendor-${index}`, name, location, position: mapPoint(`${latitude},${longitude}`),
+      })),
       packages: names.size ? packages.filter(({ provider }) => !provider || names.has(provider)) : [],
     };
   }
-  return { category, packages, providers, sample, mapPoints };
+
+  const coordinatesByName = new Map(locations.map(({ name, position }) => [name, position]));
+  const mapLocations = providers.map((name, index) => ({ id: `vendor-${index}`, name, position: coordinatesByName.get(name) }));
+  return { category, packages, providers, sample, mapLocations };
 }

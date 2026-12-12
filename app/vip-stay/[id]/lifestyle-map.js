@@ -48,7 +48,7 @@ function routePopup(destination, message, directions, approximate) {
   return popup;
 }
 
-export function LifestyleMap({ points, active, onSelect, approximate, location, vendors = false }) {
+export function LifestyleMap({ points, active, onSelect, approximate, location, vendors = false, overviewBounds }) {
   const canvas = useRef(null);
   const map = useRef(null);
   const routes = useRef(new Map());
@@ -56,8 +56,10 @@ export function LifestyleMap({ points, active, onSelect, approximate, location, 
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
 
+  const showMap = points.length > 0 || Boolean(overviewBounds);
+
   useEffect(() => {
-    if (!points.length) return;
+    if (!showMap) return;
     let disposed = false;
     let instance;
     let resize;
@@ -93,7 +95,8 @@ export function LifestyleMap({ points, active, onSelect, approximate, location, 
           marker.on("click", () => onSelect(point.id));
           markers.set(point.id, marker);
         }
-        instance.fitBounds(points.map((point) => point.position), { padding: [32, 32], maxZoom: points.length === 1 ? 14 : 15 });
+        const bounds = points.length ? points.map((point) => point.position) : overviewBounds;
+        instance.fitBounds(bounds, { padding: [32, 32], maxZoom: points.length === 1 ? 14 : 15 });
         resize = new ResizeObserver(() => instance.invalidateSize());
         resize.observe(canvas.current);
         map.current = { instance, markers, L };
@@ -108,7 +111,7 @@ export function LifestyleMap({ points, active, onSelect, approximate, location, 
       instance?.remove();
       map.current = null;
     };
-  }, [points, origin, onSelect]);
+  }, [points, origin, onSelect, overviewBounds, showMap]);
 
   useEffect(() => {
     const state = map.current;
@@ -122,7 +125,7 @@ export function LifestyleMap({ points, active, onSelect, approximate, location, 
 
     if (vendors) {
       const query = new URLSearchParams({ api: "1", destination: destination.position.join(",") });
-      marker.setPopupContent(routePopup(destination, destination.illustrative ? "Illustrative location" : "Vendor location",
+      marker.setPopupContent(routePopup(destination, destination.illustrative ? "Illustrative location" : destination.location || "Vendor location",
         destination.illustrative ? "" : `https://www.google.com/maps/dir/?${query}`));
       return;
     }
@@ -202,9 +205,9 @@ export function LifestyleMap({ points, active, onSelect, approximate, location, 
   }
 
   const mapLink = location ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}` : "";
-  const hasMap = points.length > 0 && !failed;
+  const hasMap = showMap && !failed;
   return <div className="lifestyle-map" id={vendors ? "vendor-map" : "experience-map"}>
-    {points.length > 0 && <div className="lifestyle-map-stage">
+    {hasMap && <div className="lifestyle-map-stage">
       <div ref={canvas} className="lifestyle-map-canvas" role="region" aria-label={vendors ? "Map of vendor locations" : "Map of the property and nearby activities"} />
       {ready && points.length > 1 && <button type="button" className="trip-map-reset" onClick={resetView} aria-label="Reset map view" title="Reset map view">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
@@ -212,7 +215,7 @@ export function LifestyleMap({ points, active, onSelect, approximate, location, 
         </svg>
       </button>}
     </div>}
-    <div className="lifestyle-map-legend">
+    {(!hasMap || points.length > 0) && <div className="lifestyle-map-legend">
       {hasMap ? <>
         {origin && <span className="map-dot villa" role="img"
           aria-label={approximate ? "Approximate villa location" : "Property"} title={approximate ? "Approximate villa location" : "Property"} />}
@@ -221,6 +224,6 @@ export function LifestyleMap({ points, active, onSelect, approximate, location, 
         <span>{failed ? "The interactive map could not load." : "Map pins are coming soon for this property."}</span>
         {mapLink && <a href={mapLink} target="_blank" rel="noreferrer">Open area map</a>}
       </>}
-    </div>
+    </div>}
   </div>;
 }
