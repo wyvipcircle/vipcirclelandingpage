@@ -37,6 +37,10 @@ export async function submitApplication(intent, form) {
   if (kind === "property" || kind === "vendor") {
     details.contact_name = text(form, "contact_name", 120);
     details.location = text(form, "location", 120);
+    if (kind === "vendor" && details.location === "__other_area__") {
+      details.location = text(form, "other_location", 120);
+      if (!details.location) return { error: "Enter your area in Bali." };
+    }
     if (!details.contact_name || !details.location) return { error: "Enter the contact name and location." };
   }
   if (kind === "property") {

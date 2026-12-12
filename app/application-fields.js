@@ -41,6 +41,29 @@ function HostPlatformFields() {
   </>;
 }
 
+const baliAreas = [
+  "Amed", "Bedugul", "Canggu", "Denpasar", "Gianyar", "Jimbaran", "Kintamani",
+  "Kuta", "Legian", "Lovina", "Nusa Dua", "Nusa Lembongan", "Nusa Penida",
+  "Padangbai", "Pererenan", "Sanur", "Seminyak", "Sidemen", "Tabanan",
+  "Tanah Lot", "Ubud", "Uluwatu", "Ungasan",
+];
+
+function VendorLocationFields() {
+  const [area, setArea] = useState("");
+  return (
+    <>
+      <label>Location
+        <select name="location" value={area} onChange={(event) => setArea(event.target.value)} required>
+          <option value="">Select an area in Bali</option>
+          {baliAreas.map((name) => <option key={name}>{name}</option>)}
+          <option value="__other_area__">Other area</option>
+        </select>
+      </label>
+      {area === "__other_area__" && <label>Area name<input name="other_location" maxLength={120} required /></label>}
+    </>
+  );
+}
+
 function VendorCategoryFields() {
   const [category, setCategory] = useState("");
   return (
@@ -66,7 +89,8 @@ export function ApplicationFields({ intent }) {
       <label>{nameLabel}<input name="name" autoComplete={business ? "organization" : "name"} maxLength={120} required /></label>
       {business && <label>Contact name<input name="contact_name" autoComplete="name" maxLength={120} required /></label>}
       <label>Email address<input name="email" type="email" autoComplete="email" maxLength={254} required /></label>
-      {business && <label>Location<input name="location" maxLength={120} required /></label>}
+      {intent === "partner" && <label>Location<input name="location" maxLength={120} required /></label>}
+      {intent === "vendor" && <VendorLocationFields />}
       {intent === "partner" && (
         <>
           <label>
