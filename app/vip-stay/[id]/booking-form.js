@@ -5,7 +5,7 @@ import { Arrow } from "../../interactions";
 import { StayIcon } from "../../stay-icon";
 import { bookedActivity } from "../activity-packages";
 import { activityDateInTrip, bookingDate, bookingDateFormat, stayBookingHref } from "../booking-selection";
-import { linePrice, money, priceTotals } from "../pricing";
+import { linePrice, money, priceInIdr, priceTotals } from "../pricing";
 import { MAX_ADD_ON_QUANTITY } from "../trip";
 import { ActivityDialog } from "./activity-dialog";
 import { LifestyleMap } from "./lifestyle-map";
@@ -40,7 +40,7 @@ function CheckoutItems({ unit, activities, quantities }) {
   </ul>;
 }
 
-export function BookingForm({ id, today, units, activities, initial, points, approximate, location, campaign, bookable = true, children }) {
+export function BookingForm({ id, today, units, activities, initial, points, approximate, location, campaign, bookable = true, exchangeRates, children }) {
   const [unitId, setUnitId] = useState(initial.unitId || (units.find((item) => item.id === "stay")?.id ?? (units.length === 1 ? units[0].id : "")));
   const [quantities, setQuantities] = useState(initial.quantities);
   const [addOns, setAddOns] = useState(initial.addOns);
@@ -60,7 +60,8 @@ export function BookingForm({ id, today, units, activities, initial, points, app
   const count = (unit ? 1 : 0) + selectedActivities.length;
   const nights = checkIn && checkOut ? (bookingDate(checkOut) - bookingDate(checkIn)) / 86_400_000 : 0;
   const prices = unit && nights > 0 ? [linePrice(unit.rate, nights), ...selectedActivities.map((item) => linePrice(item.rate, quantities[item.id]))] : [];
-  const totals = priceTotals(prices);
+  const totals = priceTotals(prices.map((price) => priceInIdr(price, exchangeRates)));
+  const converted = prices.some((price) => price && exchangeRates[price.currency]);
   const guests = Math.min(Math.max(1, initial.guests ?? 2), Number(unit?.guests) || 100);
 
   function adjust(activity, change) {
@@ -191,6 +192,7 @@ export function BookingForm({ id, today, units, activities, initial, points, app
               <span>{prices.some((price) => !price) ? "Estimated subtotal" : "Estimated total"}</span>
               <strong>{[...totals].map(([currency, cents]) => money({ currency, cents })).join(" + ")}</strong>
             </div>}
+            {converted && <p className="review-payment-note">IDR estimate using ECB reference rates.</p>}
             <button className="button button-primary" type="submit" disabled={!unit || !bookable}>Review booking <Arrow /></button>
         </form>
       </div>

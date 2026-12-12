@@ -22,6 +22,7 @@ export function displayRate(rate) {
 }
 
 export function startingStayRate(stay) {
+  if (stay.rateSource === "pms") return displayRate(stay.rate);
   const configured = displayRate(stay.rate) || stay.trip?.units?.map((unit) => displayRate(unit?.rate)).find(Boolean);
   return configured || presentationNightlyRates.get(stay.name.trim().toLowerCase()) || "";
 }
@@ -50,4 +51,12 @@ export function priceTotals(prices) {
     if (price) totals.set(price.currency, (totals.get(price.currency) ?? 0) + price.cents);
   }
   return totals;
+}
+
+export function priceInIdr(price, rates) {
+  if (!price || price.currency === "IDR") return price;
+  const rate = rates[price.currency];
+  if (!rate) return price;
+  const cents = Math.round(price.cents * rate / 100) * 100;
+  return Number.isSafeInteger(cents) ? { currency: "IDR", cents } : null;
 }

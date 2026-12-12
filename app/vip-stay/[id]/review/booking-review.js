@@ -7,13 +7,13 @@ import { bookedActivity } from "../../activity-packages";
 import { ActivityDialog } from "../activity-dialog";
 import { requestStay } from "../../booking-action";
 import { bookingDate, bookingDateFormat, stayBookingHref } from "../../booking-selection";
-import { linePrice, money, priceTotals } from "../../pricing";
+import { linePrice, money, priceInIdr, priceTotals } from "../../pricing";
 import { MAX_ADD_ON_QUANTITY } from "../../trip";
 import { simulateWebsiteBooking } from "../../website-booking";
 import { PaymentDialog } from "./payment-dialog";
 import { BookingAttribution, GuestDetails } from "./review-options";
 
-export function BookingReview({ id, name, place, photo, unit, activities, selection, creators, today, campaign, recommendedBy }) {
+export function BookingReview({ id, name, place, photo, unit, activities, selection, creators, today, campaign, recommendedBy, exchangeRates }) {
   const [quantities, setQuantities] = useState(selection.quantities);
   const [addOns, setAddOns] = useState(selection.addOns);
   const [choosing, setChoosing] = useState(null);
@@ -37,15 +37,17 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
       id: item.id, name: item.packageName ? `${item.name} · ${item.packageName}` : item.name, detail: item.rate ? `${quantities[item.id]} × ${item.rate}` : `Quantity: ${quantities[item.id]}`, price: linePrice(item.rate, quantities[item.id]),
     })),
   ];
-  const totals = priceTotals(lineItems.map(({ price }) => price));
-  const hasUnpricedItems = lineItems.some(({ price }) => !price);
+  const checkoutPrices = lineItems.map(({ price }) => priceInIdr(price, exchangeRates));
+  const converted = lineItems.some(({ price }) => price && exchangeRates[price.currency]);
+  const totals = priceTotals(checkoutPrices);
+  const hasUnpricedItems = checkoutPrices.some((price) => !price);
   const amount = [...totals].map(([currency, cents]) => money({ currency, cents })).join(" + ");
   const editHref = stayBookingHref(id, { ...selection, quantities, addOns }, false, campaign);
 
   function adjust(key, change, choices = addOns) {
     const next = { ...quantities, [key]: Math.min(MAX_ADD_ON_QUANTITY, Math.max(0, (quantities[key] ?? 0) + change)) };
     setQuantities(next);
-    window.history.replaceState(null, "", stayBookingHref(id, { ...selection, quantities: next, addOns: choices }, true));
+    window.history.replaceState(null, "", stayBookingHref(id, { ...selection, quantities: next, addOns: choices }, true, campaign));
   }
 
   async function submit(event) {
@@ -160,6 +162,7 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
           <strong>{totals.size && hasUnpricedItems ? "Estimated subtotal" : "Estimated total"}</strong>
           <div>{totals.size ? [...totals].map(([currency, cents]) => <p key={currency}>{money({ currency, cents })}</p>) : <p>On request</p>}</div>
         </div>
+        {converted && <p className="review-payment-note">IDR estimate using ECB reference rates.</p>}
         {hasUnpricedItems && <p className="review-payment-note">Pricing is unavailable for some selections. Edit your trip to continue to payment.</p>}
         {(presentationOptions || presentationRates) && <p className="review-payment-note">Presentation pricing.</p>}
         {!result?.success && <>
@@ -173,9 +176,9 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
                 const form = new FormData(formRef.current);
                 return Object.fromEntries(["firstName", "lastName", "email", "phone"].map((key) => [key, form.get(key).trim()]));
               },
-              save: (guest, method, token) => simulateWebsiteBooking(id, { ...selection, quantities, addOns, campaign }, guest, method, token),
+              save: (guest, method, token) => simulateWebsiteBooking(id, { ...selection, quantities, addOns, campaign, quoteIdr: totals.get("IDR") / 100 }, guest, method, token),
             }} />
-          {totals.size > 1 && <p className="review-payment-note">Payment is available for trips priced in a single currency.</p>}
+          {[...totals.keys()].some((currency) => currency !== "IDR") && <p className="review-payment-note">The IDR estimate is unavailable. Please try again later.</p>}
           {result?.error && <p className="form-error" role="alert">{result.error}</p>}
           {!presentationOptions && <button type="submit" className="review-request" disabled={pending}>
             {pending ? "Sending…" : "Request booking by email"} <StayIcon name="arrow" />

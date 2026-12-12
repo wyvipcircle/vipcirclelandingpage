@@ -8,6 +8,7 @@ import { StayIcon } from "../../stay-icon";
 import { bookingSelection } from "../booking-selection";
 import { ListingFacts } from "../listing-card";
 import { countryName } from "../listings";
+import { stayExchangeRates } from "../exchange-rates";
 import { startingStayRate } from "../pricing";
 import { stayLifestyleActivities } from "../stay-lifestyle";
 import { propertyPreview } from "../property-preview";
@@ -28,6 +29,7 @@ export async function StayDetail({ stay, query, campaign }) {
     ...unit, photo: unit.photo || photo,
   }));
   const activities = await stayLifestyleActivities([...options.activities, ...(preview?.activities ?? [])]);
+  const exchangeRates = await stayExchangeRates(units.map(({ rate }) => rate));
   const initial = bookingSelection(query, activities);
   const photos = [...new Map([
     ...(photo ? [[photo, { src: photo, alt: name }]] : []),
@@ -47,7 +49,7 @@ export async function StayDetail({ stay, query, campaign }) {
       <article className="direct-stay wide">
         <PropertyGallery photos={photos} name={name} />
         <BookingForm key={id} id={id} today={baliToday()} units={units} activities={activities} initial={initial}
-          campaign={campaign?.code} bookable={campaign?.bookable} points={points} approximate={trip.approximate} location={place ? `${name}, ${place}` : null}>
+          exchangeRates={exchangeRates} campaign={campaign?.code} bookable={campaign?.bookable} points={points} approximate={trip.approximate} location={place ? `${name}, ${place}` : null}>
           <div className="property-intro">
             <div>
               <p className="eyebrow">VIP Stay{stay.type && stay.type !== "Villa" ? ` · ${stay.type}` : ""}</p>
@@ -56,6 +58,7 @@ export async function StayDetail({ stay, query, campaign }) {
               {nightlyRate && <p className="property-nightly-rate">
                 <span>From</span> {nightlyRate} <span>/ night</span>
               </p>}
+              {!nightlyRate && stay.rateSource === "pms" && <p className="property-nightly-rate">Rate on request</p>}
             </div>
             <a className="button button-primary" href="#accommodation">Plan your stay <StayIcon name="arrow" /></a>
           </div>

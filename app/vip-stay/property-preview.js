@@ -41,7 +41,7 @@ export function propertyPreview(stay) {
   const preview = {
     gallery: Array.isArray(trip?.gallery) ? [] : gallery,
     amenities: Array.isArray(trip?.amenities) ? [] : amenities,
-    units: Array.isArray(trip?.units) ? [] : withSamples(units, "unit"),
+    units: stay.rateSource === "pms" || Array.isArray(trip?.units) ? [] : withSamples(units, "unit"),
     activities: Array.isArray(trip?.activities) ? [] : withSamples(activities, "activity"),
   };
   return Object.values(preview).some((items) => items.length > 0) ? preview : null;

@@ -51,6 +51,7 @@ export function stayBookingHref(id, selection, review = false, campaign) {
   if (!selection) return `${path}/review`;
   const { unitId, checkIn, checkOut, guests, quantities, addOns = {} } = selection;
   const query = new URLSearchParams({ unit: unitId, checkIn, checkOut, guests: guests ?? "" });
+  if (review && campaign) query.set("campaign", campaign);
   for (const [key, quantity] of Object.entries(quantities)) {
     if (!quantity) continue;
     query.set(key, quantity);

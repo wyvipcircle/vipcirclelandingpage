@@ -423,6 +423,8 @@ section[id] { scroll-margin-top: 20px; }
 .listing-copy h3 { font-size: clamp(1.32rem, 2vw, 1.8rem); font-weight: 560; letter-spacing: -.042em; line-height: 1.15; }
 .listing-location { font-size: .85rem; }
 .listing-copy .listing-facts { color: var(--muted); }
+.listing-nightly-rate { font-size: .94rem; font-weight: 650; }
+.listing-nightly-rate span { color: var(--muted); font-weight: 450; }
 .listing-filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
 .listing-filters a { display: inline-flex; align-items: center; min-height: 44px; padding: 5px 15px; border: 1px solid var(--line); border-radius: 30px; font-size: .85rem; }
 .listing-filters a[aria-current] { background: var(--cream); border-color: #ddc891; }

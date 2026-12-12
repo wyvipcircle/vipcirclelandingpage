@@ -7,6 +7,7 @@ import { baliToday } from "../../../r/stay-data";
 import { PublicPage } from "../../../site";
 import { StayIcon } from "../../../stay-icon";
 import { activityDateInTrip, bookingSelection, stayBookingHref } from "../../booking-selection";
+import { stayExchangeRates } from "../../exchange-rates";
 import { countryName } from "../../listings";
 import { stayLifestyleActivities } from "../../stay-lifestyle";
 import { propertyPreview } from "../../property-preview";
@@ -33,6 +34,7 @@ export default async function ReviewPage({ params, searchParams }) {
   const units = [...options.units, ...(preview?.units ?? [])];
   const selection = bookingSelection(query, activities);
   const unit = units.find(({ id }) => id === selection.unitId);
+  const exchangeRates = await stayExchangeRates([unit?.rate]);
   const today = baliToday();
   const valid = (!campaign || campaign.bookable) && unit && selection.checkIn >= today && selection.checkOut > selection.checkIn &&
     selection.guests >= 1 && selection.guests <= (Number(unit.guests) || 100);
@@ -46,7 +48,7 @@ export default async function ReviewPage({ params, searchParams }) {
     <div className="direct-stay-header"><Header current="/vip-stay" /></div>
     <div className="booking-review wide">
       {valid && !stale ? <BookingReview id={id} name={stay.name} photo={stay.photo}
-        place={stay.location || countryName(stay.country)} unit={unit} activities={activities} selection={selection} today={today} creators={creators} campaign={campaign?.code}
+        place={stay.location || countryName(stay.country)} unit={unit} activities={activities} selection={selection} exchangeRates={exchangeRates} today={today} creators={creators} campaign={campaign?.code}
         recommendedBy={campaign?.creators.find(({ featured }) => featured)?.name} />
         : <>
           <h1>Your booking</h1>

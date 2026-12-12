@@ -55,6 +55,7 @@ export function applyManagedStays(cards, properties) {
     area: String(listing.area ?? ""),
     guests: String(listing.guests ?? ""),
     rate: listing.rate || "",
+    rateSource: listing.rateSource || "manual",
     trip: {
       ...card.trip,
       description: listing.description || "",

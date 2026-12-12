@@ -68,10 +68,10 @@ export function tripOptions(stay, trip = stayTrip(stay)) {
   const entries = (group) => trip[group].flatMap((item, index) => item?.name ? [{ ...item, id: `${group}-${index}` }] : []);
   const units = entries("units").map((unit) => ({ ...unit, rate: displayRate(unit.rate) }));
   return {
-    units: units.length ? units : [{
+    units: units.length && stay.rateSource !== "pms" ? units : [{
       id: "stay", name: stay.type && stay.type !== "Villa" ? `${stay.type} stay`
         : /villa|uluviu/i.test(stay.name) ? "Private villa" : "Entire property", note: stay.bedrooms ? `${stay.bedrooms} ${stay.bedrooms === "1" ? "bedroom" : "bedrooms"}` : "",
-      guests: stay.guests, rate: startingStayRate(stay), preview: stay.presentationOnly, presentationRate: !displayRate(stay.rate),
+      guests: stay.guests, rate: startingStayRate(stay), preview: stay.presentationOnly, presentationRate: stay.rateSource !== "pms" && !displayRate(stay.rate),
     }],
     activities: entries("activities").map(withActivityDisplayRate),
   };

@@ -6,7 +6,8 @@ import { baliToday, tokenPattern } from "../r/stay-data";
 import { loadLifestyleCategory } from "../vip-lifestyle/category-data";
 import { bookedActivity } from "./activity-packages";
 import { activityDateInTrip, bookingDate, bookingSelection, validBookingDate } from "./booking-selection";
-import { linePrice, priceTotals } from "./pricing";
+import { stayExchangeRates } from "./exchange-rates";
+import { linePrice, priceInIdr, priceTotals } from "./pricing";
 import { propertyPreview } from "./property-preview";
 import { stayLifestyleActivities } from "./stay-lifestyle";
 import { tripOptions } from "./trip";
@@ -70,10 +71,15 @@ export async function simulateWebsiteBooking(id, selection, contact, method, tok
     }
     const selected = activities.filter(({ id }) => quantities[id]).map((item) => bookedActivity(item, addOns[item.id]));
     const nights = (bookingDate(checkOut) - bookingDate(checkIn)) / 86400000;
-    const prices = [linePrice(unit.rate, nights), ...selected.map((item) => linePrice(item.rate, quantities[item.id]))];
+    const rates = await stayExchangeRates([unit.rate]);
+    const original = [linePrice(unit.rate, nights), ...selected.map((item) => linePrice(item.rate, quantities[item.id]))];
+    const prices = original.map((price) => priceInIdr(price, rates));
     const totals = priceTotals(prices);
     if (prices.some((price) => !price) || totals.size !== 1 || !totals.has("IDR") || totals.get("IDR") % 100 !== 0) {
       return { error: "A complete IDR price is required to simulate payment." };
+    }
+    if (original.some((price) => price.currency !== "IDR") && selection.quoteIdr !== totals.get("IDR") / 100) {
+      return { error: "The IDR estimate has changed. Refresh the booking summary before continuing." };
     }
     const click = campaign ? await campaignVisit(campaign.code, "stay") : null;
     if (campaign && !click) return campaignUnavailable;
@@ -82,8 +88,8 @@ export async function simulateWebsiteBooking(id, selection, contact, method, tok
       value_idr: totals.get("IDR") / 100,
       contact: { ...guest, guests, accommodation: unit.name, propertyId: property.propertyId,
         ...(click && { campaign: campaign.code, campaignClick: click, accommodationIdr: prices[0].cents / 100 }),
-        addOns: selected.map(({ id, name, packageName, date, rate }) => ({
-          name, packageName, date, quantity: quantities[id], amountIdr: linePrice(rate, quantities[id]).cents / 100,
+        addOns: selected.map(({ id, name, packageName, date }, index) => ({
+          name, packageName, date, quantity: quantities[id], amountIdr: prices[index + 1].cents / 100,
         })) },
     });
   } catch {

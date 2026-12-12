@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { displayRate } from "./pricing";
 import { StayIcon } from "../stay-icon";
 
 export function ListingFacts({ stay, compact = false }) {
@@ -34,6 +35,7 @@ export function ListingCard({ stay }) {
         {stay.type && stay.type !== "Villa" && <p className="eyebrow">{stay.type}</p>}
         <ListingFacts stay={stay} compact />
         <h3>{name}</h3>
+        {displayRate(stay.rate) && <p className="listing-nightly-rate"><span>From</span> {stay.rate} <span>/ night</span></p>}
       </div>
     </article>
   );
