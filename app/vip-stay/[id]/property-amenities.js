@@ -6,25 +6,25 @@ import { AmenityIcon } from "./amenity-icon";
 
 const visibleCount = 9;
 
-function AmenityList({ names, className }) {
+function AmenityList({ amenities, className }) {
   return <ul className={className}>
-    {names.map((name, index) => <li key={index} className="property-amenity">
-      <AmenityIcon name={name} />
+    {amenities.map(({ id, name, iconPath }, index) => <li key={id ?? index} className="property-amenity">
+      <AmenityIcon name={name} iconPath={iconPath} />
       <strong>{name}</strong>
     </li>)}
   </ul>;
 }
 
-export function PropertyAmenities({ names }) {
+export function PropertyAmenities({ amenities }) {
   const dialog = useRef(null);
 
   return <section className="trip-section" aria-labelledby="property-amenities-title">
     <h2 id="property-amenities-title">What you get</h2>
-    <AmenityList names={names.slice(0, visibleCount)} className="property-amenities" />
-    {names.length > visibleCount && <>
+    <AmenityList amenities={amenities.slice(0, visibleCount)} className="property-amenities" />
+    {amenities.length > visibleCount && <>
       <button type="button" className="button property-amenities-open" aria-haspopup="dialog"
         onClick={() => dialog.current.showModal()}>
-        View all {names.length} facilities <StayIcon name="arrow" />
+        View all {amenities.length} facilities <StayIcon name="arrow" />
       </button>
       <dialog ref={dialog} className="property-amenities-dialog" aria-labelledby="property-amenities-dialog-title">
         <header>
@@ -35,7 +35,7 @@ export function PropertyAmenities({ names }) {
             </button>
           </form>
         </header>
-        <AmenityList names={names} className="property-amenities-full" />
+        <AmenityList amenities={amenities} className="property-amenities-full" />
       </dialog>
     </>}
   </section>;

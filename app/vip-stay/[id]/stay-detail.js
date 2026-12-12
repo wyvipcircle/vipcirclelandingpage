@@ -71,7 +71,7 @@ export async function StayDetail({ stay, query, campaign }) {
             {trip.description && <p className="trip-body-copy">{trip.description}</p>}
             <ListingFacts stay={stay} />
           </section>
-          {amenities.length > 0 && <PropertyAmenities names={amenities.map(({ name }) => name)} />}
+          {amenities.length > 0 && <PropertyAmenities amenities={amenities} />}
         </BookingForm>
       </article>
     </PublicPage>

@@ -62,7 +62,7 @@ export function applyManagedStays(cards, properties) {
       coordinates: listing.coordinates || "",
       approximate: listing.approximate,
       gallery: listing.gallery.map((photo) => ({ photo })),
-      amenities: listing.amenities.map((name) => ({ name })),
+      amenities: listing.facilities ?? listing.amenities.map((name) => ({ name })),
     },
   }));
 }

@@ -17,8 +17,8 @@ const designs = [
   [/\bbed(?:room|s|rooms)?\b|suite/i, "M8 22v-9m16 9v-5c0-2-1-3-3-3h-7v5m-6 0h16m-13-3h.01"],
 ];
 
-export function AmenityIcon({ name }) {
-  const design = designs.find(([pattern]) => pattern.test(name))?.[1] ??
+export function AmenityIcon({ name, iconPath }) {
+  const design = iconPath ?? designs.find(([pattern]) => pattern.test(name))?.[1] ??
     "m16 9 2.2 4.8L23 16l-4.8 2.2L16 23l-2.2-4.8L9 16l4.8-2.2L16 9Z";
 
   return <svg className="property-amenity-icon" viewBox="0 0 32 32" width="36" height="36" aria-hidden="true" fill="none"

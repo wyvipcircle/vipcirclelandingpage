@@ -17,7 +17,7 @@ export async function generateMetadata({ params }) {
   if (vendor) return { title: { absolute: vendor.name + " | VIP Lifestyle" }, description: vendor.description,
     robots: { index: false, follow: false }, referrer: "no-referrer" };
   const title = stay ? stay.name + " | VIP Stay" : "VIP Stay | VIP Circle";
-  const description = stay && (stay.highlight || stay.description || `${stay.type} in ${stay.location}`);
+  const description = stay && (stay.description || `${stay.type} in ${stay.location}`);
   const cover = stay && stayPhotos(stay)[0];
   return { title: { absolute: title }, description, robots: { index: false, follow: false }, referrer: "no-referrer",
     openGraph: { title, description, ...(cover && { images: [{ url: cover, alt: stay.name }] }) } };
@@ -88,10 +88,9 @@ export default async function CampaignPage({ params, searchParams }) {
       <StayGallery photos={photos} name={stay.name} />
       <div className="stay-body-grid">
         <div className="stay-story" id="details">
-          {(stay.description || stay.highlight) && <section className="stay-section">
+          {stay.description && <section className="stay-section">
             <h2>About the stay</h2>
-            {stay.highlight && <p className="stay-highlight">{stay.highlight}</p>}
-            {stay.description && <p className="stay-copy">{stay.description}</p>}
+            <p className="stay-copy">{stay.description}</p>
           </section>}
           {facts.length > 0 && <section className="stay-section">
             <h2>Property details</h2>
