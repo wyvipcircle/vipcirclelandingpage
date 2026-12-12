@@ -1,5 +1,6 @@
 "use server";
 
+import { lifestyleEditorial } from "./vip-lifestyle/categories";
 import { noPropertyOta, otherPropertyPms, propertyOtaOptions, propertyPmsOptions } from "./property-application-options";
 
 const applicationKinds = { stay: "stay", creator: "influencer", vendor: "vendor", partner: "property" };
@@ -79,6 +80,15 @@ export async function submitApplication(intent, form) {
     }
   }
   if (kind === "vendor") {
+    const category = text(form, "vendor_category", 60);
+    if (category !== "other" && !Object.hasOwn(lifestyleEditorial, category)) {
+      return { error: "Choose a vendor category." };
+    }
+    details.vendor_category = category;
+    if (category === "other") {
+      details.vendor_other_category = text(form, "vendor_other_category", 60);
+      if (!details.vendor_other_category) return { error: "Enter your business category." };
+    }
     details.service = text(form, "service", 120);
     if (!details.service) return { error: "Enter the service your business offers." };
   }

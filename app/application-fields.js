@@ -1,3 +1,4 @@
+import { lifestyleEditorial } from "./vip-lifestyle/categories";
 import { useState } from "react";
 import { noPropertyOta, otherPropertyPms, propertyOtaOptions, propertyPmsOptions } from "./property-application-options";
 
@@ -40,6 +41,22 @@ function HostPlatformFields() {
   </>;
 }
 
+function VendorCategoryFields() {
+  const [category, setCategory] = useState("");
+  return (
+    <>
+      <label>Vendor category
+        <select name="vendor_category" value={category} onChange={(event) => setCategory(event.target.value)} required>
+          <option value="">Select a category</option>
+          {Object.entries(lifestyleEditorial).map(([id, { title }]) => <option key={id} value={id}>{title}</option>)}
+          <option value="other">Other</option>
+        </select>
+      </label>
+      {category === "other" && <label>Business category<input name="vendor_other_category" maxLength={60} required /></label>}
+    </>
+  );
+}
+
 export function ApplicationFields({ intent }) {
   const business = intent === "partner" || intent === "vendor";
   const nameLabel = intent === "partner" ? "Property name" : business ? "Business name" : "Name";
@@ -66,7 +83,10 @@ export function ApplicationFields({ intent }) {
           </label>
         </>
       )}
-      {intent === "vendor" && <label>Service offered<input name="service" maxLength={120} required /></label>}
+      {intent === "vendor" && <>
+        <VendorCategoryFields />
+        <label>Service offered<input name="service" maxLength={120} required /></label>
+      </>}
       {intent === "creator" && (
         <>
           <label>Social handle<input name="handle" placeholder="@yourhandle" maxLength={51} required /></label>
