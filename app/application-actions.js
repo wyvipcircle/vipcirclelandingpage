@@ -109,6 +109,12 @@ export async function submitApplication(intent, form) {
       cache: "no-store",
     });
     if (!result.ok) {
+      if (result.status === 409) {
+        const duplicate = await result.json().catch(() => null);
+        if (duplicate?.code === "PT409") {
+          return { error: "An application with these details is already on file. Contact VIPCIRCLE if you need to update it." };
+        }
+      }
       console.error("VIPCIRCLE application intake HTTP status", result.status);
       return { error: unavailable };
     }
