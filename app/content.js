@@ -248,8 +248,14 @@ export const communityFaqGroups = [{
   ],
 }];
 
+export const joinApplicationLabels = {
+  partner: "Join VIP Stay",
+  creator: "Join VIP Influencer",
+  vendor: "Join VIP Vendor",
+};
+
 export const interestOptions = {
-  circle: { title: "Join the Circle", description: "Choose how you’d like to join VIPCIRCLE." },
+  circle: { title: "Join the Circle" },
   stay: { title: "Join VIP Stay", description: "Register your interest in discovering places to stay with VIPCIRCLE." },
   creator: { title: "Join as a VIP Influencer", description: "Tell us how to reach you about joining VIPCIRCLE as a creator." },
   vendor: { title: "Join as a Vendor", description: "Tell us about the experiences or services your business offers." },

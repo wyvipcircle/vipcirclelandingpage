@@ -1,4 +1,4 @@
-import { communityEvents, communityFaqGroups, communityRequirements, faqGroups, lifestyleFaqGroups, lifestyleRequirements, partners, propertyQuestions, showcase, vipStayFaqGroups, vipStayRequirements } from "../content";
+import { communityEvents, communityFaqGroups, communityRequirements, faqGroups, joinApplicationLabels, lifestyleFaqGroups, lifestyleRequirements, partners, propertyQuestions, showcase, vipStayFaqGroups, vipStayRequirements } from "../content";
 
 export const sampleBrands = [
   { name: "Arunelle", style: "serif" },
@@ -47,7 +47,7 @@ const audiences = [
 
 export const onboarding = [
   {
-    title: "For VIP Stay", intent: "partner", button: "Join VIP Stay",
+    title: "For VIP Stay", intent: "partner", button: joinApplicationLabels.partner,
     steps: [
       ["Create your profile", "Add your property photos, accommodation options, and commission terms."],
       ["Partner with creators", "Work with travel creators who can introduce your property to their audiences."],
@@ -55,7 +55,7 @@ export const onboarding = [
     ],
   },
   {
-    title: "For VIP Influencer", intent: "creator", button: "Join VIP Influencer",
+    title: "For VIP Influencer", intent: "creator", button: joinApplicationLabels.creator,
     steps: [
       ["Sign up free", "Tell us about yourself, your audience, and where you share content."],
       ["Find stays to share", "Choose properties that suit your audience and share them with a tracking link."],
@@ -63,7 +63,7 @@ export const onboarding = [
     ],
   },
   {
-    title: "For VIP Vendor", intent: "vendor", button: "Join VIP Vendor",
+    title: "For VIP Vendor", intent: "vendor", button: joinApplicationLabels.vendor,
     steps: [
       ["Apply as a vendor", "Tell us about your business, where you operate, and the services you offer."],
       ["Create three packages", "Give travelers three options with clear pricing, availability, and inclusions."],

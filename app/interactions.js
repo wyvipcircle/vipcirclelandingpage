@@ -4,7 +4,7 @@ import { Children, cloneElement, createContext, useContext, useEffect, useId, us
 import Link from "next/link";
 import { submitApplication } from "./application-actions";
 import { ApplicationFields } from "./application-fields";
-import { interestOptions, navigation } from "./content";
+import { interestOptions, joinApplicationLabels, navigation } from "./content";
 
 const InterestContext = createContext(null);
 
@@ -87,7 +87,7 @@ export function InterestProvider({ children }) {
             >
               <span aria-hidden="true">×</span>
             </button>
-            <h2 id="interest-title">{option.title}</h2>
+            <h2 id="interest-title" className={intent === "circle" ? "sr-only" : undefined}>{option.title}</h2>
             {saved ? (
               <>
                 <p role="status">Application received. The VIPCIRCLE team will review your details.</p>
@@ -95,27 +95,25 @@ export function InterestProvider({ children }) {
                   Done
                 </button>
               </>
+            ) : intent === "circle" ? (
+              <div className="application-choices">
+                {Object.entries(joinApplicationLabels).map(([kind, label]) => (
+                  <button type="button" className="button button-primary" key={kind} onClick={() => openInterest(kind)}>
+                    {label} <Arrow />
+                  </button>
+                ))}
+              </div>
             ) : (
               <>
                 <p>{option.description}</p>
-                {intent === "circle" ? (
-                  <div className="application-choices">
-                    {["stay", "creator", "vendor", "partner"].map((kind) => (
-                      <button type="button" className="button button-primary" key={kind} onClick={() => openInterest(kind)}>
-                        {interestOptions[kind].title} <Arrow />
-                      </button>
-                    ))}
-                  </div>
-                ) : (
-                  <form onSubmit={saveInterest} aria-busy={pending}>
-                    <ApplicationFields intent={intent} />
-                    <p className="form-note">We’ll use your details to review your application and contact you by email.</p>
-                    {error && <p className="form-error" role="alert">{error}</p>}
-                    <button className="button button-primary" type="submit" disabled={pending}>
-                      {pending ? "Submitting…" : "Submit application"} <Arrow />
-                    </button>
-                  </form>
-                )}
+                <form onSubmit={saveInterest} aria-busy={pending}>
+                  <ApplicationFields intent={intent} />
+                  <p className="form-note">We’ll use your details to review your application and contact you by email.</p>
+                  {error && <p className="form-error" role="alert">{error}</p>}
+                  <button className="button button-primary" type="submit" disabled={pending}>
+                    {pending ? "Submitting…" : "Submit application"} <Arrow />
+                  </button>
+                </form>
               </>
             )}
           </div>
