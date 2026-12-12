@@ -13,7 +13,7 @@ import { simulateWebsiteBooking } from "../../website-booking";
 import { PaymentDialog } from "./payment-dialog";
 import { BookingAttribution, GuestDetails } from "./review-options";
 
-export function BookingReview({ id, name, place, photo, unit, activities, selection, creators, today }) {
+export function BookingReview({ id, name, place, photo, unit, activities, selection, creators, today, campaign, recommendedBy }) {
   const [quantities, setQuantities] = useState(selection.quantities);
   const [addOns, setAddOns] = useState(selection.addOns);
   const [choosing, setChoosing] = useState(null);
@@ -40,7 +40,7 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
   const totals = priceTotals(lineItems.map(({ price }) => price));
   const hasUnpricedItems = lineItems.some(({ price }) => !price);
   const amount = [...totals].map(([currency, cents]) => money({ currency, cents })).join(" + ");
-  const editHref = stayBookingHref(id, { ...selection, quantities, addOns });
+  const editHref = stayBookingHref(id, { ...selection, quantities, addOns }, false, campaign);
 
   function adjust(key, change, choices = addOns) {
     const next = { ...quantities, [key]: Math.min(MAX_ADD_ON_QUANTITY, Math.max(0, (quantities[key] ?? 0) + change)) };
@@ -154,7 +154,8 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
             <span>{price ? money(price) : "Unavailable"}</span>
           </li>)}
         </ul>
-        {!result?.success && <BookingAttribution creators={creators} disabled={pending} />}
+        {recommendedBy ? <p className="review-attribution">Recommended by <strong>{recommendedBy}</strong></p>
+          : !result?.success && <BookingAttribution creators={creators} disabled={pending} />}
         <div className="booking-summary-total" aria-live="polite">
           <strong>{totals.size && hasUnpricedItems ? "Estimated subtotal" : "Estimated total"}</strong>
           <div>{totals.size ? [...totals].map(([currency, cents]) => <p key={currency}>{money({ currency, cents })}</p>) : <p>On request</p>}</div>
@@ -172,7 +173,7 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
                 const form = new FormData(formRef.current);
                 return Object.fromEntries(["firstName", "lastName", "email", "phone"].map((key) => [key, form.get(key).trim()]));
               },
-              save: (guest, method, token) => simulateWebsiteBooking(id, { ...selection, quantities, addOns }, guest, method, token),
+              save: (guest, method, token) => simulateWebsiteBooking(id, { ...selection, quantities, addOns, campaign }, guest, method, token),
             }} />
           {totals.size > 1 && <p className="review-payment-note">Payment is available for trips priced in a single currency.</p>}
           {result?.error && <p className="form-error" role="alert">{result.error}</p>}

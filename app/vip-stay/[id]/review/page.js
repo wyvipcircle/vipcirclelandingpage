@@ -1,3 +1,4 @@
+import { stayCampaignForProperty } from "../../../r/campaign-data";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getContent } from "../../../cms/store";
@@ -24,6 +25,8 @@ export default async function ReviewPage({ params, searchParams }) {
   if (!stay) notFound();
 
   const query = await searchParams;
+  const campaign = query.campaign === undefined ? null : await stayCampaignForProperty(query.campaign, stay);
+  if (query.campaign !== undefined && !campaign) notFound();
   const options = tripOptions(stay);
   const preview = propertyPreview(stay);
   const activities = await stayLifestyleActivities([...options.activities, ...(preview?.activities ?? [])]);
@@ -31,7 +34,7 @@ export default async function ReviewPage({ params, searchParams }) {
   const selection = bookingSelection(query, activities);
   const unit = units.find(({ id }) => id === selection.unitId);
   const today = baliToday();
-  const valid = unit && selection.checkIn >= today && selection.checkOut > selection.checkIn &&
+  const valid = (!campaign || campaign.bookable) && unit && selection.checkIn >= today && selection.checkOut > selection.checkIn &&
     selection.guests >= 1 && selection.guests <= (Number(unit.guests) || 100);
   const stale = Object.keys(query).some((key) => {
     if (!/^(activities-|preview-activity-)/.test(key)) return false;
@@ -43,11 +46,12 @@ export default async function ReviewPage({ params, searchParams }) {
     <div className="direct-stay-header"><Header current="/vip-stay" /></div>
     <div className="booking-review wide">
       {valid && !stale ? <BookingReview id={id} name={stay.name} photo={stay.photo}
-        place={stay.location || countryName(stay.country)} unit={unit} activities={activities} selection={selection} today={today} creators={creators} />
+        place={stay.location || countryName(stay.country)} unit={unit} activities={activities} selection={selection} today={today} creators={creators} campaign={campaign?.code}
+        recommendedBy={campaign?.creators.find(({ featured }) => featured)?.name} />
         : <>
           <h1>Your booking</h1>
-          <p className="review-empty">{stale ? "Review your add-on packages and dates before continuing." : "Choose your accommodation, dates, and guest count to review your booking."}</p>
-          <Link className="review-edit" href={stayBookingHref(id, selection)}><StayIcon name="left" /> Return to {stay.name}</Link>
+          <p className="review-empty">{campaign && !campaign.bookable ? "Booking is currently unavailable through this campaign." : stale ? "Review your add-on packages and dates before continuing." : "Choose your accommodation, dates, and guest count to review your booking."}</p>
+          <Link className="review-edit" href={stayBookingHref(id, selection, false, campaign?.code)}><StayIcon name="left" /> Return to {stay.name}</Link>
         </>}
     </div>
   </PublicPage>;

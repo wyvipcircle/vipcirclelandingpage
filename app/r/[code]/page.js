@@ -1,17 +1,21 @@
 import { notFound } from "next/navigation";
-import { cache } from "react";
-import { baliToday, codePattern, httpsUrl, stayRpc } from "../stay-data";
+import { baliToday, httpsUrl } from "../stay-data";
 import { StayBooking, StayGallery, StayVideoPreview } from "./stay-interactions";
 import { StayIcon } from "../../stay-icon";
+import { getContent } from "../../cms/store";
+import { StayDetail } from "../../vip-stay/[id]/stay-detail";
+import { loadStayCampaign, loadVendorCampaign } from "../campaign-data";
+import { VendorCampaign } from "./vendor-campaign";
 import "./stay.css";
 
-const loadStay = cache(async (code) => codePattern.test(code)
-  ? stayRpc("vip_read_stay_page", { referral_code: code }) : null);
 const stayPhotos = (stay) => [...new Set([stay.photo_url, ...stay.gallery].map(httpsUrl).filter(Boolean))];
 
 export async function generateMetadata({ params }) {
   const { code } = await params;
-  const stay = await loadStay(code).catch(() => null);
+  const stay = await loadStayCampaign(code).catch(() => null);
+  const vendor = stay ? null : await loadVendorCampaign(code).catch(() => null);
+  if (vendor) return { title: { absolute: vendor.name + " | VIP Lifestyle" }, description: vendor.description,
+    robots: { index: false, follow: false }, referrer: "no-referrer" };
   const title = stay ? stay.name + " | VIP Stay" : "VIP Stay | VIP Circle";
   const description = stay && (stay.highlight || stay.description || `${stay.type} in ${stay.location}`);
   const cover = stay && stayPhotos(stay)[0];
@@ -35,10 +39,17 @@ function CreatorCard({ creator, poster }) {
   </article>;
 }
 
-export default async function StayPage({ params }) {
+export default async function CampaignPage({ params, searchParams }) {
   const { code } = await params;
-  const stay = await loadStay(code);
-  if (!stay) notFound();
+  const stay = await loadStayCampaign(code);
+  if (!stay) {
+    const vendor = await loadVendorCampaign(code);
+    if (!vendor) notFound();
+    return <VendorCampaign vendor={vendor} />;
+  }
+  const { showcaseCards } = await getContent("vip-stay");
+  const property = showcaseCards.find(({ id, propertyId }) => propertyId ? propertyId === stay.property_id : id === stay.website_id);
+  if (property) return <StayDetail stay={property} query={await searchParams} campaign={stay} />;
   const today = baliToday();
   const photos = stayPhotos(stay);
   const featured = stay.creators.find((creator) => creator.featured);

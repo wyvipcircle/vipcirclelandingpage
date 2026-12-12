@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { StayIcon } from "../../stay-icon";
 
-export function PropertyGallery({ photos, name }) {
+export function PropertyGallery({ photos, name, subject = "property" }) {
   const dialog = useRef(null);
   const [index, setIndex] = useState(0);
   if (!photos.length) return null;
@@ -17,10 +17,10 @@ export function PropertyGallery({ photos, name }) {
     setIndex((current) => (current + direction + photos.length) % photos.length);
   }
 
-  return <section className="property-gallery" aria-label={`${name} property gallery`}>
+  return <section className="property-gallery" aria-label={`${name} ${subject} gallery`}>
     <div className={`property-gallery-grid photos-${Math.min(photos.length, 3)}`}>
       {photos.slice(0, 3).map(({ src, alt }, position) => <button className="property-gallery-photo" key={src}
-        type="button" onClick={() => show(position)} aria-label={`View property photo ${position + 1}`}>
+        type="button" onClick={() => show(position)} aria-label={`View ${subject} photo ${position + 1}`}>
         <img src={src} alt={alt} loading={position === 0 ? "eager" : "lazy"} fetchPriority={position === 0 ? "high" : undefined} />
       </button>)}
       <button type="button" className="property-gallery-open" onClick={() => show(0)}>

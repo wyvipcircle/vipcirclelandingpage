@@ -1,3 +1,4 @@
+import { campaignVisit } from "../../campaign-data";
 import { baliToday, codePattern, httpsUrl, stayRpc, tokenPattern } from "../../stay-data";
 
 const dateFormat = /^\d{4}-\d{2}-\d{2}$/;
@@ -20,6 +21,10 @@ export async function POST(request, { params }) {
   const token = typeof details.token === "string" && tokenPattern.test(details.token) ? details.token : null;
   try {
     if (details.action === "visit") {
+      if (details.type === "stay" || details.type === "vendor") {
+        const click = await campaignVisit(code, details.type);
+        return Response.json({ tracked: Boolean(click) }, { headers: responseHeaders });
+      }
       const entry = await stayRpc("vip_open_stay_referral", { referral_code: code });
       return Response.json({ token: entry?.click_token || null }, { headers: responseHeaders });
     }

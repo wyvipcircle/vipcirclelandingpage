@@ -1,5 +1,6 @@
 "use server";
 
+import { campaignVisit, loadVendorCampaign, stayCampaignForProperty } from "../r/campaign-data";
 import { getContent } from "../cms/store";
 import { baliToday, tokenPattern } from "../r/stay-data";
 import { loadLifestyleCategory } from "../vip-lifestyle/category-data";
@@ -10,6 +11,7 @@ import { propertyPreview } from "./property-preview";
 import { stayLifestyleActivities } from "./stay-lifestyle";
 import { tripOptions } from "./trip";
 
+const campaignUnavailable = { error: "This campaign is unavailable. Return to its booking page to try again." };
 const saveError = "We couldn’t save the booking simulation. Please try again.";
 
 function validatedGuest(contact, method, token) {
@@ -46,6 +48,8 @@ export async function simulateWebsiteBooking(id, selection, contact, method, tok
     const { showcaseCards } = await getContent("vip-stay");
     const property = showcaseCards.find((item) => item.id === id);
     if (!property) return { error: "This property is no longer listed." };
+    const campaign = selection.campaign === undefined ? null : await stayCampaignForProperty(selection.campaign, property);
+    if (selection.campaign !== undefined && !campaign?.bookable) return campaignUnavailable;
     const options = tripOptions(property);
     const preview = propertyPreview(property);
     const unit = [...options.units, ...(preview?.units ?? [])].find((item) => item.id === selection.unitId);
@@ -71,10 +75,13 @@ export async function simulateWebsiteBooking(id, selection, contact, method, tok
     if (prices.some((price) => !price) || totals.size !== 1 || !totals.has("IDR") || totals.get("IDR") % 100 !== 0) {
       return { error: "A complete IDR price is required to simulate payment." };
     }
+    const click = campaign ? await campaignVisit(campaign.code, "stay") : null;
+    if (campaign && !click) return campaignUnavailable;
     return await recordBooking({
       booking_reference: "VC-WEB-" + token, property_name: property.name, arrival: checkIn, departure: checkOut,
       value_idr: totals.get("IDR") / 100,
       contact: { ...guest, guests, accommodation: unit.name, propertyId: property.propertyId,
+        ...(click && { campaign: campaign.code, campaignClick: click, accommodationIdr: prices[0].cents / 100 }),
         addOns: selected.map(({ id, name, packageName, date, rate }) => ({
           name, packageName, date, quantity: quantities[id], amountIdr: linePrice(rate, quantities[id]).cents / 100,
         })) },
@@ -91,20 +98,26 @@ export async function simulateLifestyleBooking(categoryId, selection, contact, m
   if (!validBookingDate(date) || date < baliToday()) return { error: "Choose a valid experience date." };
 
   try {
-    const listing = await loadLifestyleCategory(categoryId);
-    const offer = listing?.packages.find((item) => item.id === packageId);
-    if (!offer || offer.url || (listing.sample && listing.providers.length && !listing.providers.includes(provider))) {
+    const vendor = selection.campaign === undefined ? null : await loadVendorCampaign(selection.campaign);
+    if (selection.campaign !== undefined && (!vendor?.bookable || vendor.slug !== categoryId)) return campaignUnavailable;
+    const listing = vendor ? null : await loadLifestyleCategory(categoryId);
+    const offer = (vendor || listing)?.packages.find((item) => item.id === packageId);
+    if (!offer || offer.url || (listing?.sample && listing.providers.length && !listing.providers.includes(provider))) {
       return { error: "Choose an available package and provider." };
     }
     const price = linePrice(offer.rate, 1);
     if (price?.currency !== "IDR" || price.cents % 100 !== 0) {
       return { error: "A complete IDR price is required to simulate payment." };
     }
+    const click = vendor ? await campaignVisit(vendor.code, "vendor") : null;
+    if (vendor && !click) return campaignUnavailable;
     return await recordBooking({
       booking_reference: "VC-WEB-" + token, property_name: null, arrival: date, departure: null,
       value_idr: price.cents / 100,
-      contact: { ...guest, addOns: [{
-        name: offer.name, provider: listing.sample ? provider : offer.provider, category: listing.category.name,
+      contact: { ...guest,
+        ...(click && { campaign: vendor.code, campaignClick: click, vendorId: vendor.vendor_id, vendorPackageId: offer.managed ? offer.id : null }),
+        addOns: [{
+        name: offer.name, provider: listing?.sample ? provider : offer.provider, category: listing?.category.name || vendor.categoryName,
         date, quantity: 1, amountIdr: price.cents / 100,
       }] },
     });

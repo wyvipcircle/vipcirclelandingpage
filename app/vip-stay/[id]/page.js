@@ -1,21 +1,6 @@
 import { notFound } from "next/navigation";
-import "leaflet/dist/leaflet.css";
 import { getContent } from "../../cms/store";
-import { baliToday } from "../../r/stay-data";
-import { Header } from "../../interactions";
-import { PublicPage } from "../../site";
-import { StayIcon } from "../../stay-icon";
-import { bookingSelection } from "../booking-selection";
-import { ListingFacts } from "../listing-card";
-import { countryName } from "../listings";
-import { startingStayRate } from "../pricing";
-import { stayLifestyleActivities } from "../stay-lifestyle";
-import { propertyPreview } from "../property-preview";
-import { mapPoint, stayTrip, tripOptions } from "../trip";
-import { BookingForm } from "./booking-form";
-import { PropertyAmenities } from "./property-amenities";
-import { PropertyGallery } from "./property-gallery";
-import "./property.css";
+import { StayDetail } from "./stay-detail";
 
 async function getStay(id) {
   const { showcaseCards } = await getContent("vip-stay");
@@ -33,54 +18,5 @@ export async function generateMetadata({ params }) {
 export default async function DirectStayPage({ params, searchParams }) {
   const stay = await getStay((await params).id);
   if (!stay) notFound();
-  const { id, name, photo, country, location } = stay;
-  const place = location || countryName(country);
-  const trip = stayTrip(stay);
-  const preview = propertyPreview(stay);
-  const nightlyRate = startingStayRate(stay);
-  const options = tripOptions(stay, trip);
-  const units = [...options.units, ...(preview?.units ?? [])].map((unit) => ({
-    ...unit, photo: unit.photo || photo,
-  }));
-  const activities = await stayLifestyleActivities([...options.activities, ...(preview?.activities ?? [])]);
-  const initial = bookingSelection(await searchParams, activities);
-  const photos = [...new Map([
-    ...(photo ? [[photo, { src: photo, alt: name }]] : []),
-    ...(preview?.gallery ?? []).map((item) => [item.photo, { src: item.photo, alt: item.name }]),
-    ...trip.gallery.filter((item) => item?.photo && item.photo !== photo).map((item) => [item.photo, { src: item.photo, alt: item.name || name }]),
-  ]).values()];
-  const amenities = [...trip.amenities.filter((item) => item?.name), ...(preview?.amenities ?? [])];
-  const points = [{ id: "property", name, coordinates: trip.coordinates }, ...activities].flatMap((item) => {
-    const position = mapPoint(item.coordinates);
-    return position ? [{ id: item.id, name: item.name, position, photo: item.photo }] : [];
-  });
-
-  return (
-    <PublicPage>
-      <div className="direct-stay-header"><Header current="/vip-stay" /></div>
-      <article className="direct-stay wide">
-        <PropertyGallery photos={photos} name={name} />
-        <BookingForm key={id} id={id} today={baliToday()} units={units} activities={activities} initial={initial}
-          points={points} approximate={trip.approximate} location={place ? `${name}, ${place}` : null}>
-          <div className="property-intro">
-            <div>
-              <p className="eyebrow">VIP Stay{stay.type && stay.type !== "Villa" ? ` · ${stay.type}` : ""}</p>
-              <h1>{name}</h1>
-              {place && <p className="listing-location"><StayIcon name="pin" />{place}</p>}
-              {nightlyRate && <p className="property-nightly-rate">
-                <span>From</span> {nightlyRate} <span>/ night</span>
-              </p>}
-            </div>
-            <a className="button button-primary" href="#accommodation">Plan your stay <StayIcon name="arrow" /></a>
-          </div>
-          <section className="trip-section property-about" aria-labelledby="property-about-title">
-            <h2 id="property-about-title">About the property</h2>
-            {trip.description && <p className="trip-body-copy">{trip.description}</p>}
-            <ListingFacts stay={stay} />
-          </section>
-          {amenities.length > 0 && <PropertyAmenities names={amenities.map(({ name }) => name)} />}
-        </BookingForm>
-      </article>
-    </PublicPage>
-  );
+  return <StayDetail stay={stay} query={await searchParams} />;
 }

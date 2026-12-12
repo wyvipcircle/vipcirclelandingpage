@@ -46,8 +46,8 @@ export function bookingSelection(query, activities) {
   };
 }
 
-export function stayBookingHref(id, selection, review = false) {
-  const path = `/vip-stay/${encodeURIComponent(id)}`;
+export function stayBookingHref(id, selection, review = false, campaign) {
+  const path = campaign && !review ? `/r/${encodeURIComponent(campaign.toUpperCase())}` : `/vip-stay/${encodeURIComponent(id)}`;
   if (!selection) return `${path}/review`;
   const { unitId, checkIn, checkOut, guests, quantities, addOns = {} } = selection;
   const query = new URLSearchParams({ unit: unitId, checkIn, checkOut, guests: guests ?? "" });

@@ -6,7 +6,7 @@ import { ActivityCalendar } from "../vip-stay/activity-calendar";
 import { lifestyleCategoryHref } from "./categories";
 import { PackageInclusions } from "./package-inclusions";
 
-export function CategoryOffers({ providers, packages, sample, category, today }) {
+export function CategoryOffers({ providers, packages, sample, category, today, campaign, bookable = true, samplePricing }) {
   const [selectedProvider, selectProvider] = useState(providers[0]);
   const [chosenPackage, setChosenPackage] = useState(null);
   const [date, setDate] = useState("");
@@ -19,7 +19,7 @@ export function CategoryOffers({ providers, packages, sample, category, today })
   }
 
   return <>
-    <section className="lifestyle-providers" aria-labelledby="lifestyle-providers-title">
+    {!campaign && <section className="lifestyle-providers" aria-labelledby="lifestyle-providers-title">
       <h2 id="lifestyle-providers-title">Local providers</h2>
       {sample && providers.length > 0 ? <fieldset className="lifestyle-provider-list" aria-labelledby="lifestyle-providers-title">
         {providers.map((provider) => <label key={provider}>
@@ -30,10 +30,11 @@ export function CategoryOffers({ providers, packages, sample, category, today })
       </fieldset> : providers.length > 0 ? <ul className="lifestyle-provider-list">
         {providers.map((provider) => <li className="lifestyle-provider-mark" key={provider}>{provider}</li>)}
       </ul> : <p className="lifestyle-directory-note">Providers will appear here once published.</p>}
-    </section>
+    </section>}
 
     <section id="lifestyle-packages" className="lifestyle-packages" aria-labelledby="lifestyle-packages-title">
       <h2 id="lifestyle-packages-title">Packages</h2>
+      {samplePricing && <p className="lifestyle-directory-note">Sample packages and presentation pricing.</p>}
       {packages.length === 0 && <p className="lifestyle-directory-note">Packages will appear here once published.</p>}
       <div className="lifestyle-package-list">
         {packages.map((offer) => <article className="lifestyle-package" key={offer.id}>
@@ -45,10 +46,10 @@ export function CategoryOffers({ providers, packages, sample, category, today })
             <PackageInclusions includes={offer.includes} />
           </div>
           {offer.rate && <p className="lifestyle-package-rate">{offer.rate}</p>}
-          <button className="lifestyle-package-choose" type="button" aria-haspopup="dialog"
+          {bookable && <button className="lifestyle-package-choose" type="button" aria-haspopup="dialog"
             aria-label={`Choose date for ${offer.name}`} onClick={() => chooseDate(offer)}>
             Choose date <StayIcon name="arrow" />
-          </button>
+          </button>}
         </article>)}
       </div>
 
@@ -59,6 +60,7 @@ export function CategoryOffers({ providers, packages, sample, category, today })
           <form method="dialog"><button type="submit" className="trip-icon-button" aria-label="Close calendar"><StayIcon name="close" /></button></form>
         </header>
         {chosenPackage && <form action={`${lifestyleCategoryHref(category)}/checkout`} method="get">
+          {campaign && <input type="hidden" name="campaign" value={campaign} />}
           <input type="hidden" name="package" value={chosenPackage.id} />
           <input type="hidden" name="date" value={date} />
           {sample && selectedProvider && <input type="hidden" name="provider" value={selectedProvider} />}

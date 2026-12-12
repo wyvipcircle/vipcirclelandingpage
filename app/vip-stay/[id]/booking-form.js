@@ -40,7 +40,7 @@ function CheckoutItems({ unit, activities, quantities }) {
   </ul>;
 }
 
-export function BookingForm({ id, today, units, activities, initial, points, approximate, location, children }) {
+export function BookingForm({ id, today, units, activities, initial, points, approximate, location, campaign, bookable = true, children }) {
   const [unitId, setUnitId] = useState(initial.unitId || (units.find((item) => item.id === "stay")?.id ?? (units.length === 1 ? units[0].id : "")));
   const [quantities, setQuantities] = useState(initial.quantities);
   const [addOns, setAddOns] = useState(initial.addOns);
@@ -161,6 +161,7 @@ export function BookingForm({ id, today, units, activities, initial, points, app
       <div className="direct-booking booking-summary-card">
         <h2 id="trip-cart-title">Booking summary</h2>
         <form action={stayBookingHref(id)} method="get" onSubmit={review}>
+            {campaign && <input type="hidden" name="campaign" value={campaign} />}
             {unit && <input type="hidden" name="unit" value={unit.id} />}
             {selectedActivities.map(({ id }) =>
               <div key={id} hidden>
@@ -190,7 +191,7 @@ export function BookingForm({ id, today, units, activities, initial, points, app
               <span>{prices.some((price) => !price) ? "Estimated subtotal" : "Estimated total"}</span>
               <strong>{[...totals].map(([currency, cents]) => money({ currency, cents })).join(" + ")}</strong>
             </div>}
-            <button className="button button-primary" type="submit" disabled={!unit}>Review booking <Arrow /></button>
+            <button className="button button-primary" type="submit" disabled={!unit || !bookable}>Review booking <Arrow /></button>
         </form>
       </div>
     </aside>
