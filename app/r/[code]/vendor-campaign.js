@@ -41,7 +41,7 @@ export function VendorCampaign({ vendor }) {
         <p className="trip-body-copy">{vendor.description}</p>
       </section>}
       <CategoryOffers providers={[]} packages={vendor.packages} category={vendor.slug} today={baliToday()}
-        campaign={vendor.code} bookable={vendor.bookable} samplePricing={vendor.samplePricing} />
+        campaign={vendor.code} vendorPhotos={[vendor.photo_url, ...gallery].filter(Boolean)} bookable={vendor.bookable} samplePricing={vendor.samplePricing} />
       {points.length > 0 ? <VendorMap locations={points} /> : vendor.location && <section className="trip-section">
         <h2>Location</h2><p className="trip-body-copy">{vendor.location}</p>
         <a className="button" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(vendor.name + ", " + vendor.location)}`}

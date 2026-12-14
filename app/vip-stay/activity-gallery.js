@@ -15,3 +15,16 @@ export function activityGallery(activity, packages) {
     illustrative: Boolean(activity.illustrativePhoto),
   };
 }
+
+export function lifestylePackageGallery(category, packageIndex, vendorPhotos = []) {
+  const originals = [...new Set(vendorPhotos.filter(Boolean))];
+  const folder = galleryCategories.has(category) ? category : "experience";
+  const examples = Array.from({ length: 6 }, (_, index) => {
+    const frame = (index + Math.max(packageIndex, 0) * 2) % 6 + 1;
+    return `/media/lifestyle-package-galleries/${folder}-${frame}.webp`;
+  });
+  return {
+    photos: [...originals, ...examples].slice(0, 6),
+    illustrative: originals.length === 0 ? true : originals.length < 6 && "Includes illustrative images",
+  };
+}

@@ -9,8 +9,9 @@ import { activityDateInTrip, activityQuantityLimit, bookingDate, bookingSelectio
 import { stayExchangeRates } from "./exchange-rates";
 import { linePrice, priceInIdr, priceTotals } from "./pricing";
 import { propertyPreview } from "./property-preview";
+import { driverExtra } from "./stay-extras";
 import { stayLifestyleActivities } from "./stay-lifestyle";
-import { tripOptions } from "./trip";
+import { MAX_ADD_ON_QUANTITY, tripOptions } from "./trip";
 
 const campaignUnavailable = { error: "This campaign is unavailable. Return to its booking page to try again." };
 const saveError = "We couldn’t save the booking simulation. Please try again.";
@@ -25,14 +26,14 @@ function validatedGuest(contact, method, token) {
   return { name: name.join(" "), email, phone: phone || null, method };
 }
 
-async function recordBooking(details) {
+async function recordBooking(details, rpc = "vip_record_website_booking") {
   const base = process.env.VIP_BOOKINGS_SUPABASE_URL;
   const key = process.env.VIP_BOOKINGS_SUPABASE_SECRET_KEY;
   if (!base || !key) return { error: "Booking simulations are currently unavailable." };
 
   const headers = { apikey: key, "Content-Type": "application/json" };
   if (!key.startsWith("sb_secret_")) headers.Authorization = "Bearer " + key;
-  const response = await fetch(new URL("/rest/v1/rpc/vip_record_website_booking", base), {
+  const response = await fetch(new URL(`/rest/v1/rpc/${rpc}`, base), {
     method: "POST", headers, signal: AbortSignal.timeout(8000), cache: "no-store",
     body: JSON.stringify(details),
   });
@@ -105,7 +106,10 @@ export async function simulateWebsiteBooking(id, selection, contact, method, tok
 export async function simulateLifestyleBooking(categoryId, selection, contact, method, token) {
   const guest = validatedGuest(contact, method, token);
   if (!guest || !selection) return { error: "Check the guest name, email and phone number." };
-  const { date, packageId, provider } = selection;
+  const { date, packageId, provider, driverDays = 0, esimRequested = false } = selection;
+  if (!Number.isInteger(driverDays) || driverDays < 0 || driverDays > MAX_ADD_ON_QUANTITY || typeof esimRequested !== "boolean") {
+    return { error: "Review the selected trip extras." };
+  }
   if (!validBookingDate(date) || date < baliToday()) return { error: "Choose a valid experience date." };
 
   try {
@@ -120,17 +124,31 @@ export async function simulateLifestyleBooking(categoryId, selection, contact, m
     if (price?.currency !== "IDR" || price.cents % 100 !== 0) {
       return { error: "A complete IDR price is required to simulate payment." };
     }
+    const experienceValue = price.cents / 100;
+    const hasExtras = driverDays > 0 || esimRequested;
+    if (hasExtras && selection.quoteIdr !== experienceValue + linePrice(driverExtra.rate, driverDays).cents / 100) {
+      return { error: "The booking total has changed. Review the booking summary before continuing." };
+    }
     const click = vendor ? await campaignVisit(vendor.code, "vendor") : null;
     if (vendor && !click) return campaignUnavailable;
-    return await recordBooking({
-      booking_reference: "VC-WEB-" + token, property_name: null, arrival: date, departure: null,
-      value_idr: price.cents / 100,
-      contact: { ...guest,
-        ...(click && { campaign: vendor.code, campaignClick: click, vendorId: vendor.vendor_id, vendorPackageId: offer.managed ? offer.id : null }),
-        addOns: [{
+    const bookingReference = "VC-WEB-" + token;
+    const contactDetails = {
+      ...guest,
+      ...(click && { campaign: vendor.code, campaignClick: click, vendorId: vendor.vendor_id, vendorPackageId: offer.managed ? offer.id : null }),
+      addOns: [{
         name: offer.name, provider: listing?.sample ? provider : offer.provider, category: listing?.category.name || vendor.categoryName,
-        date, quantity: 1, amountIdr: price.cents / 100,
-      }] },
+        date, quantity: 1, amountIdr: experienceValue,
+      }],
+    };
+    if (hasExtras) {
+      return await recordBooking({
+        booking_reference: bookingReference, experience_date: date, experience_value_idr: experienceValue,
+        driver_days: driverDays, esim_requested: esimRequested, contact: contactDetails,
+      }, "vip_record_website_lifestyle_booking");
+    }
+    return await recordBooking({
+      booking_reference: bookingReference, property_name: null, arrival: date, departure: null,
+      value_idr: experienceValue, contact: contactDetails,
     });
   } catch {
     return { error: saveError };

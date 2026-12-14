@@ -122,3 +122,5 @@
 .review-trip-extra-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .review-trip-extra-actions .button { min-height: 44px; padding: 6px 12px; background: #fff; border: 1px solid var(--line); }
 .review-trip-extra-actions .button:hover:enabled { background: var(--cream); }
+
+.lifestyle-extra-stepper { display: inline-flex; }

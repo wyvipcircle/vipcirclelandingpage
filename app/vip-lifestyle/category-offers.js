@@ -2,11 +2,13 @@
 
 import { useRef, useState } from "react";
 import { StayIcon } from "../stay-icon";
+import { lifestylePackageGallery } from "../vip-stay/activity-gallery";
+import { ExperienceGallery } from "../vip-stay/experience-gallery";
 import { ActivityCalendar } from "../vip-stay/activity-calendar";
 import { lifestyleCategoryHref } from "./categories";
 import { PackageInclusions } from "./package-inclusions";
 
-export function CategoryOffers({ providers, packages, sample, category, today, campaign, bookable = true, samplePricing }) {
+export function CategoryOffers({ providers, packages, sample, category, today, campaign, bookable = true, samplePricing, vendorPhotos }) {
   const [selectedProvider, selectProvider] = useState(providers[0]);
   const [chosenPackage, setChosenPackage] = useState(null);
   const [date, setDate] = useState("");
@@ -54,7 +56,7 @@ export function CategoryOffers({ providers, packages, sample, category, today, c
       </div>
 
       <dialog className="activity-dialog lifestyle-date-dialog" ref={dialog} aria-labelledby="lifestyle-date-title"
-        onClose={() => setChosenPackage(null)}>
+        onClose={() => { if (!dialog.current.open) setChosenPackage(null); }}>
         <header>
           <div><p className="eyebrow">VIP Lifestyle</p><h2 id="lifestyle-date-title">{chosenPackage?.name || "Choose a date"}</h2></div>
           <form method="dialog"><button type="submit" className="trip-icon-button" aria-label="Close calendar"><StayIcon name="close" /></button></form>
@@ -65,8 +67,12 @@ export function CategoryOffers({ providers, packages, sample, category, today, c
           <input type="hidden" name="date" value={date} />
           {sample && selectedProvider && <input type="hidden" name="provider" value={selectedProvider} />}
           <div className="activity-dialog-content">
-            <h3>Choose a date</h3>
-            <ActivityCalendar firstDate={today} date={date} onChange={setDate} />
+            <ExperienceGallery key={chosenPackage.id} name={chosenPackage.name}
+              {...lifestylePackageGallery(category, packages.indexOf(chosenPackage), vendorPhotos)} />
+            <section className="activity-date-section" aria-labelledby="lifestyle-calendar-title">
+              <h3 id="lifestyle-calendar-title">Choose a date</h3>
+              <ActivityCalendar key={chosenPackage.id} firstDate={today} date={date} onChange={setDate} />
+            </section>
           </div>
           <footer>
             <button type="submit" className="button button-primary" disabled={!date}>Continue to checkout <StayIcon name="arrow" /></button>
