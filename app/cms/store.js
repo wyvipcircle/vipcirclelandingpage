@@ -39,6 +39,9 @@ const previousOnboardingButtons = {
 function useUpdatedBrandCopy(section, key, value) {
   if (section === "home" && Object.hasOwn(previousOnboardingButtons, key) &&
       value === previousOnboardingButtons[key]) return true;
+  if (section === "footer" && key === "description" &&
+      (value === "A VIP Circle for creators, villa hosts, and vendors." || value === "A VIP Circle for creators, villa hosts, and vendors. Born in Bali.")) return true;
+
   // Older CMS entries may still contain the company location previously used in the public copy.
   return ((section === "about" && !/Image$/.test(key)) ||
     (section === "footer" && key === "description") ||

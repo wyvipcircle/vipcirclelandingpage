@@ -282,7 +282,7 @@ export const cmsSections = {
   faq: { title: "FAQ", path: "/faq", groups: faq },
   footer: { title: "Footer", path: "/", groups: [
     group("Contact and brand", {
-      description: long("Company description", "A VIP Circle for creators, villa hosts, and vendors. Born in Bali."),
+      description: long("Company description", "VIPCIRCLE brings together Bali’s villa hosts, experience partners, and creatives who share a taste for exceptional hospitality. Discover a curated collection of remarkable private villas and signature experiences, all available to book directly with us."),
       email: text("Contact email", "hello@vipcircle.com", "email"),
       location: text("Location", "Bali, Indonesia"),
       hours: text("Business hours", "Mon–Fri, 09:00–18:00 WITA"),
