@@ -110,3 +110,15 @@
 .review-modal-details > div { border-bottom: 1px solid var(--line); padding: 8px 0; }
 .review-modal-details dt { color: var(--muted); font-size: .8rem; }
 .review-modal-details dd { margin: 3px 0 0; font-weight: 560; overflow-wrap: anywhere; }
+
+.review-trip-extras { display: grid; gap: 12px; }
+.review-trip-extra { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; padding: clamp(14px, 2vw, 22px);
+  border: 1px solid var(--line); border-radius: 14px; background: #fffdf8; }
+.review-trip-extra-icon { display: grid; place-items: center; width: 38px; height: 38px;
+  border-radius: 10px; background: var(--cream); color: var(--gold-ink); }
+.review-trip-extra h3 { margin-bottom: 5px; font-size: 1.05rem; font-weight: 650; }
+.review-trip-extra p { margin: 0 0 8px; color: var(--muted); font-size: .88rem; line-height: 1.45; }
+.review-trip-extra strong { display: block; margin-bottom: 7px; font-size: .86rem; font-weight: 650; }
+.review-trip-extra-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.review-trip-extra-actions .button { min-height: 44px; padding: 6px 12px; background: #fff; border: 1px solid var(--line); }
+.review-trip-extra-actions .button:hover:enabled { background: var(--cream); }

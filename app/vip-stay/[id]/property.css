@@ -221,20 +221,33 @@
 .activity-dialog header h2 { margin-top: 3px; font-size: clamp(1.35rem, 4vw, 1.85rem); font-weight: 580; letter-spacing: -.036em; }
 .activity-dialog footer { bottom: 0; justify-content: end; border-top: 1px solid var(--line); }
 .activity-dialog footer button:disabled { opacity: .5; cursor: default; }
-.activity-dialog-content { padding: 18px clamp(15px, 4vw, 28px); }
-.activity-option { display: grid; gap: 6px; margin-bottom: 14px; font-size: .94rem; font-weight: 600; }
+.activity-dialog-content { display: grid; gap: 22px; padding: 18px clamp(15px, 4vw, 28px) 26px; }
+.activity-gallery { display: grid; gap: 8px; margin: 0; }
+.activity-gallery-main { position: relative; overflow: hidden; aspect-ratio: 2.35; border-radius: 12px; background: var(--wash); }
+.activity-gallery img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.activity-gallery-arrows { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; }
+.activity-gallery-arrows .trip-icon-button { background: #fff; }
+.activity-gallery-thumbs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+.activity-gallery-thumbs button { padding: 0; overflow: hidden; aspect-ratio: 1.2; border: 2px solid transparent; border-radius: 7px; background: var(--wash); }
+.activity-gallery-thumbs button:is(:hover, [aria-pressed="true"]) { border-color: var(--gold-ink); }
+.activity-gallery figcaption { font-size: .75rem; color: var(--muted); }
+.activity-date-section { display: grid; gap: 8px; justify-items: center; text-align: center; }
+.activity-date-section .activity-calendar { width: min(100%, 460px); margin-inline: auto; }
+.activity-package-list { display: grid; grid-auto-columns: clamp(165px, 36%, 250px); grid-auto-flow: column; gap: 10px;
+  overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 3px 9px; }
+.activity-option { display: grid; gap: 6px; font-size: .94rem; font-weight: 600; }
 .activity-option select { min-height: 44px; width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--ink); font: inherit; }
 .activity-dialog-content > .trip-map-link { margin: 0 0 8px; }
 .activity-dialog-content h3, .activity-packages legend { font-size: 1.06rem; font-weight: 650; }
 .activity-packages { min-width: 0; margin: 0; padding: 0; border: 0; }
-.activity-packages legend { padding: 0; }
+.activity-packages legend { margin-inline: auto; padding: 0; }
 .activity-packages > p { margin-top: 5px; color: var(--muted); font-size: .84rem; }
-.activity-package { display: grid; align-items: end; aspect-ratio: 3 / 1; min-height: 135px; margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.activity-package { display: grid; align-items: end; min-height: 205px; margin-top: 6px; scroll-snap-align: start; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
 .activity-package input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .activity-package:has(input:checked) { border-color: var(--gold-ink); }
 .activity-package:has(input:focus-visible) { outline: 2px solid var(--gold-ink); outline-offset: 2px; }
 .activity-packages:disabled .activity-package { cursor: default; }
-.activity-package::after { background: linear-gradient(90deg, #13110ef0, #13110e9e 60%, #13110e28); }
+.activity-package::after { background: linear-gradient(0deg, #13110ef5, #13110ec0 48%, #13110e21 100%); }
 .activity-package:nth-of-type(2) img { object-position: center 38%; }
 .activity-package:nth-of-type(3) img { object-position: center 65%; }
 .activity-package-copy { display: grid; justify-items: start; gap: 2px; padding: 11px 13px; font-size: .8rem; }

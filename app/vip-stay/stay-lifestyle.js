@@ -1,4 +1,5 @@
 import { getContent } from "../cms/store";
+import { stayExtras } from "./stay-extras";
 import { lifestyleCategoryData } from "../vip-lifestyle/category-data";
 
 export async function stayLifestyleActivities(propertyActivities) {
@@ -21,10 +22,10 @@ export async function stayLifestyleActivities(propertyActivities) {
       id: `${sample ? "preview-activity" : "activities"}-category-${category.id}`,
       category: category.id, categoryName: category.name, name: category.name, photo: category.photo,
       preview: sample, rate: packages[0].rate,
-      packages: packages.map(({ id, name, includes, rate, provider }) => ({
-        id, name: provider ? `${name} · ${provider}` : name, includes, rate,
+      packages: packages.map(({ id, name, includes, rate, provider, image }) => ({
+        id, name: provider ? `${name} · ${provider}` : name, includes, rate, image,
       })),
     });
   }
-  return [...activities, ...remaining];
+  return [...activities, ...remaining, ...stayExtras];
 }

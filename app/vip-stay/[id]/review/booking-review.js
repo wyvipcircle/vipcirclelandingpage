@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { StayIcon } from "../../../stay-icon";
-import { bookedActivity } from "../../activity-packages";
+import { activityPrice, bookedActivity } from "../../activity-packages";
 import { ActivityDialog } from "../activity-dialog";
 import { requestStay } from "../../booking-action";
-import { bookingDate, bookingDateFormat, stayBookingHref } from "../../booking-selection";
+import { activityQuantityLimit, bookingDate, bookingDateFormat, stayBookingHref } from "../../booking-selection";
 import { linePrice, money, priceInIdr, priceTotals } from "../../pricing";
+import { driverExtra, esimExtra } from "../../stay-extras";
 import { MAX_ADD_ON_QUANTITY } from "../../trip";
 import { simulateWebsiteBooking } from "../../website-booking";
 import { PaymentDialog } from "./payment-dialog";
@@ -22,6 +23,9 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
   const [result, setResult] = useState(null);
   const busy = useRef(false);
   const selected = activities.filter((item) => quantities[item.id]).map((item) => bookedActivity(item, addOns[item.id]));
+  const selectedLifestyle = selected.filter((item) => !item.reviewOnly);
+  const driver = selected.find(({ id }) => id === driverExtra.id);
+  const esimRequested = Boolean(quantities[esimExtra.id]);
   const availableCategories = new Map();
   for (const item of activities) {
     if (item.category && !quantities[item.id] && !availableCategories.has(item.category)) {
@@ -34,7 +38,10 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
   const lineItems = [
     { id: unit.id, name: unit.name, detail: `${nights} ${nights === 1 ? "night" : "nights"}${unit.rate ? ` × ${unit.rate}` : ""}`, price: linePrice(unit.rate, nights) },
     ...selected.map((item) => ({
-      id: item.id, name: item.packageName ? `${item.name} · ${item.packageName}` : item.name, detail: item.rate ? `${quantities[item.id]} × ${item.rate}` : `Quantity: ${quantities[item.id]}`, price: linePrice(item.rate, quantities[item.id]),
+      id: item.id,
+      name: item.packageName && !item.reviewOnly ? `${item.name} · ${item.packageName}` : item.name,
+      detail: item.requestOnly ? item.packageName : item.rate ? `${quantities[item.id]} × ${item.rate}` : `Quantity: ${quantities[item.id]}`,
+      price: activityPrice(item, quantities[item.id]), requestOnly: item.requestOnly,
     })),
   ];
   const checkoutPrices = lineItems.map(({ price }) => priceInIdr(price, exchangeRates));
@@ -45,9 +52,21 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
   const editHref = stayBookingHref(id, { ...selection, quantities, addOns }, false, campaign);
 
   function adjust(key, change, choices = addOns) {
-    const next = { ...quantities, [key]: Math.min(MAX_ADD_ON_QUANTITY, Math.max(0, (quantities[key] ?? 0) + change)) };
+    const item = activities.find(({ id }) => id === key);
+    const limit = activityQuantityLimit(item, choices[key]?.date, selection.checkOut);
+    const next = { ...quantities, [key]: Math.min(limit, Math.max(0, (quantities[key] ?? 0) + change)) };
     setQuantities(next);
     window.history.replaceState(null, "", stayBookingHref(id, { ...selection, quantities: next, addOns: choices }, true, campaign));
+  }
+
+  function toggleEsim() {
+    if (esimRequested) {
+      adjust(esimExtra.id, -1);
+      return;
+    }
+    const choices = { ...addOns, [esimExtra.id]: { packageId: esimExtra.packages[0].id, date: selection.checkIn } };
+    setAddOns(choices);
+    adjust(esimExtra.id, 1, choices);
   }
 
   async function submit(event) {
@@ -108,10 +127,49 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
           </dl>
         </section>
 
-        {activities.length > 0 && <section className="review-section" aria-labelledby="review-addons-title">
+        <section className="review-section" aria-labelledby="review-trip-extras-title">
+          <h2 id="review-trip-extras-title">Make the most of Bali</h2>
+          <div className="review-trip-extras">
+            <article className="review-trip-extra">
+              <span className="review-trip-extra-icon"><StayIcon name="car" /></span>
+              <div>
+                <h3>{driverExtra.name}</h3>
+                <p>{driverExtra.description}</p>
+                <strong>{driverExtra.rate}</strong>
+                {driver && <p role="status">From {bookingDateFormat.format(bookingDate(driver.date))} · {quantities[driver.id]} {quantities[driver.id] === 1 ? "day" : "days"}</p>}
+                {!result?.success && <div className="review-trip-extra-actions">
+                  <button className="button" type="button" disabled={pending}
+                    onClick={() => setChoosing(driverExtra)}>{driver ? "Edit start date" : "Choose a start date"}</button>
+                  {driver && <div className="trip-stepper" role="group" aria-label="Driver days">
+                    <button type="button" aria-label="Remove one driver day" disabled={pending}
+                      onClick={() => adjust(driver.id, -1)}>−</button>
+                    <span aria-live="polite">{quantities[driver.id]}</span>
+                    <button type="button" aria-label="Add one driver day"
+                      disabled={pending || quantities[driver.id] >= activityQuantityLimit(driver, driver.date, selection.checkOut)}
+                      onClick={() => adjust(driver.id, 1)}>+</button>
+                  </div>}
+                </div>}
+              </div>
+            </article>
+            <article className="review-trip-extra">
+              <span className="review-trip-extra-icon"><StayIcon name="signal" /></span>
+              <div>
+                <h3>{esimExtra.name}</h3>
+                <p>{esimExtra.description}</p>
+                <strong>{esimRequested ? "Requested · No charge at checkout" : "Plan and price on request"}</strong>
+                {!result?.success && <div className="review-trip-extra-actions">
+                  <button className="button" type="button" disabled={pending}
+                    onClick={toggleEsim}>{esimRequested ? "Remove eSIM request" : "Request an eSIM"}</button>
+                </div>}
+              </div>
+            </article>
+          </div>
+        </section>
+
+        {(selectedLifestyle.length > 0 || availableCategories.size > 0) && <section className="review-section" aria-labelledby="review-addons-title">
           <h2 id="review-addons-title">VIP Lifestyle add-ons</h2>
-          {selected.length > 0 ? <ul className="review-addons">
-            {selected.map((item) => <li key={item.id}>
+          {selectedLifestyle.length > 0 ? <ul className="review-addons">
+            {selectedLifestyle.map((item) => <li key={item.id}>
               <div className="review-addon-info">
                 <img src={item.photo || photo || "/media/lifestyle-excursions.webp"} alt="" loading="lazy" />
                 <div><h3>{item.name}</h3>{item.packageName && <p>{item.packageName} · {bookingDateFormat.format(bookingDate(item.date))}</p>}
@@ -151,9 +209,9 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
           <div><dt>Guests</dt><dd>{selection.guests}</dd></div>
         </dl>
         <ul className="review-price-items" aria-live="polite">
-          {lineItems.map(({ id, name, detail, price }) => <li key={id}>
+          {lineItems.map(({ id, name, detail, price, requestOnly }) => <li key={id}>
             <div><strong>{name}</strong><p>{detail}</p></div>
-            <span>{price ? money(price) : "Unavailable"}</span>
+            <span>{requestOnly ? "On request" : price ? money(price) : "Unavailable"}</span>
           </li>)}
         </ul>
         {recommendedBy ? <p className="review-attribution">Recommended by <strong>{recommendedBy}</strong></p>

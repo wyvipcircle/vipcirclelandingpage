@@ -6,7 +6,7 @@ import { Header } from "../../../interactions";
 import { baliToday } from "../../../r/stay-data";
 import { PublicPage } from "../../../site";
 import { StayIcon } from "../../../stay-icon";
-import { activityDateInTrip, bookingSelection, stayBookingHref } from "../../booking-selection";
+import { activityDateInTrip, activityQuantityLimit, bookingSelection, stayBookingHref } from "../../booking-selection";
 import { stayExchangeRates } from "../../exchange-rates";
 import { countryName } from "../../listings";
 import { stayLifestyleActivities } from "../../stay-lifestyle";
@@ -42,7 +42,12 @@ export default async function ReviewPage({ params, searchParams }) {
     if (!/^(activities-|preview-activity-)/.test(key)) return false;
     const id = key.replace(/-(package|date)$/, "");
     return id === key ? !selection.quantities[id] : !selection.addOns[id];
-  }) || Object.values(selection.addOns).some(({ date }) => !activityDateInTrip(date, today, selection.checkIn, selection.checkOut));
+  }) || activities.some((item) => {
+    const choice = selection.addOns[item.id];
+    if (!choice) return item.reviewOnly && selection.quantities[item.id];
+    return !activityDateInTrip(choice.date, today, selection.checkIn, selection.checkOut) ||
+      selection.quantities[item.id] > activityQuantityLimit(item, choice.date, selection.checkOut);
+  });
 
   return <PublicPage>
     <div className="direct-stay-header"><Header current="/vip-stay" /></div>

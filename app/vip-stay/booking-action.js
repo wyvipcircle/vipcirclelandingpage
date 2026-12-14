@@ -4,9 +4,9 @@ import { submitApplication } from "../application-actions";
 import { getContent } from "../cms/store";
 import { baliToday } from "../r/stay-data";
 import { bookedActivity } from "./activity-packages";
-import { activityChoice, activityDateInTrip, validBookingDate } from "./booking-selection";
+import { activityChoice, activityDateInTrip, activityQuantityLimit, validBookingDate } from "./booking-selection";
 import { stayLifestyleActivities } from "./stay-lifestyle";
-import { MAX_ADD_ON_QUANTITY, tripOptions } from "./trip";
+import { tripOptions } from "./trip";
 
 export async function requestStay(id, form) {
   if (typeof id !== "string" || !(form instanceof FormData)) return { error: "Choose a valid property." };
@@ -35,17 +35,19 @@ export async function requestStay(id, form) {
   for (const item of activities) {
     if (!form.has(item.id)) continue;
     const quantity = Number(form.get(item.id));
-    if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_ADD_ON_QUANTITY) {
+    const date = form.get(`${item.id}-date`);
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > activityQuantityLimit(item, date, checkOut)) {
       return { error: "Choose a valid quantity for each add-on." };
     }
     const packageId = form.get(`${item.id}-package`);
-    const date = form.get(`${item.id}-date`);
     if (packageId !== null || date !== null) {
       const choice = activityChoice(item, packageId, date);
       if (!choice || !activityDateInTrip(date, baliToday(), checkIn, checkOut)) {
         return { error: "Choose an available add-on package and a date within your stay." };
       }
       addOns.push(`${quantity} × ${item.name} · ${bookedActivity(item, choice).packageName} · ${date}`);
+    } else if (item.reviewOnly) {
+      return { error: "Choose a valid date for each trip extra." };
     } else {
       addOns.push(`${quantity} × ${item.name}`);
     }

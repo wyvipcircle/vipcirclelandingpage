@@ -24,6 +24,13 @@ export function activityDateInTrip(date, today, checkIn, checkOut) {
   return date >= today && (!checkIn || date >= checkIn) && (!checkOut || date <= checkOut);
 }
 
+export function activityQuantityLimit(activity, date, checkOut) {
+  if (activity.requestOnly) return 1;
+  if (!activity.consecutiveDays || !date || !checkOut) return MAX_ADD_ON_QUANTITY;
+  const days = (bookingDate(checkOut) - bookingDate(date)) / 86_400_000 + 1;
+  return Math.max(0, Math.min(MAX_ADD_ON_QUANTITY, days));
+}
+
 export function bookingSelection(query, activities) {
   const date = (key) => validBookingDate(query[key]) ? query[key] : "";
   const quantities = Object.fromEntries(activities.flatMap(({ id }) => {

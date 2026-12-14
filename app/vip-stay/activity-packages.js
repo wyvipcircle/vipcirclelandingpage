@@ -44,3 +44,7 @@ export function bookedActivity(activity, choice) {
   const option = choice && activityPackages(activity).find(({ id }) => id === choice.packageId);
   return option ? { ...activity, rate: option.rate, packageName: option.name, date: choice.date } : activity;
 }
+
+export function activityPrice(activity, quantity) {
+  return activity.requestOnly ? { currency: "IDR", cents: 0 } : linePrice(activity.rate, quantity);
+}

@@ -4,8 +4,8 @@ import { campaignVisit, loadVendorCampaign, stayCampaignForProperty } from "../r
 import { getContent } from "../cms/store";
 import { baliToday, tokenPattern } from "../r/stay-data";
 import { loadLifestyleCategory } from "../vip-lifestyle/category-data";
-import { bookedActivity } from "./activity-packages";
-import { activityDateInTrip, bookingDate, bookingSelection, validBookingDate } from "./booking-selection";
+import { activityPrice, bookedActivity } from "./activity-packages";
+import { activityDateInTrip, activityQuantityLimit, bookingDate, bookingSelection, validBookingDate } from "./booking-selection";
 import { stayExchangeRates } from "./exchange-rates";
 import { linePrice, priceInIdr, priceTotals } from "./pricing";
 import { propertyPreview } from "./property-preview";
@@ -66,13 +66,18 @@ export async function simulateWebsiteBooking(id, selection, contact, method, tok
     const today = baliToday();
     if (!unit || !checkIn || !checkOut || checkIn < today || checkOut <= checkIn || !guests || guests > (Number(unit.guests) || 100) ||
         Object.entries(selection.quantities ?? {}).some(([key, quantity]) => quantity && quantities[key] !== quantity) ||
-        Object.keys(quantities).some((key) => !addOns[key] || !activityDateInTrip(addOns[key].date, today, checkIn, checkOut))) {
+        activities.some((item) => {
+          const quantity = quantities[item.id];
+          const date = addOns[item.id]?.date;
+          return quantity && (!date || !activityDateInTrip(date, today, checkIn, checkOut) ||
+            quantity > activityQuantityLimit(item, date, checkOut));
+        })) {
       return { error: "Review your stay dates, guest count and add-ons before continuing." };
     }
     const selected = activities.filter(({ id }) => quantities[id]).map((item) => bookedActivity(item, addOns[item.id]));
     const nights = (bookingDate(checkOut) - bookingDate(checkIn)) / 86400000;
     const rates = await stayExchangeRates([unit.rate]);
-    const original = [linePrice(unit.rate, nights), ...selected.map((item) => linePrice(item.rate, quantities[item.id]))];
+    const original = [linePrice(unit.rate, nights), ...selected.map((item) => activityPrice(item, quantities[item.id]))];
     const prices = original.map((price) => priceInIdr(price, rates));
     const totals = priceTotals(prices);
     if (prices.some((price) => !price) || totals.size !== 1 || !totals.has("IDR") || totals.get("IDR") % 100 !== 0) {

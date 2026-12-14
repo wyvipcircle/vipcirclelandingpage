@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { Arrow } from "../../interactions";
 import { StayIcon } from "../../stay-icon";
-import { bookedActivity } from "../activity-packages";
-import { activityDateInTrip, bookingDate, bookingDateFormat, stayBookingHref } from "../booking-selection";
+import { activityPrice, bookedActivity } from "../activity-packages";
+import { activityDateInTrip, activityQuantityLimit, bookingDate, bookingDateFormat, stayBookingHref } from "../booking-selection";
 import { linePrice, money, priceInIdr, priceTotals } from "../pricing";
 import { MAX_ADD_ON_QUANTITY } from "../trip";
 import { ActivityDialog } from "./activity-dialog";
@@ -29,16 +29,19 @@ function BookingDate({ label, name, min, value, onChange }) {
   </label>;
 }
 
-function CheckoutItems({ unit, activities, quantities }) {
+function CheckoutItems({ unit, activities, quantities, onRemove }) {
   return <ul className="trip-summary-items">
     {unit && <li>
       <span>{unit.name}</span>
       <small>{unit.rate ? `${unit.rate} / night` : "Stay"}</small>
     </li>}
-    {activities.map(({ id, name, rate, date, packageName }) => (
+    {activities.map(({ id, name, rate, date, packageName, reviewOnly, requestOnly }) => (
       <li key={id}>
         <span>{name} <small className="trip-summary-quantity">× {quantities[id]}</small>
-          {packageName && <span className="trip-package-detail">{packageName} · {bookingDateFormat.format(bookingDate(date))}</span>}
+          {packageName && date && <span className="trip-package-detail">
+            {requestOnly ? packageName : `${packageName} · ${bookingDateFormat.format(bookingDate(date))}`}
+          </span>}
+          {reviewOnly && <button className="trip-package-edit" type="button" onClick={() => onRemove(id)}>Remove {name}</button>}
         </span>
         {rate && <small>{rate}</small>}
       </li>
@@ -54,6 +57,7 @@ export function BookingForm({ id, today, units, activities, initial, points, app
   const [shownOptions, setShownOptions] = useState({});
   const groups = new Map();
   for (const activity of activities) {
+    if (activity.reviewOnly) continue;
     const key = activity.category || activity.id;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(activity);
@@ -73,7 +77,7 @@ export function BookingForm({ id, today, units, activities, initial, points, app
   const selectedActivities = activities.filter((item) => quantities[item.id]).map((item) => bookedActivity(item, addOns[item.id]));
   const count = (unit ? 1 : 0) + selectedActivities.length;
   const nights = checkIn && checkOut ? (bookingDate(checkOut) - bookingDate(checkIn)) / 86_400_000 : 0;
-  const prices = unit && nights > 0 ? [linePrice(unit.rate, nights), ...selectedActivities.map((item) => linePrice(item.rate, quantities[item.id]))] : [];
+  const prices = unit && nights > 0 ? [linePrice(unit.rate, nights), ...selectedActivities.map((item) => activityPrice(item, quantities[item.id]))] : [];
   const totals = priceTotals(prices.map((price) => priceInIdr(price, exchangeRates)));
   const converted = prices.some((price) => price && exchangeRates[price.currency]);
   const guests = Math.min(Math.max(1, initial.guests ?? 2), Number(unit?.guests) || 100);
@@ -92,7 +96,8 @@ export function BookingForm({ id, today, units, activities, initial, points, app
       event.preventDefault();
       input.setCustomValidity("Choose a check-out date after check-in.");
       input.reportValidity();
-    } else if (selectedActivities.some(({ date }) => date && !activityDateInTrip(date, today, checkIn, checkOut))) {
+    } else if (selectedActivities.some((item) => item.date && (!activityDateInTrip(item.date, today, checkIn, checkOut) ||
+      quantities[item.id] > activityQuantityLimit(item, item.date, checkOut)))) {
       event.preventDefault();
       input.setCustomValidity("Choose stay dates that include your add-ons, or edit the activity date.");
       input.reportValidity();
@@ -128,8 +133,8 @@ export function BookingForm({ id, today, units, activities, initial, points, app
         <p className="eyebrow">VIP Lifestyle</p>
         <h2 id="local-experiences-title">Around your stay</h2>
         <p className="trip-body-copy">Find a local experience, then choose a date and package to add it to your stay.</p>
-        {activities.length === 0 && <p className="trip-body-copy">Add-ons are coming soon for this property.</p>}
-        {activities.length > 0 && <div className="trip-activities">
+        {orderedGroups.size === 0 && <p className="trip-body-copy">Add-ons are coming soon for this property.</p>}
+        {orderedGroups.size > 0 && <div className="trip-activities">
           {Array.from(orderedGroups, ([group, items]) => {
             const item = currentOption(group, items);
             const choice = quantities[item.id] ? bookedActivity(item, addOns[item.id]) : null;
@@ -196,7 +201,8 @@ export function BookingForm({ id, today, units, activities, initial, points, app
             </div>
             <dl className="booking-summary-facts"><div><dt>Guests</dt><dd>{guests}</dd></div></dl>
             <div aria-live="polite">
-              {count > 0 ? <CheckoutItems unit={unit} activities={selectedActivities} quantities={quantities} />
+              {count > 0 ? <CheckoutItems unit={unit} activities={selectedActivities} quantities={quantities}
+                onRemove={(key) => adjust(key, -quantities[key])} />
                 : <p>Choose a stay to start your booking.</p>}
             </div>
             <input type="hidden" name="guests" value={guests} />
