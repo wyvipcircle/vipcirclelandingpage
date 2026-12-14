@@ -6,7 +6,7 @@ import { activityPackages } from "../activity-packages";
 import { ActivityCalendar } from "../activity-calendar";
 import { activityDateInTrip } from "../booking-selection";
 
-export function ActivityDialog({ activity, today, checkIn, checkOut, initial, onClose, onAdd }) {
+export function ActivityDialog({ activity, today, checkIn, checkOut, initial, options, onOptionChange, onShowMap, onClose, onAdd }) {
   const dialog = useRef(null);
   const firstDate = checkIn > today ? checkIn : today;
   const [date, setDate] = useState(initial?.date ?? "");
@@ -30,10 +30,23 @@ export function ActivityDialog({ activity, today, checkIn, checkOut, initial, on
       <button type="button" className="trip-icon-button" aria-label="Close package chooser" onClick={onClose}><StayIcon name="close" /></button>
     </header>
     <div className="activity-dialog-content">
+      {options?.length > 1 && <label className="activity-option">
+        Experience
+        <select value={activity.id} onChange={(event) => {
+          const selection = onOptionChange(event.target.value);
+          setDate(selection?.date ?? "");
+          setPackageId(selection?.packageId ?? "");
+        }}>
+          {options.map((option) => <option key={option.id} value={option.id}>{option.name}</option>)}
+        </select>
+      </label>}
+      {onShowMap && <a href="#experience-map" className="trip-map-link" onClick={onShowMap}>
+        <StayIcon name="pin" /> Show on map
+      </a>}
       <section aria-labelledby="activity-date-title">
         <h3 id="activity-date-title">Choose a date</h3>
         {activity.note && <p className="trip-body-copy">{activity.note}</p>}
-        <ActivityCalendar firstDate={firstDate} lastDate={checkOut} date={date} onChange={setDate} />
+        <ActivityCalendar key={activity.id} firstDate={firstDate} lastDate={checkOut} date={date} onChange={setDate} />
       </section>
       <fieldset className="activity-packages" disabled={!validDate}>
         <legend>Choose a package</legend>

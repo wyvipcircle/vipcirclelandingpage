@@ -10,6 +10,12 @@ import { MAX_ADD_ON_QUANTITY } from "../trip";
 import { ActivityDialog } from "./activity-dialog";
 import { LifestyleMap } from "./lifestyle-map";
 
+const featuredActivityCategories = ["photography", "dining", "nightlife"];
+const activityCoverCategories = new Set([
+  ...featuredActivityCategories, "excursions", "tours", "surf", "spa",
+  "yoga", "fitness", "coworking", "cooking", "workshops",
+]);
+
 function BookingDate({ label, name, min, value, onChange }) {
   return <label>
     {label}
@@ -52,6 +58,14 @@ export function BookingForm({ id, today, units, activities, initial, points, app
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(activity);
   }
+  const orderedGroups = new Map([
+    ...featuredActivityCategories.filter((key) => groups.has(key)).map((key) => [key, groups.get(key)]),
+    ...groups,
+  ]);
+  const activeGroup = groups.get(choosing);
+  const currentOption = (group, items) => items.find((entry) => entry.id === shownOptions[group]) ||
+    items.find((entry) => quantities[entry.id]) || items[0];
+  const chosenActivity = activeGroup && currentOption(choosing, activeGroup);
   const [active, setActive] = useState(null);
   const [checkIn, setCheckIn] = useState(initial.checkIn);
   const [checkOut, setCheckOut] = useState(initial.checkOut);
@@ -116,37 +130,35 @@ export function BookingForm({ id, today, units, activities, initial, points, app
         <p className="trip-body-copy">Find a local experience, then choose a date and package to add it to your stay.</p>
         {activities.length === 0 && <p className="trip-body-copy">Add-ons are coming soon for this property.</p>}
         {activities.length > 0 && <div className="trip-activities">
-          {Array.from(groups, ([group, items]) => {
-            const item = items.find((entry) => entry.id === shownOptions[group]) || items.find((entry) => quantities[entry.id]) || items[0];
+          {Array.from(orderedGroups, ([group, items]) => {
+            const item = currentOption(group, items);
             const choice = quantities[item.id] ? bookedActivity(item, addOns[item.id]) : null;
-            return <article key={group} className="trip-activity" data-highlighted={active === item.id || undefined}>
-              <img src={item.photo || "/media/lifestyle-excursions.webp"} alt="" loading="lazy" />
-              <div className="trip-activity-copy">
-                <h3>{item.categoryName || item.name}</h3>
-                {items.length > 1 ? <select aria-label={`Experience for ${item.categoryName}`} value={item.id}
-                  onChange={(event) => setShownOptions({ ...shownOptions, [group]: event.target.value })}>
-                  {items.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
-                </select> : item.categoryName !== item.name && <p>{item.name}</p>}
-                {points.some((point) => point.id === item.id) && <a href="#experience-map" className="trip-map-link"
-                  onClick={() => setActive(item.id)}><StayIcon name="pin" /> Show on map</a>}
+            const title = group === "dining" ? "VIP Private Dining" : item.categoryName || item.name;
+            const cover = activityCoverCategories.has(group)
+              ? `/media/around-your-stay/${group}.webp`
+              : item.photo || "/media/lifestyle-excursions.webp";
+            return <article key={group} className="trip-activity"
+              data-highlighted={items.some((entry) => entry.id === active) || undefined}>
+              <div className="trip-activity-cover" data-category={group}>
+                <img src={cover} alt="" loading="lazy" />
+                <h3>{title}</h3>
+                <button className="trip-activity-choose" type="button"
+                  aria-label={`Choose package and date for ${title}`} onClick={() => setChoosing(group)}>
+                  Choose Package &amp; Date <StayIcon name="arrow" />
+                </button>
               </div>
-              <div className="trip-activity-action">
-                {choice?.packageName && <p className="trip-activity-booked">{choice.packageName} · {bookingDateFormat.format(bookingDate(choice.date))}</p>}
-                {(choice?.rate || item.rate) && <p className="trip-card-rate">{choice?.rate || item.rate}</p>}
-                {choice && <div className="trip-activity-controls">
-                  <button className="trip-package-edit" type="button" onClick={() => setChoosing(item)}>Edit package</button>
-                  <div className="trip-stepper" role="group" aria-label={`Quantity for ${item.name}`}>
-                    <button type="button" aria-label={`Remove one ${item.name}`} onClick={() => adjust(item.id, -1)}>−</button>
-                    <span aria-live="polite">{quantities[item.id]}</span>
-                    <button type="button" aria-label={`Add one ${item.name}`} disabled={quantities[item.id] >= MAX_ADD_ON_QUANTITY}
-                      onClick={() => adjust(item.id, 1)}>+</button>
-                  </div>
-                </div>}
-              </div>
-              {!choice && <button className="trip-activity-choose" type="button" aria-label={`Choose date for ${item.name}`}
-                onClick={() => setChoosing(item)}>
-                Choose date <StayIcon name="calendar" />
-              </button>}
+              {choice && <div className="trip-activity-action">
+                {choice.packageName && <p className="trip-activity-booked">
+                  {choice.packageName} · {bookingDateFormat.format(bookingDate(choice.date))}
+                </p>}
+                {(choice.rate || item.rate) && <p className="trip-card-rate">{choice.rate || item.rate}</p>}
+                <div className="trip-stepper" role="group" aria-label={`Quantity for ${item.name}`}>
+                  <button type="button" aria-label={`Remove one ${item.name}`} onClick={() => adjust(item.id, -1)}>−</button>
+                  <span aria-live="polite">{quantities[item.id]}</span>
+                  <button type="button" aria-label={`Add one ${item.name}`} disabled={quantities[item.id] >= MAX_ADD_ON_QUANTITY}
+                    onClick={() => adjust(item.id, 1)}>+</button>
+                </div>
+              </div>}
             </article>;
           })}
         </div>}
@@ -199,10 +211,19 @@ export function BookingForm({ id, today, units, activities, initial, points, app
     </aside>
     <a className="trip-mobile-cart" href="#trip-cart">Your trip <span>{count} {count === 1 ? "item" : "items"} <StayIcon name="arrow" /></span></a>
 
-    {choosing && <ActivityDialog activity={choosing} today={today} checkIn={checkIn} checkOut={checkOut}
-      initial={quantities[choosing.id] ? addOns[choosing.id] : null} onClose={() => setChoosing(null)} onAdd={(choice) => {
-        setAddOns({ ...addOns, [choosing.id]: choice });
-        if (!quantities[choosing.id]) adjust(choosing.id, 1);
+    {chosenActivity && <ActivityDialog activity={chosenActivity} today={today} checkIn={checkIn} checkOut={checkOut}
+      options={activeGroup} initial={quantities[chosenActivity.id] ? addOns[chosenActivity.id] : null}
+      onOptionChange={(id) => {
+        setShownOptions({ ...shownOptions, [choosing]: id });
+        return quantities[id] ? addOns[id] : null;
+      }}
+      onShowMap={points.some((point) => point.id === chosenActivity.id) ? () => {
+        setActive(chosenActivity.id);
+        setChoosing(null);
+      } : undefined}
+      onClose={() => setChoosing(null)} onAdd={(choice) => {
+        setAddOns({ ...addOns, [chosenActivity.id]: choice });
+        if (!quantities[chosenActivity.id]) adjust(chosenActivity.id, 1);
         document.getElementById("trip-cart")?.querySelector('input[name="checkOut"]')?.setCustomValidity("");
         setChoosing(null);
       }} />}
