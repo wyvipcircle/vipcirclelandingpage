@@ -128,10 +128,6 @@ export function Ecosystem() {
   );
 }
 
-const explore = [
-  ["How It Works", "/#how-it-works"], ["For Properties", "/#for-properties"], ["Experiences", "/vip-lifestyle"], ["FAQ", "/faq"],
-];
-
 export async function PublicPage({ children }) {
   const footer = await getContent("footer");
   return (
@@ -152,14 +148,24 @@ function Footer({ content }) {
           <Link href="/" aria-label="VIPCIRCLE home"><span className="brand-mark" aria-hidden="true" /></Link>
           <p>{content.description}</p>
         </div>
-        <nav aria-label="Explore">
-          <h2>Explore</h2>
-          <ul>
-            {explore.map(([label, href]) => <li key={href}><Link href={href}>{label}</Link></li>)}
-            <li><InterestButton intent="partner">Become a Host</InterestButton></li>
-            <li><InterestButton intent="vendor">Join as a Vendor</InterestButton></li>
-          </ul>
-        </nav>
+        <div className="footer-navigation">
+          <nav aria-labelledby="footer-partner-heading">
+            <h2 id="footer-partner-heading">Become a Partner</h2>
+            <ul>
+              <li><Link href="/#how-it-works">How It Works</Link></li>
+              <li><InterestButton intent="partner">For Properties</InterestButton></li>
+              <li><InterestButton intent="vendor">For Vendor</InterestButton></li>
+              <li><InterestButton intent="creator">For Influencer</InterestButton></li>
+            </ul>
+          </nav>
+          <nav aria-labelledby="footer-information-heading">
+            <h2 id="footer-information-heading">Information</h2>
+            <ul>
+              <li><Link href="/about-us">About Us</Link></li>
+              <li><Link href="/faq">FAQ</Link></li>
+            </ul>
+          </nav>
+        </div>
         <nav aria-label="Ecosystem">
           <h2>Ecosystem</h2>
           <ul>

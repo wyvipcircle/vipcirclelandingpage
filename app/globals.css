@@ -597,6 +597,7 @@ section[id] { scroll-margin-top: 20px; }
 
 .footer { width: min(100% - 2 * var(--gutter), 1680px); margin: 84px auto 24px; padding: clamp(24px, 3.85vw, 61px); padding-bottom: 28px; border-radius: 40px; background: var(--gold); }
 .footer-top { display: grid; grid-template-columns: 2fr .85fr 1.2fr 1fr; gap: clamp(18px, 2.2vw, 38px); }
+.footer-navigation { display: grid; align-content: start; gap: 22px; }
 .footer-about .brand-mark { width: 74px; }
 .footer-about p { max-width: 315px; margin-top: 30px; color: #3d310c; line-height: 1.57; font-size: .94rem; }
 .footer h2 { margin-bottom: 12px; font-size: .83rem; letter-spacing: .055em; }
