@@ -18,9 +18,14 @@ export const checkoutAttribute = "VIPCIRCLE checkout ID";
 export const testOrderTag = "vipcircle-checkout-test";
 const webhookUrl = "https://vipcircle.ai/api/shopify/orders-paid";
 
+export function shopifyTestDepositPercent() {
+  const configured = Number(process.env.SHOPIFY_TEST_DEPOSIT_PERCENT ?? 20);
+  return Number.isInteger(configured) && configured >= 1 && configured <= 99 ? configured : null;
+}
+
 export function shopifyTestEnabled() {
   return process.env.SHOPIFY_TEST_CHECKOUT_ENABLED === "true"
-    && Boolean(process.env.SHOPIFY_CLIENT_ID && process.env.SHOPIFY_CLIENT_SECRET);
+    && Boolean(process.env.SHOPIFY_CLIENT_ID && process.env.SHOPIFY_CLIENT_SECRET && shopifyTestDepositPercent());
 }
 
 async function accessToken() {

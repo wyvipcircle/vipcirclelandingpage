@@ -8,7 +8,7 @@ import { bookingDate, bookingDateFormat } from "../../../vip-stay/booking-select
 import { displayRate } from "../../../vip-stay/pricing";
 import { PackageInclusions } from "../../package-inclusions";
 import { loadCheckoutSelection } from "./selection";
-import { shopifyTestEnabled } from "../../../shopify/test-checkout";
+import { shopifyTestDepositPercent, shopifyTestEnabled } from "../../../shopify/test-checkout";
 import { LifestyleCheckout } from "./checkout-contact";
 import "../../../vip-stay/[id]/property.css";
 import "../../../vip-stay/[id]/review/review.css";
@@ -34,7 +34,7 @@ export default async function LifestyleCheckoutPage({ params, searchParams }) {
       {valid ? <LifestyleCheckout name={offer.name} price={price} rate={displayRate(offer.rate)} category={slug}
         selection={{ packageId: offer.id, date, provider: provider || "", campaign: vendor?.code }}
         displayDate={displayDate} provider={provider || category.name} providerUrl={providerUrl} canSimulate={canSimulate}
-        shopifyCheckout={shopifyTestEnabled() && price?.cents > 0} samplePricing={vendor?.samplePricing} conciergeEmail={conciergeEmail}>
+        shopifyCheckout={shopifyTestEnabled() && price?.cents > 0} depositPercent={shopifyTestDepositPercent()} samplePricing={vendor?.samplePricing} conciergeEmail={conciergeEmail}>
         <section className="review-section">
           <h2>Experience details</h2>
           <div className="review-property">

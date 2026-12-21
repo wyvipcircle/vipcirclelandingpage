@@ -1,8 +1,24 @@
+import { after } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { bookingRpc } from "../../../vip-stay/booking-rpc";
 import { checkoutAttribute, shopifyTestShop, testOrderTag } from "../../../shopify/test-checkout";
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function deliverBookingEmail(reference) {
+  const url = process.env.VIP_BOOKINGS_SUPABASE_URL;
+  const token = process.env.VIP_BOOKING_NOTIFICATION_TOKEN;
+  if (!url || !token) return;
+  try {
+    const response = await fetch(new URL("/functions/v1/vip-booking-notifications", url), {
+      method: "POST", headers: { "Content-Type": "application/json", "X-VIP-Notification-Token": token },
+      body: JSON.stringify({ reference }), cache: "no-store", signal: AbortSignal.timeout(25000),
+    });
+    if (!response.ok) console.error("VIPCIRCLE booking notifications unavailable:", response.status);
+  } catch {
+    console.error("VIPCIRCLE booking notifications could not be reached.");
+  }
+}
 
 export async function POST(request) {
   const secret = process.env.SHOPIFY_CLIENT_SECRET;
@@ -41,9 +57,10 @@ export async function POST(request) {
   }
 
   try {
-    await bookingRpc("vip_record_shopify_test_payment", {
+    const reference = await bookingRpc("vip_record_shopify_test_payment", {
       checkout_id: checkoutId, order_id: orderId, amount_idr: amount, paid_at: order.updated_at,
     }, 3500);
+    if (reference) after(() => deliverBookingEmail(reference));
     return new Response(null, { status: 204 });
   } catch (error) {
     console.error("VIPCIRCLE Shopify test payment:", error.message);

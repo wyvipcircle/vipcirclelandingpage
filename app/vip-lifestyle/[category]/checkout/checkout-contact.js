@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { DepositSummary } from "../../../shopify/deposit-summary";
+import { depositPrice } from "../../../shopify/deposit";
 import { ShopifyCheckoutButton } from "../../../shopify/checkout-button";
 import { StayIcon } from "../../../stay-icon";
 import { PaymentDialog } from "../../../vip-stay/[id]/review/payment-dialog";
@@ -11,12 +13,13 @@ import { MAX_ADD_ON_QUANTITY } from "../../../vip-stay/trip";
 import { simulateLifestyleBooking } from "../../../vip-stay/website-booking";
 
 export function LifestyleCheckout({ name, price, rate, category, selection, displayDate, provider, providerUrl,
-  canSimulate, shopifyCheckout, samplePricing, conciergeEmail, children }) {
+  canSimulate, shopifyCheckout, depositPercent, samplePricing, conciergeEmail, children }) {
   const [driverDays, setDriverDays] = useState(0);
   const [esimRequested, setEsimRequested] = useState(false);
   const driverPrice = linePrice(driverExtra.rate, driverDays);
   const total = canSimulate && !providerUrl ? { ...price, cents: price.cents + driverPrice.cents } : price;
   const canBookHere = canSimulate && !providerUrl;
+  const deposit = depositPrice(total?.cents, depositPercent);
   const experience = { ...selection, driverDays, esimRequested, quoteIdr: canBookHere ? total.cents / 100 : undefined };
   const conciergeBody = [
     `Experience: ${name}`, `Date: ${displayDate}`, `Provider: ${provider}`,
@@ -65,7 +68,7 @@ export function LifestyleCheckout({ name, price, rate, category, selection, disp
           </article>
         </div>
       </section>
-      {canBookHere && !shopifyCheckout && <form id="lifestyle-guest-details" className="review-section" onSubmit={(event) => event.preventDefault()}>
+      {canBookHere && <form id="lifestyle-guest-details" className="review-section" onSubmit={(event) => event.preventDefault()}>
         <h2>Guest details</h2>
         <GuestDetails />
       </form>}
@@ -84,11 +87,16 @@ export function LifestyleCheckout({ name, price, rate, category, selection, disp
         {esimRequested && <li><strong>{esimExtra.name}</strong><span>On request</span></li>}
       </ul>
       {total && <div className="booking-summary-total"><span>{canBookHere ? "Total" : "Experience total"}</span><strong>{money(total)}</strong></div>}
+      {canBookHere && shopifyCheckout && deposit && <DepositSummary cents={total.cents} percent={depositPercent} partnerLabel={driverDays ? "your providers" : provider} />}
       {samplePricing && <p className="review-payment-note">Presentation pricing.</p>}
       {canBookHere && shopifyCheckout
         ? <ShopifyCheckoutButton endpoint={`/vip-lifestyle/${encodeURIComponent(category)}/checkout/shopify`}
-          payload={() => ({ ...selection, driverDays, esimRequested })}
-          note="Test payment · no real charge. Enter guest and payment details in Shopify." />
+          payload={() => {
+            const form = document.getElementById("lifestyle-guest-details");
+            return form.reportValidity() ? { ...experience, depositIdr: deposit?.deposit, contact: Object.fromEntries(new FormData(form)) } : null;
+          }}
+          available={Boolean(deposit)} label="Pay deposit with Shopify"
+          note="Test deposit · no real charge." />
         : canBookHere ? <>
         <PaymentDialog property={name} amount={money(total)} available
           beforeOpen={() => document.getElementById("lifestyle-guest-details").reportValidity()} stay={{

@@ -5,7 +5,7 @@ import { getContent } from "../../../cms/store";
 import { Header } from "../../../interactions";
 import { baliToday } from "../../../r/stay-data";
 import { PublicPage } from "../../../site";
-import { shopifyTestEnabled } from "../../../shopify/test-checkout";
+import { shopifyTestDepositPercent, shopifyTestEnabled } from "../../../shopify/test-checkout";
 import { StayIcon } from "../../../stay-icon";
 import { activityDateInTrip, activityQuantityLimit, bookingSelection, stayBookingHref } from "../../booking-selection";
 import { stayExchangeRates } from "../../exchange-rates";
@@ -32,8 +32,9 @@ export default async function ReviewPage({ params, searchParams }) {
   const options = tripOptions(stay);
   const preview = propertyPreview(stay);
   const activities = await stayLifestyleActivities([...options.activities, ...(preview?.activities ?? [])]);
-  const units = [...options.units, ...(preview?.units ?? [])];
+  const units = [...options.units, ...(options.wholeProperty ? [] : preview?.units ?? [])];
   const selection = bookingSelection(query, activities);
+  if (options.wholeProperty) selection.unitId = "stay";
   const unit = units.find(({ id }) => id === selection.unitId);
   const exchangeRates = await stayExchangeRates([unit?.rate]);
   const today = baliToday();
@@ -55,7 +56,7 @@ export default async function ReviewPage({ params, searchParams }) {
     <div className="booking-review wide">
       {valid && !stale ? <BookingReview id={id} name={stay.name} photo={stay.photo}
         place={stay.location || countryName(stay.country)} unit={unit} activities={activities} selection={selection} exchangeRates={exchangeRates} today={today} creators={creators} campaign={campaign?.code}
-        shopifyCheckout={shopifyTestEnabled()} recommendedBy={campaign?.creators.find(({ featured }) => featured)?.name} />
+        shopifyCheckout={shopifyTestEnabled()} depositPercent={shopifyTestDepositPercent()} recommendedBy={campaign?.creators.find(({ featured }) => featured)?.name} />
         : <>
           <h1>Your booking</h1>
           <p className="review-empty">{campaign && !campaign.bookable ? "Booking is currently unavailable through this campaign." : stale ? "Review your add-on packages and dates before continuing." : "Choose your accommodation, dates, and guest count to review your booking."}</p>

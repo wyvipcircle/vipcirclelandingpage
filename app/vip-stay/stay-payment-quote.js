@@ -19,9 +19,9 @@ export async function stayPaymentQuote(id, selection, { verifyQuote = false } = 
   if (selection.campaign !== undefined && !campaign?.bookable) return { error: "This campaign is unavailable. Return to its booking page to try again." };
   const options = tripOptions(property);
   const preview = propertyPreview(property);
-  const unit = [...options.units, ...(preview?.units ?? [])].find((item) => item.id === selection.unitId);
+  const unit = [...options.units, ...(options.wholeProperty ? [] : preview?.units ?? [])].find((item) => item.id === (options.wholeProperty ? "stay" : selection.unitId));
   const activities = await stayLifestyleActivities([...options.activities, ...(preview?.activities ?? [])]);
-  const query = { unit: selection.unitId, checkIn: selection.checkIn, checkOut: selection.checkOut, guests: String(selection.guests) };
+  const query = { unit: unit?.id, checkIn: selection.checkIn, checkOut: selection.checkOut, guests: String(selection.guests) };
   for (const [key, quantity] of Object.entries(selection.quantities ?? {})) {
     if (!quantity || !activities.some(({ id }) => id === key)) continue;
     query[key] = String(quantity);

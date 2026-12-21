@@ -42,7 +42,7 @@ export function activityPackages(activity) {
 
 export function bookedActivity(activity, choice) {
   const option = choice && activityPackages(activity).find(({ id }) => id === choice.packageId);
-  return option ? { ...activity, rate: option.rate, packageName: option.name, date: choice.date } : activity;
+  return option ? { ...activity, rate: option.rate, packageName: option.name, provider: option.provider || activity.provider, date: choice.date } : activity;
 }
 
 export function activityPrice(activity, quantity) {

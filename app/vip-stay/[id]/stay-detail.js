@@ -25,7 +25,7 @@ export async function StayDetail({ stay, query, campaign }) {
   const preview = propertyPreview(stay);
   const nightlyRate = startingStayRate(stay);
   const options = tripOptions(stay, trip);
-  const units = [...options.units, ...(preview?.units ?? [])].map((unit) => ({
+  const units = [...options.units, ...(options.wholeProperty ? [] : preview?.units ?? [])].map((unit) => ({
     ...unit, photo: unit.photo || photo,
   }));
   const activities = await stayLifestyleActivities([...options.activities, ...(preview?.activities ?? [])]);
@@ -48,7 +48,7 @@ export async function StayDetail({ stay, query, campaign }) {
       {campaign?.bookable && <ReferralVisit code={campaign.code} type="stay" />}
       <article className="direct-stay wide">
         <PropertyGallery photos={photos} name={name} />
-        <BookingForm key={id} id={id} today={baliToday()} units={units} activities={activities} initial={initial}
+        <BookingForm key={id} id={id} today={baliToday()} units={units} wholeProperty={options.wholeProperty} activities={activities} initial={initial}
           exchangeRates={exchangeRates} campaign={campaign?.code} bookable={campaign?.bookable} points={points} approximate={trip.approximate} location={place ? `${name}, ${place}` : null}>
           <div className="property-intro">
             <div>
@@ -60,7 +60,7 @@ export async function StayDetail({ stay, query, campaign }) {
               </p>}
               {!nightlyRate && stay.rateSource === "pms" && <p className="property-nightly-rate">Rate on request</p>}
             </div>
-            <a className="button button-primary" href="#accommodation">Plan your stay <StayIcon name="arrow" /></a>
+            <a className="button button-primary" href="#trip-cart">Plan your stay <StayIcon name="arrow" /></a>
           </div>
           {campaign && <>
             <RecommendedBy creator={campaign.creators.find(({ featured }) => featured)} poster={photos[0]?.src} />

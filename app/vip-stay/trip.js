@@ -1,4 +1,4 @@
-import { displayRate, startingStayRate, withActivityDisplayRate } from "./pricing";
+import { displayRate, isWholeVilla, startingStayRate, withActivityDisplayRate } from "./pricing";
 
 export const MAX_ADD_ON_QUANTITY = 20;
 
@@ -66,13 +66,14 @@ export function stayTrip(stay) {
 
 export function tripOptions(stay, trip = stayTrip(stay)) {
   const entries = (group) => trip[group].flatMap((item, index) => item?.name ? [{ ...item, id: `${group}-${index}` }] : []);
-  const units = entries("units").map((unit) => ({ ...unit, rate: displayRate(unit.rate) }));
+  const wholeProperty = isWholeVilla(stay);
+  const units = wholeProperty ? [] : entries("units").map((unit) => ({ ...unit, rate: displayRate(unit.rate) }));
   return {
     units: units.length && stay.rateSource !== "pms" ? units : [{
-      id: "stay", name: stay.type && stay.type !== "Villa" ? `${stay.type} stay`
-        : /villa|uluviu/i.test(stay.name) ? "Private villa" : "Entire property", note: stay.bedrooms ? `${stay.bedrooms} ${stay.bedrooms === "1" ? "bedroom" : "bedrooms"}` : "",
+      id: "stay", name: wholeProperty ? "Private villa" : `${stay.type} stay`, note: stay.bedrooms ? `${stay.bedrooms} ${stay.bedrooms === "1" ? "bedroom" : "bedrooms"}` : "",
       guests: stay.guests, rate: startingStayRate(stay), preview: stay.presentationOnly, presentationRate: stay.rateSource !== "pms" && !displayRate(stay.rate),
     }],
+    wholeProperty,
     activities: entries("activities").map(withActivityDisplayRate),
   };
 }

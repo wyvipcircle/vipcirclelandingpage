@@ -23,7 +23,7 @@ export async function stayLifestyleActivities(propertyActivities) {
       category: category.id, categoryName: category.name, name: category.name, photo: category.photo,
       preview: sample, rate: packages[0].rate,
       packages: packages.map(({ id, name, includes, rate, provider, image }) => ({
-        id, name: provider ? `${name} · ${provider}` : name, includes, rate, image,
+        id, name: provider ? `${name} · ${provider}` : name, provider, includes, rate, image,
       })),
     });
   }

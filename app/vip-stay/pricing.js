@@ -21,9 +21,13 @@ export function displayRate(rate) {
   return typeof rate === "string" && /\d/.test(rate) && !/on request|sample|example/i.test(rate) ? rate : "";
 }
 
+export function isWholeVilla(stay) {
+  return !stay.type || stay.type === "Villa" || /villa|uluviu/i.test(stay.name);
+}
+
 export function startingStayRate(stay) {
   if (stay.rateSource === "pms") return displayRate(stay.rate);
-  const configured = displayRate(stay.rate) || stay.trip?.units?.map((unit) => displayRate(unit?.rate)).find(Boolean);
+  const configured = displayRate(stay.rate) || (!isWholeVilla(stay) && stay.trip?.units?.map((unit) => displayRate(unit?.rate)).find(Boolean));
   return configured || presentationNightlyRates.get(stay.name.trim().toLowerCase()) || "";
 }
 

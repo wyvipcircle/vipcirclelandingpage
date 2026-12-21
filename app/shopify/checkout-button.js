@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { StayIcon } from "../stay-icon";
 
-export function ShopifyCheckoutButton({ endpoint, payload, available = true, note, onPending }) {
+export function ShopifyCheckoutButton({ endpoint, payload, available = true, note, onPending, label = "Continue to Shopify checkout" }) {
   const [opening, setOpening] = useState(false);
   const [error, setError] = useState("");
   const openingRef = useRef(false);
@@ -38,7 +38,7 @@ export function ShopifyCheckoutButton({ endpoint, payload, available = true, not
 
   return <>
     <button type="button" className="button button-primary review-send" disabled={!available || opening} onClick={open}>
-      {opening ? "Opening checkout…" : "Continue to Shopify checkout"} <StayIcon name="arrow" />
+      {opening ? "Opening checkout…" : label} <StayIcon name="arrow" />
     </button>
     <p className="review-payment-note">{note}</p>
     {error && <p className="review-payment-note" role="alert">{error}</p>}

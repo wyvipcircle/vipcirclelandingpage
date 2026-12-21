@@ -2,7 +2,9 @@ import { linePrice } from "../../../../vip-stay/pricing";
 import { driverExtra } from "../../../../vip-stay/stay-extras";
 import { MAX_ADD_ON_QUANTITY } from "../../../../vip-stay/trip";
 import { loadCheckoutSelection } from "../selection";
-import { prepareShopifyTestCheckout, shopifyTestEnabled } from "../../../../shopify/test-checkout";
+import { bookingGuest } from "../../../../vip-stay/booking-guest";
+import { depositPrice } from "../../../../shopify/deposit";
+import { prepareShopifyTestCheckout, shopifyTestDepositPercent, shopifyTestEnabled } from "../../../../shopify/test-checkout";
 
 export async function POST(request, { params }) {
   if (!shopifyTestEnabled()) return Response.json({ error: "Shopify test checkout is disabled." }, { status: 404 });
@@ -12,7 +14,8 @@ export async function POST(request, { params }) {
   }
 
   const selection = await request.json().catch(() => null);
-  if (!selection || typeof selection.packageId !== "string" || typeof selection.date !== "string"
+  const guest = bookingGuest(selection?.contact);
+  if (!guest || !selection || typeof selection.packageId !== "string" || typeof selection.date !== "string"
     || (selection.campaign !== undefined && typeof selection.campaign !== "string")
     || (selection.provider !== undefined && typeof selection.provider !== "string")
     || !Number.isInteger(selection.driverDays) || selection.driverDays < 0 || selection.driverDays > MAX_ADD_ON_QUANTITY) {
@@ -26,23 +29,15 @@ export async function POST(request, { params }) {
     return Response.json({ error: "This package is unavailable for Shopify test checkout." }, { status: 422 });
   }
 
-  const lineItems = [{
-    title: offer.name,
-    quantity: 1,
-    requiresShipping: false,
-    taxable: false,
-    originalUnitPriceWithCurrency: { currencyCode: "IDR", amount: String(price.cents / 100) },
-  }];
   const driverRate = linePrice(driverExtra.rate, 1);
-  if (selection.driverDays) {
-    lineItems.push({
-      title: driverExtra.name,
-      quantity: selection.driverDays,
-      requiresShipping: false,
-      taxable: false,
-      originalUnitPriceWithCurrency: { currencyCode: "IDR", amount: String(driverRate.cents / 100) },
-    });
+  const split = depositPrice(price.cents + driverRate.cents * selection.driverDays, shopifyTestDepositPercent());
+  if (!split || split.deposit !== selection.depositIdr || split.total !== selection.quoteIdr) {
+    return Response.json({ error: "Pricing changed. Refresh the booking summary." }, { status: 422 });
   }
+  const lineItems = [{
+    title: `VIPCIRCLE deposit · ${offer.name}`, quantity: 1, requiresShipping: false, taxable: false,
+    originalUnitPriceWithCurrency: { currencyCode: "IDR", amount: String(split.deposit) },
+  }];
 
   const experienceProvider = provider || category.name;
   const items = [{
@@ -63,15 +58,16 @@ export async function POST(request, { params }) {
     { key: "Experience date", value: date },
     { key: "Provider", value: experienceProvider },
     { key: "VIPCIRCLE package", value: String(offer.id) },
+    { key: "Balance payable to your providers (IDR)", value: String(split.balance) },
     ...(vendor ? [{ key: "Referral code", value: vendor.code }] : []),
     ...(selection.esimRequested === true ? [{ key: "eSIM", value: "Requested separately" }] : []),
   ];
 
   try {
-    const total = price.cents + driverRate.cents * selection.driverDays;
-    const checkoutUrl = await prepareShopifyTestCheckout("vip_prepare_shopify_test_checkout", {
-      experience_date: date, total_idr: total / 100, referral_code: vendor?.code ?? null, items,
-    }, lineItems, customAttributes, total);
+    const checkoutUrl = await prepareShopifyTestCheckout("vip_prepare_shopify_test_deposit_experience", {
+      experience_date: date, total_idr: split.total, deposit_idr: split.deposit, referral_code: vendor?.code ?? null,
+      vendor_key: vendor?.vendor_id ?? null, provider_name: provider ?? null, category_slug: slug, items, contact: guest,
+    }, lineItems, customAttributes, split.deposit * 100);
     return Response.json({ checkoutUrl });
   } catch (error) {
     console.error("VIPCIRCLE Shopify test checkout:", error.message);

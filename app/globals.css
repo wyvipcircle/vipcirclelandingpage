@@ -896,3 +896,16 @@ section[id] { scroll-margin-top: 20px; }
   margin-inline-start: auto; text-align: end; font-variant-numeric: tabular-nums; font-weight: 700;
   font-size: clamp(1.15rem, 2.35vw, 1.65rem); line-height: 1.18;
 }
+
+
+.booking-deposit {
+  margin-block: 14px;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff8e4;
+}
+.booking-deposit > div { gap: 10px; }
+.booking-deposit > div + div { border-top: 1px solid #e5d499; }
+.booking-deposit dd { white-space: nowrap; }
+#trip-cart { scroll-margin-top: 96px; }

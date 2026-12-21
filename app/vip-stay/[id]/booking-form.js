@@ -49,8 +49,8 @@ function CheckoutItems({ unit, activities, quantities, onRemove }) {
   </ul>;
 }
 
-export function BookingForm({ id, today, units, activities, initial, points, approximate, location, campaign, bookable = true, exchangeRates, children }) {
-  const [unitId, setUnitId] = useState(initial.unitId || (units.find((item) => item.id === "stay")?.id ?? (units.length === 1 ? units[0].id : "")));
+export function BookingForm({ id, today, units, wholeProperty, activities, initial, points, approximate, location, campaign, bookable = true, exchangeRates, children }) {
+  const [unitId, setUnitId] = useState(wholeProperty ? "stay" : initial.unitId || (units.find((item) => item.id === "stay")?.id ?? (units.length === 1 ? units[0].id : "")));
   const [quantities, setQuantities] = useState(initial.quantities);
   const [addOns, setAddOns] = useState(initial.addOns);
   const [choosing, setChoosing] = useState(null);
@@ -108,9 +108,8 @@ export function BookingForm({ id, today, units, activities, initial, points, app
     <div className="trip-planner-main">
       {children}
       <section className="trip-section" id="accommodation" aria-labelledby="accommodation-title">
-        <p className="eyebrow">Reservations</p>
-        <h2 id="accommodation-title">Choose your stay</h2>
-        <div className="trip-units" role="group" aria-label="Accommodation options">
+        <h2 id="accommodation-title">{wholeProperty ? "Your villa" : "Choose your stay"}</h2>
+        <div className="trip-units" role="group" aria-label={wholeProperty ? "Private villa" : "Accommodation options"}>
           {units.map((item) => <article className="trip-unit" data-selected={unitId === item.id || undefined} key={item.id}>
             {item.photo && <img src={item.photo} alt="" loading="lazy" />}
             <div className="trip-unit-copy">
@@ -120,10 +119,10 @@ export function BookingForm({ id, today, units, activities, initial, points, app
             </div>
             <div className="trip-unit-action">
               {item.rate && <p>{item.rate} <small>/ night</small></p>}
-              <button type="button" className="trip-select" aria-label={`Select ${item.name}`} aria-pressed={unitId === item.id}
+              {!wholeProperty && <button type="button" className="trip-select" aria-label={`Select ${item.name}`} aria-pressed={unitId === item.id}
                 onClick={() => setUnitId(unitId === item.id ? "" : item.id)}>
                 {unitId === item.id ? <><StayIcon name="check" /> Selected</> : "Select"}
-              </button>
+              </button>}
             </div>
           </article>)}
         </div>

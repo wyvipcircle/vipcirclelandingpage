@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { DepositSummary } from "../../../shopify/deposit-summary";
+import { depositPrice } from "../../../shopify/deposit";
 import { ShopifyCheckoutButton } from "../../../shopify/checkout-button";
 import { StayIcon } from "../../../stay-icon";
 import { activityPrice, bookedActivity } from "../../activity-packages";
@@ -15,7 +17,7 @@ import { simulateWebsiteBooking } from "../../website-booking";
 import { PaymentDialog } from "./payment-dialog";
 import { BookingAttribution, GuestDetails } from "./review-options";
 
-export function BookingReview({ id, name, place, photo, unit, activities, selection, creators, today, campaign, recommendedBy, exchangeRates, shopifyCheckout }) {
+export function BookingReview({ id, name, place, photo, unit, activities, selection, creators, today, campaign, recommendedBy, exchangeRates, shopifyCheckout, depositPercent }) {
   const [quantities, setQuantities] = useState(selection.quantities);
   const [addOns, setAddOns] = useState(selection.addOns);
   const [choosing, setChoosing] = useState(null);
@@ -51,6 +53,7 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
   const hasUnpricedItems = checkoutPrices.some((price) => !price);
   const amount = [...totals].map(([currency, cents]) => money({ currency, cents })).join(" + ");
   const checkoutAvailable = !pending && !hasUnpricedItems && totals.size === 1 && totals.has("IDR");
+  const deposit = depositPrice(totals.get("IDR"), depositPercent);
   const paymentSelection = { ...selection, quantities, addOns, campaign, quoteIdr: totals.get("IDR") / 100 };
   const editHref = stayBookingHref(id, { ...selection, quantities, addOns }, false, campaign);
 
@@ -79,7 +82,7 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
   function shopifyPayload() {
     if (!formRef.current.reportValidity()) return null;
     const form = new FormData(formRef.current);
-    return { selection: paymentSelection, contact: readGuest(form), voucher: (form.get("voucher") || "").trim() };
+    return { selection: paymentSelection, contact: readGuest(form), depositIdr: deposit?.deposit, voucher: (form.get("voucher") || "").trim() };
   }
 
   async function submit(event) {
@@ -233,6 +236,7 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
           <strong>{totals.size && hasUnpricedItems ? "Estimated subtotal" : "Estimated total"}</strong>
           <div>{totals.size ? [...totals].map(([currency, cents]) => <p key={currency}>{money({ currency, cents })}</p>) : <p>On request</p>}</div>
         </div>
+        {shopifyCheckout && deposit && <DepositSummary cents={totals.get("IDR")} percent={depositPercent} partnerLabel={selected.length ? "your providers" : name} />}
         {converted && <p className="review-payment-note">IDR estimate using ECB reference rates.</p>}
         {hasUnpricedItems && <p className="review-payment-note">Pricing is unavailable for some selections. Edit your trip to continue to payment.</p>}
         {(presentationOptions || presentationRates) && <p className="review-payment-note">Presentation pricing.</p>}
@@ -240,7 +244,7 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
           {shopifyCheckout
             ? <ShopifyCheckoutButton endpoint={`/vip-stay/${encodeURIComponent(id)}/review/shopify`}
               payload={shopifyPayload} onPending={setPending}
-              available={checkoutAvailable && totals.get("IDR") > 0}
+              available={checkoutAvailable && Boolean(deposit)} label="Pay deposit with Shopify"
               note="Test payment · no real charge. Your selected dates are for testing and do not reserve availability." />
             : <PaymentDialog property={name} amount={amount}
               beforeOpen={() => formRef.current.reportValidity()} available={checkoutAvailable} stay={{
