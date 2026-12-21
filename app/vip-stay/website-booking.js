@@ -4,6 +4,7 @@ import { campaignVisit, loadVendorCampaign, stayCampaignForProperty } from "../r
 import { getContent } from "../cms/store";
 import { baliToday, tokenPattern } from "../r/stay-data";
 import { loadLifestyleCategory } from "../vip-lifestyle/category-data";
+import { bookingRpc } from "./booking-rpc";
 import { activityPrice, bookedActivity } from "./activity-packages";
 import { activityDateInTrip, activityQuantityLimit, bookingDate, bookingSelection, validBookingDate } from "./booking-selection";
 import { stayExchangeRates } from "./exchange-rates";
@@ -27,18 +28,10 @@ function validatedGuest(contact, method, token) {
 }
 
 async function recordBooking(details, rpc = "vip_record_website_booking") {
-  const base = process.env.VIP_BOOKINGS_SUPABASE_URL;
-  const key = process.env.VIP_BOOKINGS_SUPABASE_SECRET_KEY;
-  if (!base || !key) return { error: "Booking simulations are currently unavailable." };
-
-  const headers = { apikey: key, "Content-Type": "application/json" };
-  if (!key.startsWith("sb_secret_")) headers.Authorization = "Bearer " + key;
-  const response = await fetch(new URL(`/rest/v1/rpc/${rpc}`, base), {
-    method: "POST", headers, signal: AbortSignal.timeout(8000), cache: "no-store",
-    body: JSON.stringify(details),
-  });
-  if (!response.ok) return { error: saveError };
-  const reference = await response.json();
+  if (!process.env.VIP_BOOKINGS_SUPABASE_URL || !process.env.VIP_BOOKINGS_SUPABASE_SECRET_KEY) {
+    return { error: "Booking simulations are currently unavailable." };
+  }
+  const reference = await bookingRpc(rpc, details);
   return typeof reference === "string" ? { reference } : { error: saveError };
 }
 

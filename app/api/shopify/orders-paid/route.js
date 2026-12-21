@@ -1,0 +1,52 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { bookingRpc } from "../../../vip-stay/booking-rpc";
+import { checkoutAttribute, shopifyTestShop, testOrderTag } from "../../../vip-lifestyle/[category]/checkout/shopify-test";
+
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function POST(request) {
+  const secret = process.env.SHOPIFY_CLIENT_SECRET;
+  if (!secret) return new Response(null, { status: 503 });
+
+  const raw = Buffer.from(await request.arrayBuffer());
+  const received = Buffer.from(request.headers.get("x-shopify-hmac-sha256") ?? "", "base64");
+  const expected = createHmac("sha256", secret).update(raw).digest();
+  if (received.length !== expected.length || !timingSafeEqual(received, expected)) {
+    return new Response(null, { status: 401 });
+  }
+  if (request.headers.get("x-shopify-shop-domain") !== shopifyTestShop ||
+      request.headers.get("x-shopify-topic") !== "orders/paid") return new Response(null, { status: 204 });
+
+  let order;
+  try {
+    order = JSON.parse(raw);
+  } catch {
+    return new Response(null, { status: 400 });
+  }
+
+  const tags = typeof order?.tags === "string" ? order.tags.split(",").map((tag) => tag.trim()) : [];
+  if (order?.test !== true || order.financial_status !== "paid" || order.cancelled_at || !tags.includes(testOrderTag)) {
+    return new Response(null, { status: 204 });
+  }
+  const attributes = Array.isArray(order.note_attributes) ? order.note_attributes : [];
+  const checkoutId = attributes.find((attribute) => attribute?.name === checkoutAttribute)?.value;
+  if (!checkoutId) return new Response(null, { status: 204 });
+
+  const orderId = order.admin_graphql_api_id;
+  const amount = Number(order.current_total_price);
+  if (!uuid.test(checkoutId) || !/^gid:\/\/shopify\/Order\/[0-9]+$/.test(orderId)
+      || order.currency !== "IDR" || !Number.isSafeInteger(amount) || amount <= 0
+      || !Number.isFinite(Date.parse(order.updated_at))) {
+    return new Response(null, { status: 422 });
+  }
+
+  try {
+    await bookingRpc("vip_record_shopify_test_payment", {
+      checkout_id: checkoutId, order_id: orderId, amount_idr: amount, paid_at: order.updated_at,
+    }, 3500);
+    return new Response(null, { status: 204 });
+  } catch (error) {
+    console.error("VIPCIRCLE Shopify test payment:", error.message);
+    return new Response(null, { status: 503 });
+  }
+}

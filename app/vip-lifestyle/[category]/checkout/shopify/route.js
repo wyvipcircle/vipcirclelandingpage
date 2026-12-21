@@ -1,8 +1,9 @@
+import { bookingRpc } from "../../../../vip-stay/booking-rpc";
 import { linePrice } from "../../../../vip-stay/pricing";
 import { driverExtra } from "../../../../vip-stay/stay-extras";
 import { MAX_ADD_ON_QUANTITY } from "../../../../vip-stay/trip";
 import { loadCheckoutSelection } from "../selection";
-import { createShopifyTestCheckout, shopifyTestEnabled } from "../shopify-test";
+import { checkoutAttribute, createShopifyTestCheckout, ensurePaidWebhook, shopifyTestEnabled } from "../shopify-test";
 
 export async function POST(request, { params }) {
   if (!shopifyTestEnabled()) return Response.json({ error: "Shopify test checkout is disabled." }, { status: 404 });
@@ -43,17 +44,38 @@ export async function POST(request, { params }) {
     });
   }
 
+  const experienceProvider = provider || category.name;
+  const items = [{
+    name: offer.name, provider: experienceProvider, category: vendor?.categoryName || category.name,
+    packageId: String(offer.id), date, quantity: 1, amountIdr: price.cents / 100,
+  }];
+  if (selection.driverDays) {
+    items.push({
+      name: driverExtra.name, category: "Trip extras", date, quantity: selection.driverDays,
+      amountIdr: driverRate.cents * selection.driverDays / 100,
+    });
+  }
+  if (selection.esimRequested === true) {
+    items.push({ name: "Bali Travel eSIM", category: "Trip extras", date, quantity: 1, packageName: "On request" });
+  }
+
   const customAttributes = [
     { key: "Experience date", value: date },
-    { key: "Provider", value: provider || category.name },
+    { key: "Provider", value: experienceProvider },
     { key: "VIPCIRCLE package", value: String(offer.id) },
     ...(vendor ? [{ key: "Referral code", value: vendor.code }] : []),
     ...(selection.esimRequested === true ? [{ key: "eSIM", value: "Requested separately" }] : []),
   ];
 
   try {
-    const checkoutUrl = await createShopifyTestCheckout(lineItems, customAttributes,
-      price.cents + driverRate.cents * selection.driverDays);
+    await ensurePaidWebhook();
+    const total = price.cents + driverRate.cents * selection.driverDays;
+    const checkoutId = await bookingRpc("vip_prepare_shopify_test_checkout", {
+      experience_date: date, total_idr: total / 100, referral_code: vendor?.code ?? null, items,
+    });
+    if (typeof checkoutId !== "string") throw new Error("VIPCIRCLE checkout could not be saved.");
+    customAttributes.push({ key: checkoutAttribute, value: checkoutId });
+    const checkoutUrl = await createShopifyTestCheckout(lineItems, customAttributes, total);
     return Response.json({ checkoutUrl });
   } catch (error) {
     console.error("VIPCIRCLE Shopify test checkout:", error.message);

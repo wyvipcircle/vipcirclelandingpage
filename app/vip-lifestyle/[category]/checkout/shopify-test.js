@@ -1,7 +1,12 @@
-const shop = "vipcircle-test.myshopify.com";
-const adminOrigin = `https://${shop}`;
+export const shopifyTestShop = "vipcircle-test.myshopify.com";
+const adminOrigin = `https://${shopifyTestShop}`;
 const apiVersion = "2026-10";
 let access;
+let paidWebhook;
+
+export const checkoutAttribute = "VIPCIRCLE checkout ID";
+export const testOrderTag = "vipcircle-checkout-test";
+const webhookUrl = "https://vipcircle.ai/api/shopify/orders-paid";
 
 export function shopifyTestEnabled() {
   return process.env.SHOPIFY_TEST_CHECKOUT_ENABLED === "true"
@@ -25,43 +30,77 @@ async function accessToken() {
   if (!response.ok) throw new Error(`Shopify authorization failed (${response.status}).`);
 
   const { access_token: token, scope, expires_in: seconds } = await response.json();
-  if (!token || !scope?.split(",").includes("write_draft_orders")) {
-    throw new Error("Shopify app needs the write_draft_orders scope.");
+  const scopes = scope?.split(",").map((value) => value.trim());
+  if (!token || !scopes?.includes("write_draft_orders") || !scopes.includes("read_orders")) {
+    throw new Error("Shopify app needs write_draft_orders and read_orders.");
   }
   access = { token, expiry: Date.now() + (seconds - 60) * 1000 };
   return token;
 }
 
-export async function createShopifyTestCheckout(lineItems, customAttributes, total) {
+async function shopifyAdmin(query, variables) {
   const response = await fetch(`${adminOrigin}/admin/api/${apiVersion}/graphql.json`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Shopify-Access-Token": await accessToken() },
-    body: JSON.stringify({
-      query: `mutation CreateVipCircleCheckout($input: DraftOrderInput!) {
-        draftOrderCreate(input: $input) {
-          draftOrder {
-            invoiceUrl
-            totalPriceSet { presentmentMoney { amount currencyCode } }
-          }
-          userErrors { field }
-        }
-      }`,
-      variables: { input: {
-        tags: ["VIPCIRCLE", "vipcircle-checkout-test"],
-        presentmentCurrencyCode: "IDR",
-        allowDiscountCodesInCheckout: false,
-        lineItems,
-        customAttributes,
-      } },
-    }),
+    body: JSON.stringify({ query, variables }),
     redirect: "error",
     cache: "no-store",
     signal: AbortSignal.timeout(12000),
   });
   if (response.status === 401) access = undefined;
-  if (!response.ok) throw new Error(`Shopify draft order failed (${response.status}).`);
+  if (!response.ok) throw new Error(`Shopify API request failed (${response.status}).`);
 
-  const { data } = await response.json();
+  const { data, errors } = await response.json();
+  if (!data || errors?.length) throw new Error("Shopify rejected the API request.");
+  return data;
+}
+
+async function subscribeToPaidOrders() {
+  const { webhookSubscriptions } = await shopifyAdmin(`query PaidWebhook {
+    webhookSubscriptions(first: 100, topics: [ORDERS_PAID]) { nodes { uri } }
+  }`);
+  if (webhookSubscriptions.nodes.some(({ uri }) => uri === webhookUrl)) return;
+
+  const { webhookSubscriptionCreate } = await shopifyAdmin(`mutation RegisterPaidWebhook($input: WebhookSubscriptionInput!) {
+    webhookSubscriptionCreate(topic: ORDERS_PAID, webhookSubscription: $input) {
+      webhookSubscription { id }
+      userErrors { field }
+    }
+  }`, { input: {
+    uri: webhookUrl,
+    format: "JSON",
+    includeFields: ["admin_graphql_api_id", "test", "financial_status", "cancelled_at", "currency",
+      "current_total_price", "note_attributes", "tags", "updated_at"],
+  } });
+  if (!webhookSubscriptionCreate?.webhookSubscription?.id) {
+    throw new Error("Shopify could not subscribe to paid orders.");
+  }
+}
+
+export function ensurePaidWebhook() {
+  paidWebhook ??= subscribeToPaidOrders().catch((error) => {
+    paidWebhook = undefined;
+    throw error;
+  });
+  return paidWebhook;
+}
+
+export async function createShopifyTestCheckout(lineItems, customAttributes, total) {
+  const data = await shopifyAdmin(`mutation CreateVipCircleCheckout($input: DraftOrderInput!) {
+    draftOrderCreate(input: $input) {
+      draftOrder {
+        invoiceUrl
+        totalPriceSet { presentmentMoney { amount currencyCode } }
+      }
+      userErrors { field }
+    }
+  }`, { input: {
+    tags: ["VIPCIRCLE", testOrderTag],
+    presentmentCurrencyCode: "IDR",
+    allowDiscountCodesInCheckout: false,
+    lineItems,
+    customAttributes,
+  } });
   const result = data?.draftOrderCreate;
   const draft = result?.draftOrder;
   if (!draft?.invoiceUrl || result.userErrors?.length) throw new Error("Shopify rejected the draft order.");
