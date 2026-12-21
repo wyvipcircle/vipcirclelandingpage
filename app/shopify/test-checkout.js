@@ -1,3 +1,7 @@
+import "server-only";
+
+import { bookingRpc } from "../vip-stay/booking-rpc";
+
 export const shopifyTestShop = "vipcircle-test.myshopify.com";
 const adminOrigin = `https://${shopifyTestShop}`;
 const apiVersion = "2026-10";
@@ -124,4 +128,11 @@ export async function createShopifyTestCheckout(lineItems, customAttributes, tot
   const url = new URL(draft.invoiceUrl);
   if (url.origin !== adminOrigin || url.username || url.password) throw new Error("Unexpected Shopify checkout URL.");
   return url.href;
+}
+
+export async function prepareShopifyTestCheckout(rpc, booking, lineItems, attributes, total) {
+  await ensurePaidWebhook();
+  const checkoutId = await bookingRpc(rpc, booking);
+  if (typeof checkoutId !== "string") throw new Error("VIPCIRCLE checkout could not be saved.");
+  return createShopifyTestCheckout(lineItems, [...attributes, { key: checkoutAttribute, value: checkoutId }], total);
 }

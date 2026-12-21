@@ -1,12 +1,12 @@
-import { bookingRpc } from "../../../../vip-stay/booking-rpc";
 import { linePrice } from "../../../../vip-stay/pricing";
 import { driverExtra } from "../../../../vip-stay/stay-extras";
 import { MAX_ADD_ON_QUANTITY } from "../../../../vip-stay/trip";
 import { loadCheckoutSelection } from "../selection";
-import { checkoutAttribute, createShopifyTestCheckout, ensurePaidWebhook, shopifyTestEnabled } from "../shopify-test";
+import { prepareShopifyTestCheckout, shopifyTestEnabled } from "../../../../shopify/test-checkout";
 
 export async function POST(request, { params }) {
   if (!shopifyTestEnabled()) return Response.json({ error: "Shopify test checkout is disabled." }, { status: 404 });
+  if (request.headers.get("sec-fetch-site") === "cross-site") return new Response(null, { status: 403 });
   if (!request.headers.get("content-type")?.startsWith("application/json")) {
     return Response.json({ error: "Expected a JSON checkout request." }, { status: 415 });
   }
@@ -68,14 +68,10 @@ export async function POST(request, { params }) {
   ];
 
   try {
-    await ensurePaidWebhook();
     const total = price.cents + driverRate.cents * selection.driverDays;
-    const checkoutId = await bookingRpc("vip_prepare_shopify_test_checkout", {
+    const checkoutUrl = await prepareShopifyTestCheckout("vip_prepare_shopify_test_checkout", {
       experience_date: date, total_idr: total / 100, referral_code: vendor?.code ?? null, items,
-    });
-    if (typeof checkoutId !== "string") throw new Error("VIPCIRCLE checkout could not be saved.");
-    customAttributes.push({ key: checkoutAttribute, value: checkoutId });
-    const checkoutUrl = await createShopifyTestCheckout(lineItems, customAttributes, total);
+    }, lineItems, customAttributes, total);
     return Response.json({ checkoutUrl });
   } catch (error) {
     console.error("VIPCIRCLE Shopify test checkout:", error.message);

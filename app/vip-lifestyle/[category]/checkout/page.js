@@ -8,7 +8,7 @@ import { bookingDate, bookingDateFormat } from "../../../vip-stay/booking-select
 import { displayRate } from "../../../vip-stay/pricing";
 import { PackageInclusions } from "../../package-inclusions";
 import { loadCheckoutSelection } from "./selection";
-import { shopifyTestEnabled } from "./shopify-test";
+import { shopifyTestEnabled } from "../../../shopify/test-checkout";
 import { LifestyleCheckout } from "./checkout-contact";
 import "../../../vip-stay/[id]/property.css";
 import "../../../vip-stay/[id]/review/review.css";

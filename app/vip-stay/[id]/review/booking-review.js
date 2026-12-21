@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { ShopifyCheckoutButton } from "../../../shopify/checkout-button";
 import { StayIcon } from "../../../stay-icon";
 import { activityPrice, bookedActivity } from "../../activity-packages";
 import { ActivityDialog } from "../activity-dialog";
@@ -14,7 +15,7 @@ import { simulateWebsiteBooking } from "../../website-booking";
 import { PaymentDialog } from "./payment-dialog";
 import { BookingAttribution, GuestDetails } from "./review-options";
 
-export function BookingReview({ id, name, place, photo, unit, activities, selection, creators, today, campaign, recommendedBy, exchangeRates }) {
+export function BookingReview({ id, name, place, photo, unit, activities, selection, creators, today, campaign, recommendedBy, exchangeRates, shopifyCheckout }) {
   const [quantities, setQuantities] = useState(selection.quantities);
   const [addOns, setAddOns] = useState(selection.addOns);
   const [choosing, setChoosing] = useState(null);
@@ -49,6 +50,8 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
   const totals = priceTotals(checkoutPrices);
   const hasUnpricedItems = checkoutPrices.some((price) => !price);
   const amount = [...totals].map(([currency, cents]) => money({ currency, cents })).join(" + ");
+  const checkoutAvailable = !pending && !hasUnpricedItems && totals.size === 1 && totals.has("IDR");
+  const paymentSelection = { ...selection, quantities, addOns, campaign, quoteIdr: totals.get("IDR") / 100 };
   const editHref = stayBookingHref(id, { ...selection, quantities, addOns }, false, campaign);
 
   function adjust(key, change, choices = addOns) {
@@ -69,9 +72,19 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
     adjust(esimExtra.id, 1, choices);
   }
 
+  function readGuest(form = new FormData(formRef.current)) {
+    return Object.fromEntries(["firstName", "lastName", "email", "phone"].map((key) => [key, form.get(key).trim()]));
+  }
+
+  function shopifyPayload() {
+    if (!formRef.current.reportValidity()) return null;
+    const form = new FormData(formRef.current);
+    return { selection: paymentSelection, contact: readGuest(form), voucher: (form.get("voucher") || "").trim() };
+  }
+
   async function submit(event) {
     event.preventDefault();
-    if (presentationOptions || busy.current || result?.success) return;
+    if (presentationOptions || pending || busy.current || result?.success) return;
     const form = new FormData(event.currentTarget);
     for (const key of ["checkIn", "checkOut", "guests"]) form.set(key, selection[key]);
     form.set("unit", unit.id);
@@ -224,22 +237,22 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
         {hasUnpricedItems && <p className="review-payment-note">Pricing is unavailable for some selections. Edit your trip to continue to payment.</p>}
         {(presentationOptions || presentationRates) && <p className="review-payment-note">Presentation pricing.</p>}
         {!result?.success && <>
-          <PaymentDialog property={name} amount={amount}
-            beforeOpen={() => formRef.current.reportValidity()}
-            available={!pending && !hasUnpricedItems && totals.size === 1 && totals.has("IDR")}
-            stay={{
-              details: { checkIn: bookingDateFormat.format(bookingDate(selection.checkIn)), checkOut: bookingDateFormat.format(bookingDate(selection.checkOut)) },
-              selection: { ...selection, quantities, addOns },
-              readGuest: () => {
-                const form = new FormData(formRef.current);
-                return Object.fromEntries(["firstName", "lastName", "email", "phone"].map((key) => [key, form.get(key).trim()]));
-              },
-              save: (guest, method, token) => simulateWebsiteBooking(id, { ...selection, quantities, addOns, campaign, quoteIdr: totals.get("IDR") / 100 }, guest, method, token),
-            }} />
+          {shopifyCheckout
+            ? <ShopifyCheckoutButton endpoint={`/vip-stay/${encodeURIComponent(id)}/review/shopify`}
+              payload={shopifyPayload} onPending={setPending}
+              available={checkoutAvailable && totals.get("IDR") > 0}
+              note="Test payment · no real charge. Your selected dates are for testing and do not reserve availability." />
+            : <PaymentDialog property={name} amount={amount}
+              beforeOpen={() => formRef.current.reportValidity()} available={checkoutAvailable} stay={{
+                details: { checkIn: bookingDateFormat.format(bookingDate(selection.checkIn)), checkOut: bookingDateFormat.format(bookingDate(selection.checkOut)) },
+                selection: { ...selection, quantities, addOns },
+                readGuest,
+                save: (guest, method, token) => simulateWebsiteBooking(id, paymentSelection, guest, method, token),
+              }} />}
           {[...totals.keys()].some((currency) => currency !== "IDR") && <p className="review-payment-note">The IDR estimate is unavailable. Please try again later.</p>}
           {result?.error && <p className="form-error" role="alert">{result.error}</p>}
           {!presentationOptions && <button type="submit" className="review-request" disabled={pending}>
-            {pending ? "Sending…" : "Request booking by email"} <StayIcon name="arrow" />
+            {pending && busy.current ? "Sending…" : "Request booking by email"} <StayIcon name="arrow" />
           </button>}
         </>}
       </aside>

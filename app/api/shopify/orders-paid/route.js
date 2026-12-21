@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { bookingRpc } from "../../../vip-stay/booking-rpc";
-import { checkoutAttribute, shopifyTestShop, testOrderTag } from "../../../vip-lifestyle/[category]/checkout/shopify-test";
+import { checkoutAttribute, shopifyTestShop, testOrderTag } from "../../../shopify/test-checkout";
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
