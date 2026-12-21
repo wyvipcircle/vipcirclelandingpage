@@ -7,12 +7,12 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function deliverBookingEmail(reference) {
   const url = process.env.VIP_BOOKINGS_SUPABASE_URL;
-  const token = process.env.VIP_BOOKING_NOTIFICATION_TOKEN;
-  if (!url || !token) return;
+  const key = process.env.VIP_BOOKINGS_SUPABASE_SECRET_KEY;
+  if (!url || !key) return;
   try {
-    const response = await fetch(new URL("/functions/v1/vip-booking-notifications", url), {
-      method: "POST", headers: { "Content-Type": "application/json", "X-VIP-Notification-Token": token },
-      body: JSON.stringify({ reference }), cache: "no-store", signal: AbortSignal.timeout(25000),
+    const response = await fetch(new URL("/functions/v1/vip-application-email", url), {
+      method: "POST", headers: { "Content-Type": "application/json", apikey: key },
+      body: JSON.stringify({ bookingReference: reference }), cache: "no-store", signal: AbortSignal.timeout(25000),
     });
     if (!response.ok) console.error("VIPCIRCLE booking notifications unavailable:", response.status);
   } catch {
