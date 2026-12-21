@@ -4,6 +4,12 @@ const apiVersion = "2026-10";
 let access;
 let paidWebhook;
 
+function shopifyUserErrors(errors) {
+  return errors?.map(({ field, message }) =>
+    [field?.join("."), message?.replace(/[\r\n]/g, " ").slice(0, 300)].filter(Boolean).join(": ")
+  ).filter(Boolean).join("; ");
+}
+
 export const checkoutAttribute = "VIPCIRCLE checkout ID";
 export const testOrderTag = "vipcircle-checkout-test";
 const webhookUrl = "https://vipcircle.ai/api/shopify/orders-paid";
@@ -64,7 +70,7 @@ async function subscribeToPaidOrders() {
   const { webhookSubscriptionCreate } = await shopifyAdmin(`mutation RegisterPaidWebhook($input: WebhookSubscriptionInput!) {
     webhookSubscriptionCreate(topic: ORDERS_PAID, webhookSubscription: $input) {
       webhookSubscription { id }
-      userErrors { field }
+      userErrors { field message }
     }
   }`, { input: {
     uri: webhookUrl,
@@ -73,7 +79,8 @@ async function subscribeToPaidOrders() {
       "current_total_price", "note_attributes", "tags", "updated_at"],
   } });
   if (!webhookSubscriptionCreate?.webhookSubscription?.id) {
-    throw new Error("Shopify could not subscribe to paid orders.");
+    const details = shopifyUserErrors(webhookSubscriptionCreate?.userErrors);
+    throw new Error(details ? `Shopify could not subscribe to paid orders: ${details}` : "Shopify did not return a paid-orders webhook ID.");
   }
 }
 
@@ -92,7 +99,7 @@ export async function createShopifyTestCheckout(lineItems, customAttributes, tot
         invoiceUrl
         totalPriceSet { presentmentMoney { amount currencyCode } }
       }
-      userErrors { field }
+      userErrors { field message }
     }
   }`, { input: {
     tags: ["VIPCIRCLE", testOrderTag],
@@ -102,8 +109,13 @@ export async function createShopifyTestCheckout(lineItems, customAttributes, tot
     customAttributes,
   } });
   const result = data?.draftOrderCreate;
+  if (result?.userErrors?.length) {
+    const details = shopifyUserErrors(result.userErrors);
+    throw new Error(details ? `Shopify rejected the draft order: ${details}` : "Shopify rejected the draft order.");
+  }
+
   const draft = result?.draftOrder;
-  if (!draft?.invoiceUrl || result.userErrors?.length) throw new Error("Shopify rejected the draft order.");
+  if (!draft?.invoiceUrl) throw new Error("Shopify did not return a draft order checkout URL.");
 
   const amount = draft.totalPriceSet?.presentmentMoney;
   if (amount?.currencyCode !== "IDR" || Math.round(Number(amount.amount) * 100) !== total) {
