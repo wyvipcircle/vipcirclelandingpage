@@ -10,9 +10,11 @@ import { MAX_ADD_ON_QUANTITY } from "../../../vip-stay/trip";
 import { simulateLifestyleBooking } from "../../../vip-stay/website-booking";
 
 export function LifestyleCheckout({ name, price, rate, category, selection, displayDate, provider, providerUrl,
-  canSimulate, samplePricing, conciergeEmail, children }) {
+  canSimulate, shopifyCheckout, samplePricing, conciergeEmail, children }) {
   const [driverDays, setDriverDays] = useState(0);
   const [esimRequested, setEsimRequested] = useState(false);
+  const [openingShopify, setOpeningShopify] = useState(false);
+  const [shopifyError, setShopifyError] = useState("");
   const driverPrice = linePrice(driverExtra.rate, driverDays);
   const total = canSimulate && !providerUrl ? { ...price, cents: price.cents + driverPrice.cents } : price;
   const canBookHere = canSimulate && !providerUrl;
@@ -23,6 +25,28 @@ export function LifestyleCheckout({ name, price, rate, category, selection, disp
     ...(esimRequested ? ["Bali Travel eSIM: Please confirm the available plans and prices."] : []),
   ].join("\n");
   const extrasLink = `mailto:${encodeURIComponent(conciergeEmail).replace("%40", "@")}?subject=${encodeURIComponent("VIP Lifestyle trip extras")}&body=${encodeURIComponent(conciergeBody)}`;
+
+  async function openShopifyCheckout() {
+    setOpeningShopify(true);
+    setShopifyError("");
+    try {
+      const response = await fetch(`/vip-lifestyle/${encodeURIComponent(category)}/checkout/shopify`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...selection, driverDays, esimRequested }),
+      });
+      const { checkoutUrl, error } = await response.json();
+      if (!response.ok || !checkoutUrl) {
+        setShopifyError(error || "Couldn't open Shopify checkout. Try again.");
+        setOpeningShopify(false);
+        return;
+      }
+      window.location.assign(checkoutUrl);
+    } catch {
+      setShopifyError("Couldn't open Shopify checkout. Try again.");
+      setOpeningShopify(false);
+    }
+  }
 
   return <div className="review-layout">
     <div className="review-details">
@@ -64,7 +88,7 @@ export function LifestyleCheckout({ name, price, rate, category, selection, disp
           </article>
         </div>
       </section>
-      {canBookHere && <form id="lifestyle-guest-details" className="review-section" onSubmit={(event) => event.preventDefault()}>
+      {canBookHere && !shopifyCheckout && <form id="lifestyle-guest-details" className="review-section" onSubmit={(event) => event.preventDefault()}>
         <h2>Guest details</h2>
         <GuestDetails />
       </form>}
@@ -84,7 +108,13 @@ export function LifestyleCheckout({ name, price, rate, category, selection, disp
       </ul>
       {total && <div className="booking-summary-total"><span>{canBookHere ? "Total" : "Experience total"}</span><strong>{money(total)}</strong></div>}
       {samplePricing && <p className="review-payment-note">Presentation pricing.</p>}
-      {canBookHere ? <>
+      {canBookHere && shopifyCheckout ? <>
+        <button type="button" className="button button-primary review-send" disabled={openingShopify} onClick={openShopifyCheckout}>
+          {openingShopify ? "Opening checkout…" : "Continue to Shopify checkout"} <StayIcon name="arrow" />
+        </button>
+        <p className="review-payment-note">Test payment · no real charge. Enter guest and payment details in Shopify.</p>
+        {shopifyError && <p className="review-payment-note" role="alert">{shopifyError}</p>}
+      </> : canBookHere ? <>
         <PaymentDialog property={name} amount={money(total)} available
           beforeOpen={() => document.getElementById("lifestyle-guest-details").reportValidity()} stay={{
             details: { experienceDate: displayDate, provider }, selection: experience,

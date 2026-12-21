@@ -1,16 +1,14 @@
-import { loadVendorCampaign, referralPath } from "../../../r/campaign-data";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getContent } from "../../../cms/store";
 import { Header } from "../../../interactions";
-import { baliToday } from "../../../r/stay-data";
 import { PublicPage } from "../../../site";
 import { StayIcon } from "../../../stay-icon";
-import { bookingDate, bookingDateFormat, validBookingDate } from "../../../vip-stay/booking-selection";
-import { displayRate, linePrice } from "../../../vip-stay/pricing";
-import { loadLifestyleCategory } from "../../category-data";
-import { lifestyleCategoryHref } from "../../categories";
+import { bookingDate, bookingDateFormat } from "../../../vip-stay/booking-selection";
+import { displayRate } from "../../../vip-stay/pricing";
 import { PackageInclusions } from "../../package-inclusions";
+import { loadCheckoutSelection } from "./selection";
+import { shopifyTestEnabled } from "./shopify-test";
 import { LifestyleCheckout } from "./checkout-contact";
 import "../../../vip-stay/[id]/property.css";
 import "../../../vip-stay/[id]/review/review.css";
@@ -19,18 +17,9 @@ export const metadata = { title: "Checkout | VIP Lifestyle", robots: { index: fa
 
 export default async function LifestyleCheckoutPage({ params, searchParams }) {
   const [{ category: slug }, query] = await Promise.all([params, searchParams]);
-  const vendor = query.campaign === undefined ? null : await loadVendorCampaign(query.campaign);
-  if (query.campaign !== undefined && (!vendor || vendor.slug !== slug)) notFound();
-  const listing = vendor ? { category: { name: vendor.name }, packages: vendor.packages, providers: [vendor.name] }
-    : await loadLifestyleCategory(slug);
-  if (!listing) notFound();
-  const { category, packages, providers, sample } = listing;
-  const offer = packages.find(({ id }) => id === query.package);
-  const date = validBookingDate(query.date) && query.date >= baliToday() ? query.date : "";
-  const provider = sample ? providers.find((name) => name === query.provider) : offer?.provider;
-  const valid = (!vendor || vendor.bookable) && offer && date && (!sample || !providers.length || provider);
-  const back = `${vendor ? referralPath(vendor.code) : lifestyleCategoryHref(slug)}#lifestyle-packages`;
-  const price = linePrice(offer?.rate, 1);
+  const checkout = await loadCheckoutSelection(slug, query);
+  if (!checkout) notFound();
+  const { vendor, category, offer, date, provider, valid, back, price } = checkout;
   const { email: conciergeEmail } = await getContent("footer");
   const providerUrl = offer?.url;
   const displayDate = date ? bookingDateFormat.format(bookingDate(date)) : "";
@@ -45,7 +34,7 @@ export default async function LifestyleCheckoutPage({ params, searchParams }) {
       {valid ? <LifestyleCheckout name={offer.name} price={price} rate={displayRate(offer.rate)} category={slug}
         selection={{ packageId: offer.id, date, provider: provider || "", campaign: vendor?.code }}
         displayDate={displayDate} provider={provider || category.name} providerUrl={providerUrl} canSimulate={canSimulate}
-        samplePricing={vendor?.samplePricing} conciergeEmail={conciergeEmail}>
+        shopifyCheckout={shopifyTestEnabled() && price?.cents > 0} samplePricing={vendor?.samplePricing} conciergeEmail={conciergeEmail}>
         <section className="review-section">
           <h2>Experience details</h2>
           <div className="review-property">
