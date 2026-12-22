@@ -25,7 +25,7 @@ export async function generateMetadata({ params }) {
 
 function CreatorCard({ creator, poster }) {
   const photo = httpsUrl(creator.photo_url);
-  const video = httpsUrl(creator.video_url);
+  const video = creator.featured ? httpsUrl(creator.video_url) : null;
   return <article className="stay-creator">
     {video && <StayVideoPreview url={video} poster={poster} creator={creator.name} />}
     <div className="stay-creator-head">

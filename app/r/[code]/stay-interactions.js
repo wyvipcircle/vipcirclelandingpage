@@ -53,6 +53,10 @@ export function StayGallery({ photos, name }) {
 export function StayVideoPreview({ url, poster, creator }) {
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
+  const playbackControl = useRef(null);
+  useEffect(() => {
+    if (playing) playbackControl.current?.focus({ preventScroll: true });
+  }, [playing, failed]);
   const source = new URL(url);
   const host = source.hostname.replace(/^www\./, "");
   const isYouTube = host === "youtube.com" || host === "m.youtube.com" || host === "youtu.be";
@@ -65,8 +69,8 @@ export function StayVideoPreview({ url, poster, creator }) {
   const platform = isYouTube ? "YouTube" : host === "instagram.com" ? "Instagram"
     : host === "tiktok.com" || host.endsWith(".tiktok.com") ? "TikTok" : "Video";
   if (native && playing && !failed) {
-    return <video className="stay-video-player" src={url} poster={thumbnail}
-      aria-label={`Property video by ${creator}`} controls autoPlay playsInline onError={() => setFailed(true)} />;
+    return <video ref={playbackControl} className="stay-video-player" src={url} poster={thumbnail}
+      aria-label={`Campaign video by ${creator}`} controls autoPlay playsInline onError={() => setFailed(true)} />;
   }
   const contents = <>
     {thumbnail && <img src={thumbnail} alt="" loading="lazy" referrerPolicy="no-referrer"
@@ -75,11 +79,11 @@ export function StayVideoPreview({ url, poster, creator }) {
       } : undefined} />}
     <span className="stay-video-platform">{platform}</span>
     <span className="stay-video-play"><StayIcon name="play" /></span>
-    <span className="stay-video-caption">{failed ? "Open video" : "Watch property video"}<span className="stay-sr-only"> by {creator}</span></span>
+    <span className="stay-video-caption">{failed ? "Open video" : "Watch campaign video"}<span className="stay-sr-only"> by {creator}</span></span>
   </>;
   return native && !failed
     ? <button className="stay-video-preview" type="button" onClick={() => setPlaying(true)}>{contents}</button>
-    : <a className="stay-video-preview" href={url} target="_blank" rel="noopener noreferrer">{contents}</a>;
+    : <a ref={playbackControl} className="stay-video-preview" href={url} target="_blank" rel="noopener noreferrer">{contents}</a>;
 }
 
 const dateLabel = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
