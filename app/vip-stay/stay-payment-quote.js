@@ -6,6 +6,7 @@ import { baliToday } from "../r/stay-data";
 import { activityPrice, bookedActivity } from "./activity-packages";
 import { activityDateInTrip, activityQuantityLimit, bookingDate, bookingSelection } from "./booking-selection";
 import { stayExchangeRates } from "./exchange-rates";
+import { pmsStayPrice } from "./pms-pricing";
 import { linePrice, priceInIdr, priceTotals } from "./pricing";
 import { propertyPreview } from "./property-preview";
 import { stayLifestyleActivities } from "./stay-lifestyle";
@@ -42,15 +43,21 @@ export async function stayPaymentQuote(id, selection, { verifyQuote = false } = 
   }
   const selected = activities.filter(({ id }) => quantities[id]).map((item) => bookedActivity(item, addOns[item.id]));
   const nights = (bookingDate(checkOut) - bookingDate(checkIn)) / 86400000;
-  const rates = await stayExchangeRates([unit.rate]);
-  const original = [linePrice(unit.rate, nights), ...selected.map((item) => activityPrice(item, quantities[item.id]))];
+  const stayPrice = property.rateSource === "pms"
+    ? await pmsStayPrice(property, { checkIn, checkOut, guests })
+    : linePrice(unit.rate, nights);
+  if (property.rateSource === "pms" && !stayPrice) {
+    return { error: "The PMS has no bookable price for these dates. Choose different dates or contact VIP Circle." };
+  }
+  const rates = await stayExchangeRates([stayPrice?.currency ? `${stayPrice.currency} 1` : unit.rate]);
+  const original = [stayPrice, ...selected.map((item) => activityPrice(item, quantities[item.id]))];
   const prices = original.map((price) => priceInIdr(price, rates));
   const totals = priceTotals(prices);
   if (prices.some((price) => !price) || totals.size !== 1 || !totals.has("IDR") || totals.get("IDR") % 100 !== 0) {
     return { error: "A complete IDR price is required to continue to payment." };
   }
   const total = totals.get("IDR");
-  if ((verifyQuote || original.some((price) => price.currency !== "IDR")) && selection.quoteIdr !== total / 100) {
+  if ((verifyQuote || property.rateSource === "pms" || original.some((price) => price.currency !== "IDR")) && selection.quoteIdr !== total / 100) {
     return { error: "The IDR estimate has changed. Refresh the booking summary before continuing." };
   }
   return { property, unit, campaign, checkIn, checkOut, guests, selected, quantities, prices, total };

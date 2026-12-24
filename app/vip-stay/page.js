@@ -5,6 +5,7 @@ import { getContent } from "../cms/store";
 import { vipStayFaqGroups, vipStayRequirements } from "../content";
 import { FAQ } from "../interactions";
 import { Heading, Hero, Join, ProgramAbout, PublicPage } from "../site";
+import { indicativePmsRate } from "./pms-pricing";
 import { ListingCard } from "./listing-card";
 import { countryName, stayDestinations } from "./listings";
 
@@ -18,7 +19,9 @@ export default async function VipStayPage({ searchParams }) {
   const [stay, query] = await Promise.all([getContent("vip-stay"), searchParams]);
   const country = typeof query.country === "string" ? query.country.toUpperCase() : "";
   const countryLabel = countryName(country);
-  const cards = country ? stay.showcaseCards.filter((card) => card.country === country) : stay.showcaseCards;
+  const listings = country ? stay.showcaseCards.filter((card) => card.country === country) : stay.showcaseCards;
+  const cards = await Promise.all(listings.map(async (card) => card.rateSource === "pms"
+    ? { ...card, rate: await indicativePmsRate(card) } : card));
   const destinations = stayDestinations(stay.showcaseCards);
   const [{ items }] = applyFaqContent(vipStayFaqGroups, stay);
 

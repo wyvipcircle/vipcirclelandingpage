@@ -35,7 +35,7 @@ export function ListingCard({ stay }) {
         {stay.type && stay.type !== "Villa" && <p className="eyebrow">{stay.type}</p>}
         <ListingFacts stay={stay} compact />
         <h3>{name}</h3>
-        {displayRate(stay.rate) && <p className="listing-nightly-rate"><span>From</span> {stay.rate} <span>/ night</span></p>}
+        {displayRate(stay.rate) && <p className="listing-nightly-rate"><span>{stay.rateSource === "pms" ? "Indicative" : "From"}</span> {stay.rate} <span>/ night</span></p>}
       </div>
     </article>
   );

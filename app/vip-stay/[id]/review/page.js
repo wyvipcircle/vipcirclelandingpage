@@ -11,6 +11,7 @@ import { activityDateInTrip, activityQuantityLimit, bookingSelection, stayBookin
 import { stayExchangeRates } from "../../exchange-rates";
 import { countryName } from "../../listings";
 import { stayLifestyleActivities } from "../../stay-lifestyle";
+import { pmsStayPrice } from "../../pms-pricing";
 import { propertyPreview } from "../../property-preview";
 import { tripOptions } from "../../trip";
 import { BookingReview } from "./booking-review";
@@ -36,7 +37,6 @@ export default async function ReviewPage({ params, searchParams }) {
   const selection = bookingSelection(query, activities);
   if (options.wholeProperty) selection.unitId = "stay";
   const unit = units.find(({ id }) => id === selection.unitId);
-  const exchangeRates = await stayExchangeRates([unit?.rate]);
   const today = baliToday();
   const valid = (!campaign || campaign.bookable) && unit && selection.checkIn >= today && selection.checkOut > selection.checkIn &&
     selection.guests >= 1 && selection.guests <= (Number(unit.guests) || 100);
@@ -51,15 +51,19 @@ export default async function ReviewPage({ params, searchParams }) {
       selection.quantities[item.id] > activityQuantityLimit(item, choice.date, selection.checkOut);
   });
 
+  const livePrice = valid && !stale && stay.rateSource === "pms" ? await pmsStayPrice(stay, selection) : null;
+  const pmsUnavailable = stay.rateSource === "pms" && !livePrice;
+  const exchangeRates = await stayExchangeRates([livePrice ? `${livePrice.currency} 1` : unit?.rate]);
+
   return <PublicPage>
     <div className="direct-stay-header"><Header current="/vip-stay" /></div>
     <div className="booking-review wide">
-      {valid && !stale ? <BookingReview id={id} name={stay.name} photo={stay.photo}
-        place={stay.location || countryName(stay.country)} unit={unit} activities={activities} selection={selection} exchangeRates={exchangeRates} today={today} creators={creators} campaign={campaign?.code}
+      {valid && !stale && !pmsUnavailable ? <BookingReview id={id} name={stay.name} photo={stay.photo}
+        place={stay.location || countryName(stay.country)} unit={unit} livePrice={livePrice} activities={activities} selection={selection} exchangeRates={exchangeRates} today={today} creators={creators} campaign={campaign?.code}
         shopifyCheckout={shopifyTestEnabled()} depositPercent={shopifyTestDepositPercent()} recommendedBy={campaign?.creators.find(({ featured }) => featured)?.name} />
         : <>
           <h1>Your booking</h1>
-          <p className="review-empty">{campaign && !campaign.bookable ? "Booking is currently unavailable through this campaign." : stale ? "Review your add-on packages and dates before continuing." : "Choose your accommodation, dates, and guest count to review your booking."}</p>
+          <p className="review-empty">{campaign && !campaign.bookable ? "Booking is currently unavailable through this campaign." : stale ? "Review your add-on packages and dates before continuing." : valid && pmsUnavailable ? "The PMS has no bookable price for these dates. Choose different dates or contact VIP Circle." : "Choose your accommodation, dates, and guest count to review your booking."}</p>
           <Link className="review-edit" href={stayBookingHref(id, selection, false, campaign?.code)}><StayIcon name="left" /> Return to {stay.name}</Link>
         </>}
     </div>

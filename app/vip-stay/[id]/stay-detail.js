@@ -9,6 +9,7 @@ import { bookingSelection } from "../booking-selection";
 import { ListingFacts } from "../listing-card";
 import { countryName } from "../listings";
 import { stayExchangeRates } from "../exchange-rates";
+import { indicativePmsRate } from "../pms-pricing";
 import { startingStayRate } from "../pricing";
 import { stayLifestyleActivities } from "../stay-lifestyle";
 import { propertyPreview } from "../property-preview";
@@ -23,8 +24,9 @@ export async function StayDetail({ stay, query, campaign }) {
   const place = location || countryName(country);
   const trip = stayTrip(stay);
   const preview = propertyPreview(stay);
-  const nightlyRate = startingStayRate(stay);
-  const options = tripOptions(stay, trip);
+  const pmsPricing = stay.rateSource === "pms";
+  const nightlyRate = pmsPricing ? await indicativePmsRate(stay) : startingStayRate(stay);
+  const options = tripOptions(pmsPricing ? { ...stay, rate: "" } : stay, trip);
   const units = [...options.units, ...(options.wholeProperty ? [] : preview?.units ?? [])].map((unit) => ({
     ...unit, photo: unit.photo || photo,
   }));
@@ -56,7 +58,7 @@ export async function StayDetail({ stay, query, campaign }) {
               <h1>{name}</h1>
               {place && <p className="listing-location"><StayIcon name="pin" />{place}</p>}
               {nightlyRate && <p className="property-nightly-rate">
-                <span>From</span> {nightlyRate} <span>/ night</span>
+                <span>{pmsPricing ? "Indicative" : "From"}</span> {nightlyRate} <span>/ night</span>
               </p>}
               {!nightlyRate && stay.rateSource === "pms" && <p className="property-nightly-rate">Rate on request</p>}
             </div>

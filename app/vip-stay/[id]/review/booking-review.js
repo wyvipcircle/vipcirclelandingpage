@@ -17,7 +17,7 @@ import { simulateWebsiteBooking } from "../../website-booking";
 import { PaymentDialog } from "./payment-dialog";
 import { BookingAttribution, GuestDetails } from "./review-options";
 
-export function BookingReview({ id, name, place, photo, unit, activities, selection, creators, today, campaign, recommendedBy, exchangeRates, shopifyCheckout, depositPercent }) {
+export function BookingReview({ id, name, place, photo, unit, livePrice, activities, selection, creators, today, campaign, recommendedBy, exchangeRates, shopifyCheckout, depositPercent }) {
   const [quantities, setQuantities] = useState(selection.quantities);
   const [addOns, setAddOns] = useState(selection.addOns);
   const [choosing, setChoosing] = useState(null);
@@ -39,7 +39,7 @@ export function BookingReview({ id, name, place, photo, unit, activities, select
   const presentationRates = unit.presentationRate || selected.some((item) => item.presentationRate);
   const nights = (bookingDate(selection.checkOut) - bookingDate(selection.checkIn)) / 86_400_000;
   const lineItems = [
-    { id: unit.id, name: unit.name, detail: `${nights} ${nights === 1 ? "night" : "nights"}${unit.rate ? ` × ${unit.rate}` : ""}`, price: linePrice(unit.rate, nights) },
+    { id: unit.id, name: unit.name, detail: `${nights} ${nights === 1 ? "night" : "nights"}${livePrice ? " · Price from property" : unit.rate ? ` × ${unit.rate}` : ""}`, price: livePrice ?? linePrice(unit.rate, nights) },
     ...selected.map((item) => ({
       id: item.id,
       name: item.packageName && !item.reviewOnly ? `${item.name} · ${item.packageName}` : item.name,
