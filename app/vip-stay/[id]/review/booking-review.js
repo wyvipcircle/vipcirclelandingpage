@@ -236,7 +236,8 @@ export function BookingReview({ id, name, place, photo, unit, livePrice, activit
           <strong>{totals.size && hasUnpricedItems ? "Estimated subtotal" : "Estimated total"}</strong>
           <div>{totals.size ? [...totals].map(([currency, cents]) => <p key={currency}>{money({ currency, cents })}</p>) : <p>On request</p>}</div>
         </div>
-        {shopifyCheckout && deposit && <DepositSummary cents={totals.get("IDR")} percent={depositPercent} partnerLabel={selected.length ? "your providers" : name} />}
+        {shopifyCheckout && deposit && <DepositSummary cents={totals.get("IDR")} percent={depositPercent} partnerLabel={selected.length ? "your providers" : name}
+          balanceNote={selected.length ? "Pay the villa’s balance at check-in. Pay any experience balances directly to their providers." : "Pay the remaining balance directly to the villa at check-in."} />}
         {converted && <p className="review-payment-note">IDR estimate using ECB reference rates.</p>}
         {hasUnpricedItems && <p className="review-payment-note">Pricing is unavailable for some selections. Edit your trip to continue to payment.</p>}
         {(presentationOptions || presentationRates) && <p className="review-payment-note">Presentation pricing.</p>}

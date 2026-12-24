@@ -48,6 +48,7 @@ export async function POST(request, { params }) {
       { key: "Check-out", value: checkOut },
       { key: "Guests", value: String(guests) },
       { key: "Balance payable to your providers (IDR)", value: String(split.balance) },
+      { key: "Villa payment due", value: "Pay the villa directly at check-in." },
       ...(campaign ? [{ key: "Referral code", value: campaign.code }] : []),
     ];
     const checkoutUrl = await prepareShopifyTestCheckout("vip_prepare_shopify_test_deposit_stay", {
