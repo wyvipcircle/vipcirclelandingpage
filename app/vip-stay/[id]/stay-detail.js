@@ -9,8 +9,8 @@ import { bookingSelection } from "../booking-selection";
 import { ListingFacts } from "../listing-card";
 import { countryName } from "../listings";
 import { stayExchangeRates } from "../exchange-rates";
-import { indicativePmsRate } from "../pms-pricing";
-import { startingStayRate } from "../pricing";
+import { indicativePmsQuote } from "../pms-pricing";
+import { money, startingStayRate } from "../pricing";
 import { stayLifestyleActivities } from "../stay-lifestyle";
 import { propertyPreview } from "../property-preview";
 import { mapPoint, stayTrip, tripOptions } from "../trip";
@@ -25,8 +25,14 @@ export async function StayDetail({ stay, query, campaign }) {
   const trip = stayTrip(stay);
   const preview = propertyPreview(stay);
   const pmsPricing = stay.rateSource === "pms";
-  const nightlyRate = pmsPricing ? await indicativePmsRate(stay) : startingStayRate(stay);
-  const options = tripOptions(pmsPricing ? { ...stay, rate: "" } : stay, trip);
+  const indicative = pmsPricing ? await indicativePmsQuote(stay) : null;
+  const nightlyRate = pmsPricing ? (indicative ? money(indicative) : "") : startingStayRate(stay);
+  const maxGuests = indicative?.maxGuests;
+  const bookingStay = pmsPricing ? {
+    ...stay, rate: "",
+    guests: Number.isInteger(maxGuests) && maxGuests > 0 ? String(Math.min(Number(stay.guests) || 100, maxGuests)) : stay.guests,
+  } : stay;
+  const options = tripOptions(bookingStay, trip);
   const units = [...options.units, ...(options.wholeProperty ? [] : preview?.units ?? [])].map((unit) => ({
     ...unit, photo: unit.photo || photo,
   }));
@@ -71,7 +77,7 @@ export async function StayDetail({ stay, query, campaign }) {
           <section className="trip-section property-about" aria-labelledby="property-about-title">
             <h2 id="property-about-title">About the property</h2>
             {trip.description && <p className="trip-body-copy">{trip.description}</p>}
-            <ListingFacts stay={stay} />
+            <ListingFacts stay={bookingStay} />
           </section>
           {amenities.length > 0 && <PropertyAmenities amenities={amenities} />}
         </BookingForm>

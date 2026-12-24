@@ -22,10 +22,15 @@ export async function pmsStayPrice(stay, { checkIn, checkOut, guests }) {
   }
 }
 
-export async function indicativePmsRate(stay) {
-  if (stay.rateSource !== "pms") return stay.rate;
+export async function indicativePmsQuote(stay) {
+  if (stay.rateSource !== "pms") return null;
   const tomorrow = Date.parse(baliToday()) + 86400000;
   const day = (time) => new Date(time).toISOString().slice(0, 10);
-  const quote = await pmsStayPrice(stay, { checkIn: day(tomorrow), checkOut: day(tomorrow + 86400000), guests: 1 });
+  return pmsStayPrice(stay, { checkIn: day(tomorrow), checkOut: day(tomorrow + 86400000), guests: 1 });
+}
+
+export async function indicativePmsRate(stay) {
+  if (stay.rateSource !== "pms") return stay.rate;
+  const quote = await indicativePmsQuote(stay);
   return quote ? money(quote) : "";
 }

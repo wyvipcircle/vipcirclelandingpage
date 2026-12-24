@@ -71,6 +71,7 @@ export function BookingForm({ id, today, units, wholeProperty, activities, initi
     items.find((entry) => quantities[entry.id]) || items[0];
   const chosenActivity = activeGroup && currentOption(choosing, activeGroup);
   const [active, setActive] = useState(null);
+  const [guestCount, setGuestCount] = useState(initial.guests ?? 1);
   const [checkIn, setCheckIn] = useState(initial.checkIn);
   const [checkOut, setCheckOut] = useState(initial.checkOut);
   const unit = units.find((item) => item.id === unitId);
@@ -80,7 +81,8 @@ export function BookingForm({ id, today, units, wholeProperty, activities, initi
   const prices = unit && nights > 0 ? [linePrice(unit.rate, nights), ...selectedActivities.map((item) => activityPrice(item, quantities[item.id]))] : [];
   const totals = priceTotals(prices.map((price) => priceInIdr(price, exchangeRates)));
   const converted = prices.some((price) => price && exchangeRates[price.currency]);
-  const guests = Math.min(Math.max(1, initial.guests ?? 2), Number(unit?.guests) || 100);
+  const guestLimit = Math.min(100, Math.max(1, Math.floor(Number(unit?.guests) || 100)));
+  const guests = Math.min(Math.max(1, guestCount), guestLimit);
 
   function adjust(activity, change) {
     document.getElementById("trip-cart")?.querySelector('input[name="checkOut"]')?.setCustomValidity("");
@@ -198,13 +200,18 @@ export function BookingForm({ id, today, units, wholeProperty, activities, initi
                 event.target.setCustomValidity("");
               }} />
             </div>
-            <dl className="booking-summary-facts"><div><dt>Guests</dt><dd>{guests}</dd></div></dl>
+            <label className="booking-guest-control">
+              <span>Guests</span>
+              <select name="guests" value={guests} onChange={(event) => setGuestCount(Number(event.target.value))}>
+                {Array.from({ length: guestLimit }, (_, index) => index + 1).map((count) =>
+                  <option key={count} value={count}>{count} {count === 1 ? "guest" : "guests"}</option>)}
+              </select>
+            </label>
             <div aria-live="polite">
               {count > 0 ? <CheckoutItems unit={unit} activities={selectedActivities} quantities={quantities}
                 onRemove={(key) => adjust(key, -quantities[key])} />
                 : <p>Choose a stay to start your booking.</p>}
             </div>
-            <input type="hidden" name="guests" value={guests} />
             {totals.size > 0 && <div className="booking-summary-total" aria-live="polite">
               <span>{prices.some((price) => !price) ? "Estimated subtotal" : "Estimated total"}</span>
               <strong>{[...totals].map(([currency, cents]) => money({ currency, cents })).join(" + ")}</strong>
