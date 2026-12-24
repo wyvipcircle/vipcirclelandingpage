@@ -5,18 +5,18 @@ import { checkoutAttribute, shopifyTestShop, testOrderTag } from "../../../shopi
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-async function deliverBookingEmail(reference) {
+async function sendBookingUpdate(reference, functionName, label) {
   const url = process.env.VIP_BOOKINGS_SUPABASE_URL;
   const key = process.env.VIP_BOOKINGS_SUPABASE_SECRET_KEY;
   if (!url || !key) return;
   try {
-    const response = await fetch(new URL("/functions/v1/vip-application-email", url), {
+    const response = await fetch(new URL(`/functions/v1/${functionName}`, url), {
       method: "POST", headers: { "Content-Type": "application/json", apikey: key },
       body: JSON.stringify({ bookingReference: reference }), cache: "no-store", signal: AbortSignal.timeout(25000),
     });
-    if (!response.ok) console.error("VIPCIRCLE booking notifications unavailable:", response.status);
+    if (!response.ok) console.error(`VIPCIRCLE ${label} unavailable:`, response.status);
   } catch {
-    console.error("VIPCIRCLE booking notifications could not be reached.");
+    console.error(`VIPCIRCLE ${label} could not be reached.`);
   }
 }
 
@@ -60,7 +60,10 @@ export async function POST(request) {
     const reference = await bookingRpc("vip_record_shopify_test_payment", {
       checkout_id: checkoutId, order_id: orderId, amount_idr: amount, paid_at: order.updated_at,
     }, 3500);
-    if (reference) after(() => deliverBookingEmail(reference));
+    if (reference) after(() => Promise.all([
+      sendBookingUpdate(reference, "vip-application-email", "booking notifications"),
+      sendBookingUpdate(reference, "vip-cloudbeds-test-booking", "Cloudbeds test booking"),
+    ]));
     return new Response(null, { status: 204 });
   } catch (error) {
     console.error("VIPCIRCLE Shopify test payment:", error.message);
