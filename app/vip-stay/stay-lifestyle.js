@@ -1,3 +1,4 @@
+import { loadVendorDemoPins } from "../cms/managed-catalog";
 import { getContent } from "../cms/store";
 import { stayExtras } from "./stay-extras";
 import { lifestyleCategoryData } from "../vip-lifestyle/category-data";
@@ -5,13 +6,22 @@ import { linePrice, money } from "./pricing";
 import { mapPoint } from "./trip";
 
 function vendorActivities(category, offers, demoPins) {
+  const defaults = lifestyleCategoryData({ ...category, packages: [], managedProviders: undefined }).packages;
+  const examples = [950000, 1350000, 1650000].map((price, index) => ({
+    id: `sample-${index + 1}`, name: defaults[index]?.name || ["Essential", "Signature", "Private"][index],
+    includes: defaults[index]?.includes || [["Standard session"], ["Extended session"], ["Private session"]][index],
+    rate: defaults[index]?.rate || money({ currency: "IDR", cents: price * 100 }),
+    sampleOffer: true,
+  }));
   return (category.managedProviders ?? []).filter((brand) => brand.vendorId).map((brand) => {
     const packages = Array.isArray(brand.packages) ? brand.packages.map((option) => ({
       id: option.id, name: option.name, includes: option.includes, provider: brand.name,
       rate: money({ currency: option.currency, cents: Math.round(Number(option.price) * 100) }),
     })) : [];
     const brandedOffers = offers.filter((offer) => offer.provider === brand.name && linePrice(offer.rate, 1) && !offer.url);
-    const available = brand.bookable ? (packages.length ? packages : brandedOffers.slice(0, 3)) : [];
+    const published = brand.bookable ? (packages.length ? packages : brandedOffers.slice(0, 3)) : [];
+    const available = [...published, ...examples.filter((option) =>
+      !published.some(({ name }) => name.toLowerCase() === option.name.toLowerCase()))].slice(0, 3);
     const coordinates = `${brand.latitude},${brand.longitude}`;
     const example = mapPoint(coordinates) ? null : demoPins?.[brand.vendorId];
     return {
@@ -24,8 +34,10 @@ function vendorActivities(category, offers, demoPins) {
   });
 }
 
-export async function stayLifestyleActivities(propertyActivities, demoPins) {
-  const { showcaseCards } = await getContent("vip-lifestyle");
+export async function stayLifestyleActivities(propertyActivities, { includeLocations = false } = {}) {
+  const [{ showcaseCards }, demoPins] = await Promise.all([
+    getContent("vip-lifestyle"), includeLocations ? loadVendorDemoPins() : null,
+  ]);
   const remaining = new Set(propertyActivities);
   const activities = [];
   for (const category of showcaseCards) {
@@ -37,7 +49,7 @@ export async function stayLifestyleActivities(propertyActivities, demoPins) {
     if (local.length) {
       for (const item of local) {
         if (!remaining.delete(item)) continue;
-        activities.push({ ...item, category: category.id, categoryName: category.name });
+        activities.push({ ...item, category: category.id, categoryName: category.name, legacyOnly: vendors.length > 0 });
       }
       continue;
     }

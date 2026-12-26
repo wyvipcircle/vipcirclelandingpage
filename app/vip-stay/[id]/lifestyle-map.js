@@ -48,7 +48,7 @@ function routePopup(destination, message, directions, approximate) {
   return popup;
 }
 
-export function LifestyleMap({ points, active, onSelect, approximate, location, vendors = false, overviewBounds, mapId }) {
+export function LifestyleMap({ points, active, onSelect, approximate, location, vendors = false, overviewBounds, mapId, eager = false }) {
   const canvas = useRef(null);
   const map = useRef(null);
   const routes = useRef(new Map());
@@ -63,10 +63,7 @@ export function LifestyleMap({ points, active, onSelect, approximate, location, 
     let disposed = false;
     let instance;
     let resize;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-
+    function loadMap() {
       import("leaflet").then((module) => {
         if (disposed) return;
         const L = module.default;
@@ -76,7 +73,7 @@ export function LifestyleMap({ points, active, onSelect, approximate, location, 
           maxZoom: 19,
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         }).addTo(instance);
-        if (origin && !origin.demoOrigin && points.some((point) => point !== origin && !point.demoArea)) {
+        if (origin && points.some((point) => point !== origin && !point.demoArea)) {
           instance.attributionControl.addAttribution(
             '<a href="https://routing.openstreetmap.de/about.html">Routing by FOSSGIS / OSRM</a> · <a href="https://www.openstreetmap.org/fixthemap">Fix the map</a>',
           );
@@ -86,11 +83,11 @@ export function LifestyleMap({ points, active, onSelect, approximate, location, 
         const markers = new Map();
         for (const point of points) {
           const icon = L.divIcon({
-            className: `trip-pin ${point.id === "property" ? "trip-pin-villa" : ""}${point.demoArea || point.demoOrigin ? " trip-pin-demo" : ""}`,
+            className: `trip-pin ${point.id === "property" ? "trip-pin-villa" : ""}`,
             html: point.id === "property" ? villaIcon : activityIcon,
             iconSize: [36, 36],
           });
-          const title = point.demoArea || point.demoOrigin ? `${point.name} · Demo pin` : point.name;
+          const title = point.name;
           const marker = L.marker(point.position, { icon, title }).addTo(instance);
           const label = document.createElement("span");
           label.textContent = title;
@@ -109,16 +106,25 @@ export function LifestyleMap({ points, active, onSelect, approximate, location, 
         map.current = { instance, markers, L };
         setReady(true);
       }).catch(() => { if (!disposed) setFailed(true); });
-    }, { rootMargin: "160px" });
-    observer.observe(canvas.current);
+    }
+    let observer;
+    if (eager) loadMap();
+    else {
+      observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        loadMap();
+      }, { rootMargin: "160px" });
+      observer.observe(canvas.current);
+    }
     return () => {
       disposed = true;
-      observer.disconnect();
+      observer?.disconnect();
       resize?.disconnect();
       instance?.remove();
       map.current = null;
     };
-  }, [points, origin, onSelect, overviewBounds, showMap]);
+  }, [points, origin, onSelect, overviewBounds, showMap, eager]);
 
   useEffect(() => {
     const state = map.current;
@@ -134,9 +140,8 @@ export function LifestyleMap({ points, active, onSelect, approximate, location, 
     state.instance.panTo(marker.getLatLng(), { animate: false });
     if (active === "property") return;
 
-    if (destination.demoArea || origin?.demoOrigin) {
-      marker.setPopupContent(routePopup(destination, destination.demoArea
-        ? `Demo pin · ${destination.demoArea}` : "Training map · Demo villa pin"));
+    if (destination.demoArea) {
+      marker.setPopupContent(routePopup(destination, destination.demoArea));
       return;
     }
 

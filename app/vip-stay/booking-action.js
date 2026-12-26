@@ -45,8 +45,10 @@ export async function requestStay(id, form) {
       if (!choice || !activityDateInTrip(date, baliToday(), checkIn, checkOut)) {
         return { error: "Choose an available add-on package and a date within your stay." };
       }
-      addOns.push(`${quantity} × ${item.name} · ${bookedActivity(item, choice).packageName} · ${date}`);
-    } else if (item.reviewOnly) {
+      const booked = bookedActivity(item, choice);
+      if (booked.sampleOffer) return { error: "This package is unavailable for email booking." };
+      addOns.push(`${quantity} × ${item.name} · ${booked.packageName} · ${date}`);
+    } else if (item.reviewOnly || item.vendor) {
       return { error: "Choose a valid date for each trip extra." };
     } else {
       addOns.push(`${quantity} × ${item.name}`);

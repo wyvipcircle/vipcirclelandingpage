@@ -1,5 +1,4 @@
 import "leaflet/dist/leaflet.css";
-import { loadVendorDemoPins } from "../../../cms/managed-catalog";
 import { stayCampaignForProperty } from "../../../r/campaign-data";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -35,11 +34,10 @@ export default async function ReviewPage({ params, searchParams }) {
   if (query.campaign !== undefined && !campaign) notFound();
   const options = tripOptions(stay);
   const preview = propertyPreview(stay);
-  const vendorMapDemo = query.vendorMap === "demo";
   const activities = await stayLifestyleActivities([...options.activities, ...(preview?.activities ?? [])],
-    vendorMapDemo ? await loadVendorDemoPins() : undefined);
+    { includeLocations: true });
   const units = [...options.units, ...(options.wholeProperty ? [] : preview?.units ?? [])];
-  const selection = { ...bookingSelection(query, activities), vendorMapDemo };
+  const selection = bookingSelection(query, activities);
   if (options.wholeProperty) selection.unitId = "stay";
   const unit = units.find(({ id }) => id === selection.unitId);
   const today = baliToday();
@@ -64,8 +62,7 @@ export default async function ReviewPage({ params, searchParams }) {
   const trip = stayTrip(stay);
   const villaPin = mapPoint(trip.coordinates);
   const villa = { name: stay.name, location: stay.location || countryName(stay.country),
-    position: villaPin || (vendorMapDemo ? [-8.513, 115.264] : null), approximate: trip.approximate,
-    demoOrigin: vendorMapDemo && !villaPin, demoMode: vendorMapDemo };
+    position: villaPin, approximate: trip.approximate };
 
   return <PublicPage>
     <div className="direct-stay-header"><Header current="/vip-stay" /></div>

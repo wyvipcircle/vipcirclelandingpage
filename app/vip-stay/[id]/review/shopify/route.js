@@ -22,7 +22,8 @@ export async function POST(request, { params }) {
 
   try {
     const { id } = await params;
-    const quote = await stayPaymentQuote(id, { ...selection, campaign: voucher || selection.campaign }, { verifyQuote: true });
+    const quote = await stayPaymentQuote(id, { ...selection, campaign: voucher || selection.campaign },
+      { verifyQuote: true, allowSampleOffers: true });
     if (quote.error) {
       return Response.json({ error: voucher && quote.error.startsWith("This campaign")
         ? "This referral code is unavailable for this villa." : quote.error }, { status: 422 });
@@ -34,8 +35,9 @@ export async function POST(request, { params }) {
       return Response.json({ error: "This stay has no payable IDR price." }, { status: 422 });
     }
     if (split.deposit !== depositIdr) return Response.json({ error: "The deposit changed. Refresh the booking summary." }, { status: 422 });
-    const items = selected.map(({ id, name, packageName, date, requestOnly, provider, category }, index) => ({
-      name, packageName, date, quantity: quantities[id], provider, categorySlug: category,
+    const items = selected.map(({ id, name, packageName, date, requestOnly, provider, category, sampleOffer }, index) => ({
+      name, packageName, date, quantity: quantities[id], categorySlug: category,
+      ...(sampleOffer ? { sampleOffer: true } : { provider }),
       ...(requestOnly ? {} : { amountIdr: prices[index + 1].cents / 100 }),
     }));
     const lineItems = [{

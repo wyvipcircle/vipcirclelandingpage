@@ -40,6 +40,7 @@ export function BookingReview({ id, name, place, photo, villa, unit, livePrice, 
     }
   }
   const presentationOptions = unit.preview || selected.some((item) => item.preview);
+  const sampleOffers = selected.some((item) => item.sampleOffer);
   const presentationRates = unit.presentationRate || selected.some((item) => item.presentationRate);
   const nights = (bookingDate(selection.checkOut) - bookingDate(selection.checkIn)) / 86_400_000;
   const lineItems = [
@@ -92,7 +93,7 @@ export function BookingReview({ id, name, place, photo, villa, unit, livePrice, 
 
   async function submit(event) {
     event.preventDefault();
-    if (presentationOptions || pending || busy.current || result?.success) return;
+    if (presentationOptions || sampleOffers || pending || busy.current || result?.success) return;
     const form = new FormData(event.currentTarget);
     for (const key of ["checkIn", "checkOut", "guests"]) form.set(key, selection[key]);
     form.set("unit", unit.id);
@@ -251,6 +252,7 @@ export function BookingReview({ id, name, place, photo, villa, unit, livePrice, 
               payload={shopifyPayload} onPending={setPending}
               available={checkoutAvailable && Boolean(deposit)} label="Pay deposit with Shopify"
               note="Test payment · no real charge. Your selected dates are for testing and do not reserve availability." />
+            : sampleOffers ? <p className="review-payment-note">Online checkout is currently unavailable for this selection.</p>
             : <PaymentDialog property={name} amount={amount}
               beforeOpen={() => formRef.current.reportValidity()} available={checkoutAvailable} stay={{
                 details: { checkIn: bookingDateFormat.format(bookingDate(selection.checkIn)), checkOut: bookingDateFormat.format(bookingDate(selection.checkOut)) },
@@ -260,7 +262,7 @@ export function BookingReview({ id, name, place, photo, villa, unit, livePrice, 
               }} />}
           {[...totals.keys()].some((currency) => currency !== "IDR") && <p className="review-payment-note">The IDR estimate is unavailable. Please try again later.</p>}
           {result?.error && <p className="form-error" role="alert">{result.error}</p>}
-          {!presentationOptions && <button type="submit" className="review-request" disabled={pending}>
+          {!presentationOptions && !sampleOffers && <button type="submit" className="review-request" disabled={pending}>
             {pending && busy.current ? "Sending…" : "Request booking by email"} <StayIcon name="arrow" />
           </button>}
         </>}

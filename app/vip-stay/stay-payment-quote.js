@@ -12,7 +12,7 @@ import { propertyPreview } from "./property-preview";
 import { stayLifestyleActivities } from "./stay-lifestyle";
 import { tripOptions } from "./trip";
 
-export async function stayPaymentQuote(id, selection, { verifyQuote = false } = {}) {
+export async function stayPaymentQuote(id, selection, { verifyQuote = false, allowSampleOffers = false } = {}) {
   const { showcaseCards } = await getContent("vip-stay");
   const property = showcaseCards.find((item) => item.id === id);
   if (!property) return { error: "This property is no longer listed." };
@@ -42,6 +42,9 @@ export async function stayPaymentQuote(id, selection, { verifyQuote = false } = 
     return { error: "Review your stay dates, guest count and add-ons before continuing." };
   }
   const selected = activities.filter(({ id }) => quantities[id]).map((item) => bookedActivity(item, addOns[item.id]));
+  if (!allowSampleOffers && selected.some((item) => item.sampleOffer)) {
+    return { error: "This package is unavailable for this checkout." };
+  }
   const nights = (bookingDate(checkOut) - bookingDate(checkIn)) / 86400000;
   const stayPrice = property.rateSource === "pms"
     ? await pmsStayPrice(property, { checkIn, checkOut, guests })
