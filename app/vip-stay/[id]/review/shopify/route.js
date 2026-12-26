@@ -30,7 +30,8 @@ export async function POST(request, { params }) {
     }
 
     const { property, unit, campaign, checkIn, checkOut, guests, selected, quantities, prices } = quote;
-    const split = stayDepositPrice(prices, selected, shopifyTestDepositPercent());
+    const defaultPercent = shopifyTestDepositPercent();
+    const split = stayDepositPrice(prices, selected, property.depositPercent ?? defaultPercent, defaultPercent);
     if (!split || prices[0].cents <= 0 || split.total > 999999999999) {
       return Response.json({ error: "This stay has no payable IDR price." }, { status: 422 });
     }

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { DepositSummary } from "../../../shopify/deposit-summary";
-import { depositPrice, LIFESTYLE_DEPOSIT_PERCENT } from "../../../shopify/deposit";
+import { lifestyleDepositPrice } from "../../../shopify/deposit";
 import { ShopifyCheckoutButton } from "../../../shopify/checkout-button";
 import { StayIcon } from "../../../stay-icon";
 import { PaymentDialog } from "../../../vip-stay/[id]/review/payment-dialog";
@@ -13,13 +13,13 @@ import { MAX_ADD_ON_QUANTITY } from "../../../vip-stay/trip";
 import { simulateLifestyleBooking } from "../../../vip-stay/website-booking";
 
 export function LifestyleCheckout({ name, price, rate, category, selection, displayDate, provider, providerUrl,
-  canSimulate, shopifyCheckout, samplePricing, conciergeEmail, children }) {
+  canSimulate, shopifyCheckout, depositPercent, samplePricing, conciergeEmail, children }) {
   const [driverDays, setDriverDays] = useState(0);
   const [esimRequested, setEsimRequested] = useState(false);
   const driverPrice = linePrice(driverExtra.rate, driverDays);
   const total = canSimulate && !providerUrl ? { ...price, cents: price.cents + driverPrice.cents } : price;
   const canBookHere = canSimulate && !providerUrl;
-  const deposit = depositPrice(total?.cents, LIFESTYLE_DEPOSIT_PERCENT);
+  const deposit = lifestyleDepositPrice(price?.cents, driverPrice.cents, depositPercent);
   const experience = { ...selection, driverDays, esimRequested, quoteIdr: canBookHere ? total.cents / 100 : undefined };
   const conciergeBody = [
     `Experience: ${name}`, `Date: ${displayDate}`, `Provider: ${provider}`,

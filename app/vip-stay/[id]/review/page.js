@@ -69,7 +69,7 @@ export default async function ReviewPage({ params, searchParams }) {
     <div className="booking-review wide">
       {valid && !stale && !pmsUnavailable ? <BookingReview id={id} name={stay.name} photo={stay.photo}
         place={villa.location} villa={villa} unit={unit} livePrice={livePrice} activities={activities} selection={selection} exchangeRates={exchangeRates} today={today} creators={creators} campaign={campaign?.code}
-        shopifyCheckout={shopifyTestEnabled()} depositPercent={shopifyTestDepositPercent()} recommendedBy={campaign?.creators.find(({ featured }) => featured)?.name} />
+        shopifyCheckout={shopifyTestEnabled()} depositPercent={stay.depositPercent ?? shopifyTestDepositPercent()} extraDepositPercent={shopifyTestDepositPercent()} recommendedBy={campaign?.creators.find(({ featured }) => featured)?.name} />
         : <>
           <h1>Your booking</h1>
           <p className="review-empty">{campaign && !campaign.bookable ? "Booking is currently unavailable through this campaign." : stale ? "Review your add-on packages and dates before continuing." : valid && pmsUnavailable ? "The PMS has no bookable price for these dates. Choose different dates or contact VIP Circle." : "Choose your accommodation, dates, and guest count to review your booking."}</p>

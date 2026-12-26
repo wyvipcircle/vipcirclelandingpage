@@ -23,5 +23,7 @@ export async function loadCheckoutSelection(slug, query) {
 
   const matchingBrands = category.managedProviders?.filter((brand) => brand.name === provider) ?? [];
   const vendorId = vendor?.vendor_id ?? offer?.vendorId ?? (matchingBrands.length === 1 ? matchingBrands[0].vendorId : null);
-  return { vendor, vendorId, category, offer, date, provider, valid, back, price: linePrice(offer?.rate, 1) };
+  const brand = category.managedProviders?.find((item) => item.vendorId === vendorId);
+  const depositPercent = vendor?.deposit_percent ?? brand?.depositPercent;
+  return { vendor, vendorId, depositPercent, category, offer, date, provider, valid, back, price: linePrice(offer?.rate, 1) };
 }

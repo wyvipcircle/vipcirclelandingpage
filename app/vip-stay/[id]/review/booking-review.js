@@ -17,7 +17,7 @@ import { simulateWebsiteBooking } from "../../website-booking";
 import { PaymentDialog } from "./payment-dialog";
 import { BookingAttribution, GuestDetails } from "./review-options";
 
-export function BookingReview({ id, name, place, photo, villa, unit, livePrice, activities, selection, creators, today, campaign, recommendedBy, exchangeRates, shopifyCheckout, depositPercent }) {
+export function BookingReview({ id, name, place, photo, villa, unit, livePrice, activities, selection, creators, today, campaign, recommendedBy, exchangeRates, shopifyCheckout, depositPercent, extraDepositPercent }) {
   const [quantities, setQuantities] = useState(selection.quantities);
   const [addOns, setAddOns] = useState(selection.addOns);
   const [choosing, setChoosing] = useState(null);
@@ -58,7 +58,7 @@ export function BookingReview({ id, name, place, photo, villa, unit, livePrice, 
   const hasUnpricedItems = checkoutPrices.some((price) => !price);
   const amount = [...totals].map(([currency, cents]) => money({ currency, cents })).join(" + ");
   const checkoutAvailable = !pending && !hasUnpricedItems && totals.size === 1 && totals.has("IDR");
-  const deposit = stayDepositPrice(checkoutPrices, selected, depositPercent);
+  const deposit = stayDepositPrice(checkoutPrices, selected, depositPercent, extraDepositPercent);
   const paymentSelection = { ...selection, quantities, addOns, campaign, quoteIdr: totals.get("IDR") / 100 };
   const editHref = stayBookingHref(id, { ...selection, quantities, addOns }, false, campaign);
 

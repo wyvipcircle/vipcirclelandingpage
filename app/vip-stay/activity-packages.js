@@ -43,7 +43,8 @@ export function activityPackages(activity) {
 export function bookedActivity(activity, choice) {
   const option = choice && activityPackages(activity).find(({ id }) => id === choice.packageId);
   return option ? { ...activity, rate: option.rate, packageName: option.name, provider: option.provider || activity.provider,
-    date: choice.date, sampleOffer: option.sampleOffer } : activity;
+    date: choice.date, sampleOffer: option.sampleOffer,
+    vendorId: option.vendorId ?? activity.vendorId, depositPercent: option.vendorId ? option.depositPercent : activity.depositPercent } : activity;
 }
 
 export function activityPrice(activity, quantity) {

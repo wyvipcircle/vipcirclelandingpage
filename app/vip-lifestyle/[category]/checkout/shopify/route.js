@@ -3,7 +3,7 @@ import { driverExtra } from "../../../../vip-stay/stay-extras";
 import { MAX_ADD_ON_QUANTITY } from "../../../../vip-stay/trip";
 import { loadCheckoutSelection } from "../selection";
 import { bookingGuest } from "../../../../vip-stay/booking-guest";
-import { depositPrice, LIFESTYLE_DEPOSIT_PERCENT } from "../../../../shopify/deposit";
+import { lifestyleDepositPrice } from "../../../../shopify/deposit";
 import { prepareShopifyTestCheckout, shopifyTestEnabled } from "../../../../shopify/test-checkout";
 
 export async function POST(request, { params }) {
@@ -24,13 +24,13 @@ export async function POST(request, { params }) {
 
   const { category: slug } = await params;
   const selectionResult = await loadCheckoutSelection(slug, { ...selection, package: selection.packageId });
-  const { valid, offer, provider, category, vendor, vendorId, date, price } = selectionResult ?? {};
+  const { valid, offer, provider, category, vendor, vendorId, depositPercent, date, price } = selectionResult ?? {};
   if (!valid || !vendorId || offer.url || price?.currency !== "IDR" || price.cents <= 0 || price.cents % 100 !== 0) {
     return Response.json({ error: "This package is unavailable for Shopify test checkout." }, { status: 422 });
   }
 
   const driverRate = linePrice(driverExtra.rate, 1);
-  const split = depositPrice(price.cents + driverRate.cents * selection.driverDays, LIFESTYLE_DEPOSIT_PERCENT);
+  const split = lifestyleDepositPrice(price.cents, driverRate.cents * selection.driverDays, depositPercent);
   if (!split || split.deposit !== selection.depositIdr || split.total !== selection.quoteIdr) {
     return Response.json({ error: "Pricing changed. Refresh the booking summary." }, { status: 422 });
   }
@@ -42,15 +42,15 @@ export async function POST(request, { params }) {
   const experienceProvider = provider || category.name;
   const items = [{
     name: offer.name, provider: experienceProvider, category: vendor?.categoryName || category.name,
-    packageId: String(offer.id), date, quantity: 1, amountIdr: price.cents / 100,
-    depositIdr: depositPrice(price.cents, LIFESTYLE_DEPOSIT_PERCENT).deposit,
+    packageId: String(offer.id), date, quantity: 1, amountIdr: split.experience.total,
+    depositIdr: split.experience.deposit,
     ...(offer.sampleOffer || vendor?.samplePricing ? { sampleOffer: true } : {}),
   }];
   if (selection.driverDays) {
     items.push({
       name: driverExtra.name, category: "Trip extras", date, quantity: selection.driverDays,
-      amountIdr: driverRate.cents * selection.driverDays / 100,
-      depositIdr: split.deposit - items[0].depositIdr,
+      amountIdr: split.driver.total,
+      depositIdr: split.driver.deposit,
     });
   }
   if (selection.esimRequested === true) {

@@ -26,7 +26,8 @@ function vendorActivities(category, offers, demoPins) {
     const example = mapPoint(coordinates) ? null : demoPins?.[brand.vendorId];
     return {
       id: `activities-vendor-${brand.vendorId}`, category: category.id, categoryName: category.name,
-      name: brand.name, provider: brand.name, vendor: true, vendorId: brand.vendorId, location: brand.location, photo: brand.photo || category.photo,
+      name: brand.name, provider: brand.name, vendor: true, vendorId: brand.vendorId,
+      depositPercent: brand.depositPercent ?? null, location: brand.location, photo: brand.photo || category.photo,
       gallery: [...new Set([brand.photo, ...(brand.gallery ?? [])].filter(Boolean))],
       coordinates: example?.coordinates || coordinates, demoArea: example?.area,
       packages: available, rate: available[0]?.rate,
@@ -44,12 +45,19 @@ export async function stayLifestyleActivities(propertyActivities, { includeLocat
     const { packages, sample } = lifestyleCategoryData(category);
     const vendors = vendorActivities(category, sample ? [] : packages, demoPins);
     activities.push(...vendors);
+    function vendorTerms(provider) {
+      const matching = vendors.filter((vendor) => vendor.provider === provider);
+      return matching.length === 1 ? { vendorId: matching[0].vendorId, depositPercent: matching[0].depositPercent } : {};
+    }
     const local = propertyActivities.filter((item) => item.category === category.id ||
       (!item.category && item.photo && item.photo === category.photo));
     if (local.length) {
       for (const item of local) {
         if (!remaining.delete(item)) continue;
-        activities.push({ ...item, category: category.id, categoryName: category.name, legacyOnly: vendors.length > 0 });
+        activities.push({
+          ...item, ...vendorTerms(item.provider), category: category.id, categoryName: category.name, legacyOnly: vendors.length > 0,
+          ...(item.packages && { packages: item.packages.map((offer) => ({ ...offer, ...vendorTerms(offer.provider) })) }),
+        });
       }
       continue;
     }
@@ -59,7 +67,7 @@ export async function stayLifestyleActivities(propertyActivities, { includeLocat
       category: category.id, categoryName: category.name, name: category.name, photo: category.photo,
       preview: sample, rate: packages[0].rate, legacyOnly: vendors.length > 0,
       packages: packages.map(({ id, name, includes, rate, provider, image }) => ({
-        id, name: provider ? `${name} · ${provider}` : name, provider, includes, rate, image,
+        id, name: provider ? `${name} · ${provider}` : name, provider, includes, rate, image, ...vendorTerms(provider),
       })),
     });
   }

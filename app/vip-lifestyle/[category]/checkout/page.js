@@ -19,7 +19,7 @@ export default async function LifestyleCheckoutPage({ params, searchParams }) {
   const [{ category: slug }, query] = await Promise.all([params, searchParams]);
   const checkout = await loadCheckoutSelection(slug, query);
   if (!checkout) notFound();
-  const { vendor, vendorId, category, offer, date, provider, valid, back, price } = checkout;
+  const { vendor, vendorId, depositPercent, category, offer, date, provider, valid, back, price } = checkout;
   const { email: conciergeEmail } = await getContent("footer");
   const providerUrl = offer?.url;
   const displayDate = date ? bookingDateFormat.format(bookingDate(date)) : "";
@@ -34,7 +34,7 @@ export default async function LifestyleCheckoutPage({ params, searchParams }) {
       {valid ? <LifestyleCheckout name={offer.name} price={price} rate={displayRate(offer.rate)} category={slug}
         selection={{ packageId: offer.id, date, provider: provider || "", campaign: vendor?.code }}
         displayDate={displayDate} provider={provider || category.name} providerUrl={providerUrl} canSimulate={canSimulate}
-        shopifyCheckout={shopifyTestEnabled() && Boolean(vendorId) && price?.cents > 0} samplePricing={vendor?.samplePricing} conciergeEmail={conciergeEmail}>
+        depositPercent={depositPercent} shopifyCheckout={shopifyTestEnabled() && Boolean(vendorId) && price?.cents > 0} samplePricing={vendor?.samplePricing} conciergeEmail={conciergeEmail}>
         <section className="review-section">
           <h2>Experience details</h2>
           <div className="review-property">
