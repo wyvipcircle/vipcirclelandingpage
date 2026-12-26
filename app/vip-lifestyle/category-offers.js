@@ -8,8 +8,10 @@ import { ActivityCalendar } from "../vip-stay/activity-calendar";
 import { lifestyleCategoryHref } from "./categories";
 import { PackageInclusions } from "./package-inclusions";
 
-export function CategoryOffers({ providers, packages, sample, category, today, campaign, bookable = true, samplePricing, vendorPhotos }) {
+export function CategoryOffers({ providers, packages, sample, vendorSelection, category, today, campaign, bookable = true, samplePricing, vendorPhotos }) {
   const [selectedProvider, selectProvider] = useState(providers[0]);
+  const visiblePackages = vendorSelection && selectedProvider
+    ? packages.filter((offer) => offer.provider === selectedProvider) : packages;
   const [chosenPackage, setChosenPackage] = useState(null);
   const [date, setDate] = useState("");
   const dialog = useRef(null);
@@ -23,7 +25,7 @@ export function CategoryOffers({ providers, packages, sample, category, today, c
   return <>
     {!campaign && <section className="lifestyle-providers" aria-labelledby="lifestyle-providers-title">
       <h2 id="lifestyle-providers-title">Local providers</h2>
-      {sample && providers.length > 0 ? <fieldset className="lifestyle-provider-list" aria-labelledby="lifestyle-providers-title">
+      {(sample || vendorSelection) && providers.length > 0 ? <fieldset className="lifestyle-provider-list" aria-labelledby="lifestyle-providers-title">
         {providers.map((provider) => <label key={provider}>
           <input type="radio" name="lifestyle-provider" value={provider}
             checked={selectedProvider === provider} onChange={() => selectProvider(provider)} />
@@ -37,9 +39,9 @@ export function CategoryOffers({ providers, packages, sample, category, today, c
     <section id="lifestyle-packages" className="lifestyle-packages" aria-labelledby="lifestyle-packages-title">
       <h2 id="lifestyle-packages-title">Packages</h2>
       {samplePricing && <p className="lifestyle-directory-note">Sample packages and presentation pricing.</p>}
-      {packages.length === 0 && <p className="lifestyle-directory-note">Packages will appear here once published.</p>}
+      {visiblePackages.length === 0 && <p className="lifestyle-directory-note">Packages will appear here once published.</p>}
       <div className="lifestyle-package-list">
-        {packages.map((offer) => <article className="lifestyle-package" key={offer.id}>
+        {visiblePackages.map((offer) => <article className="lifestyle-package" key={offer.id}>
           {offer.image && <img src={offer.image} alt="" loading="lazy" />}
           <div className="lifestyle-package-copy">
             {(offer.provider || (sample && selectedProvider)) && <p className="eyebrow">{offer.provider || selectedProvider}</p>}

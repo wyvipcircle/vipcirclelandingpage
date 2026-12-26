@@ -21,9 +21,9 @@ export async function generateMetadata({ params }) {
 
 export default async function LifestyleCategoryPage({ params }) {
   await connection();
-  const listing = await loadLifestyleCategory((await params).category);
+  const listing = await loadLifestyleCategory((await params).category, { vendorCheckout: true });
   if (!listing) notFound();
-  const { category, packages, providers, sample, mapLocations } = listing;
+  const { category, packages, providers, sample, vendorSelection, mapLocations } = listing;
 
   return <PublicPage>
     <div className="lifestyle-category-page">
@@ -37,7 +37,7 @@ export default async function LifestyleCategoryPage({ params }) {
           <StayIcon name="left" /> All VIP Lifestyle categories
         </Link>
         <VendorMap locations={mapLocations} overview />
-        <CategoryOffers providers={providers} packages={packages} sample={sample} category={category.id} today={baliToday()} />
+        <CategoryOffers providers={providers} packages={packages} sample={sample} vendorSelection={vendorSelection} category={category.id} today={baliToday()} />
       </div>
     </div>
   </PublicPage>;

@@ -26,7 +26,7 @@ function vendorActivities(category, offers, demoPins) {
     const example = mapPoint(coordinates) ? null : demoPins?.[brand.vendorId];
     return {
       id: `activities-vendor-${brand.vendorId}`, category: category.id, categoryName: category.name,
-      name: brand.name, provider: brand.name, vendor: true, location: brand.location, photo: brand.photo || category.photo,
+      name: brand.name, provider: brand.name, vendor: true, vendorId: brand.vendorId, location: brand.location, photo: brand.photo || category.photo,
       gallery: [...new Set([brand.photo, ...(brand.gallery ?? [])].filter(Boolean))],
       coordinates: example?.coordinates || coordinates, demoArea: example?.area,
       packages: available, rate: available[0]?.rate,

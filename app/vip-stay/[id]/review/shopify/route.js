@@ -1,5 +1,5 @@
 import { codePattern } from "../../../../r/stay-data";
-import { depositPrice } from "../../../../shopify/deposit";
+import { stayDepositPrice } from "../../../../shopify/deposit";
 import { prepareShopifyTestCheckout, shopifyTestDepositPercent, shopifyTestEnabled } from "../../../../shopify/test-checkout";
 import { bookingGuest } from "../../../booking-guest";
 import { stayPaymentQuote } from "../../../stay-payment-quote";
@@ -29,16 +29,18 @@ export async function POST(request, { params }) {
         ? "This referral code is unavailable for this villa." : quote.error }, { status: 422 });
     }
 
-    const { property, unit, campaign, checkIn, checkOut, guests, selected, quantities, prices, total } = quote;
-    const split = depositPrice(total, shopifyTestDepositPercent());
+    const { property, unit, campaign, checkIn, checkOut, guests, selected, quantities, prices } = quote;
+    const split = stayDepositPrice(prices, selected, shopifyTestDepositPercent());
     if (!split || prices[0].cents <= 0 || split.total > 999999999999) {
       return Response.json({ error: "This stay has no payable IDR price." }, { status: 422 });
     }
     if (split.deposit !== depositIdr) return Response.json({ error: "The deposit changed. Refresh the booking summary." }, { status: 422 });
-    const items = selected.map(({ id, name, packageName, date, requestOnly, provider, category, sampleOffer }, index) => ({
+    const items = selected.map(({ id, name, packageName, date, requestOnly, provider, category, sampleOffer, vendorId }, index) => ({
       name, packageName, date, quantity: quantities[id], categorySlug: category,
-      ...(sampleOffer ? { sampleOffer: true } : { provider }),
-      ...(requestOnly ? {} : { amountIdr: prices[index + 1].cents / 100 }),
+      ...(provider ? { provider } : {}),
+      ...(sampleOffer ? { sampleOffer: true } : {}),
+      ...(vendorId ? { vendorId } : {}),
+      ...(requestOnly ? {} : { amountIdr: split.addOnDeposits[index].total, depositIdr: split.addOnDeposits[index].deposit }),
     }));
     const lineItems = [{
       title: `VIPCIRCLE deposit · ${property.name}`, quantity: 1, requiresShipping: false, taxable: false,
@@ -53,10 +55,11 @@ export async function POST(request, { params }) {
       { key: "Villa payment due", value: "Pay the villa directly at check-in." },
       ...(campaign ? [{ key: "Referral code", value: campaign.code }] : []),
     ];
-    const checkoutUrl = await prepareShopifyTestCheckout("vip_prepare_shopify_test_deposit_stay", {
+    const checkoutUrl = await prepareShopifyTestCheckout("vip_prepare_shopify_test_split_stay", {
       property_key: property.propertyId ?? campaign?.property_id ?? null,
       property_name: property.name, arrival: checkIn, departure: checkOut, guests,
-      unit_name: unit.name, total_idr: split.total, deposit_idr: split.deposit, stay_idr: prices[0].cents / 100, referral_code: campaign?.code ?? null, items, contact: guest,
+      unit_name: unit.name, total_idr: split.total, deposit_idr: split.deposit, stay_idr: split.accommodation.total, stay_deposit_idr: split.accommodation.deposit,
+      referral_code: campaign?.code ?? null, items, contact: guest,
     }, lineItems, customAttributes, split.deposit * 100);
     return Response.json({ checkoutUrl });
   } catch (error) {

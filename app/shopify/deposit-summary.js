@@ -1,7 +1,7 @@
 import { depositSummary } from "./deposit";
 
-export function DepositSummary({ cents, percent, partnerLabel, balanceNote }) {
-  const summary = depositSummary(cents, percent);
+export function DepositSummary({ split, partnerLabel, balanceNote }) {
+  const summary = depositSummary(split);
   if (!summary) return null;
   return <>
     <dl className="booking-summary-facts booking-deposit" aria-label="Payment breakdown">

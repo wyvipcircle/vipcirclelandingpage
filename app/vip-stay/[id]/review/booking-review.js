@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { DepositSummary } from "../../../shopify/deposit-summary";
-import { depositPrice } from "../../../shopify/deposit";
+import { stayDepositPrice } from "../../../shopify/deposit";
 import { ShopifyCheckoutButton } from "../../../shopify/checkout-button";
 import { StayIcon } from "../../../stay-icon";
 import { activityPrice, bookedActivity } from "../../activity-packages";
@@ -58,7 +58,7 @@ export function BookingReview({ id, name, place, photo, villa, unit, livePrice, 
   const hasUnpricedItems = checkoutPrices.some((price) => !price);
   const amount = [...totals].map(([currency, cents]) => money({ currency, cents })).join(" + ");
   const checkoutAvailable = !pending && !hasUnpricedItems && totals.size === 1 && totals.has("IDR");
-  const deposit = depositPrice(totals.get("IDR"), depositPercent);
+  const deposit = stayDepositPrice(checkoutPrices, selected, depositPercent);
   const paymentSelection = { ...selection, quantities, addOns, campaign, quoteIdr: totals.get("IDR") / 100 };
   const editHref = stayBookingHref(id, { ...selection, quantities, addOns }, false, campaign);
 
@@ -241,8 +241,8 @@ export function BookingReview({ id, name, place, photo, villa, unit, livePrice, 
           <strong>{totals.size && hasUnpricedItems ? "Estimated subtotal" : "Estimated total"}</strong>
           <div>{totals.size ? [...totals].map(([currency, cents]) => <p key={currency}>{money({ currency, cents })}</p>) : <p>On request</p>}</div>
         </div>
-        {shopifyCheckout && deposit && <DepositSummary cents={totals.get("IDR")} percent={depositPercent} partnerLabel={selected.length ? "your providers" : name}
-          balanceNote={selected.length ? "Pay the villa’s balance at check-in. Pay any experience balances directly to their providers." : "Pay the remaining balance directly to the villa at check-in."} />}
+        {shopifyCheckout && deposit && <DepositSummary split={deposit} partnerLabel={selected.length ? "your providers" : name}
+          balanceNote={selected.length ? "Pay the villa’s balance at check-in. Your experience vendor will contact you to confirm the booking and arrange direct payment of the balance." : "Pay the remaining balance directly to the villa at check-in."} />}
         {converted && <p className="review-payment-note">IDR estimate using ECB reference rates.</p>}
         {hasUnpricedItems && <p className="review-payment-note">Pricing is unavailable for some selections. Edit your trip to continue to payment.</p>}
         {(presentationOptions || presentationRates) && <p className="review-payment-note">Presentation pricing.</p>}

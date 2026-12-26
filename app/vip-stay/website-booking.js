@@ -1,8 +1,8 @@
 "use server";
 
-import { campaignVisit, loadVendorCampaign } from "../r/campaign-data";
+import { campaignVisit } from "../r/campaign-data";
 import { baliToday, tokenPattern } from "../r/stay-data";
-import { loadLifestyleCategory } from "../vip-lifestyle/category-data";
+import { loadCheckoutSelection } from "../vip-lifestyle/[category]/checkout/selection";
 import { bookingGuest } from "./booking-guest";
 import { bookingRpc } from "./booking-rpc";
 import { validBookingDate } from "./booking-selection";
@@ -55,21 +55,17 @@ export async function simulateWebsiteBooking(id, selection, contact, method, tok
 export async function simulateLifestyleBooking(categoryId, selection, contact, method, token) {
   const guest = validatedGuest(contact, method, token);
   if (!guest || !selection) return { error: "Check the guest name, email and phone number." };
-  const { date, packageId, provider, driverDays = 0, esimRequested = false } = selection;
+  const { date, packageId, driverDays = 0, esimRequested = false } = selection;
   if (!Number.isInteger(driverDays) || driverDays < 0 || driverDays > MAX_ADD_ON_QUANTITY || typeof esimRequested !== "boolean") {
     return { error: "Review the selected trip extras." };
   }
   if (!validBookingDate(date) || date < baliToday()) return { error: "Choose a valid experience date." };
 
   try {
-    const vendor = selection.campaign === undefined ? null : await loadVendorCampaign(selection.campaign);
-    if (selection.campaign !== undefined && (!vendor?.bookable || vendor.slug !== categoryId)) return campaignUnavailable;
-    const listing = vendor ? null : await loadLifestyleCategory(categoryId);
-    const offer = (vendor || listing)?.packages.find((item) => item.id === packageId);
-    if (!offer || offer.url || (listing?.sample && listing.providers.length && !listing.providers.includes(provider))) {
-      return { error: "Choose an available package and provider." };
-    }
-    const price = linePrice(offer.rate, 1);
+    const checkout = await loadCheckoutSelection(categoryId, { ...selection, package: packageId });
+    if (selection.campaign !== undefined && !checkout?.vendor?.bookable) return campaignUnavailable;
+    if (!checkout?.valid || checkout.offer.url) return { error: "Choose an available package and provider." };
+    const { vendor, category, offer, price, provider } = checkout;
     if (price?.currency !== "IDR" || price.cents % 100 !== 0) {
       return { error: "A complete IDR price is required to simulate payment." };
     }
@@ -85,7 +81,7 @@ export async function simulateLifestyleBooking(categoryId, selection, contact, m
       ...guest,
       ...(click && { campaign: vendor.code, campaignClick: click, vendorId: vendor.vendor_id, vendorPackageId: offer.managed ? offer.id : null }),
       addOns: [{
-        name: offer.name, provider: listing?.sample ? provider : offer.provider, category: listing?.category.name || vendor.categoryName,
+        name: offer.name, provider, category: vendor?.categoryName || category.name,
         date, quantity: 1, amountIdr: experienceValue,
       }],
     };

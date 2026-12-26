@@ -3,8 +3,8 @@ import { driverExtra } from "../../../../vip-stay/stay-extras";
 import { MAX_ADD_ON_QUANTITY } from "../../../../vip-stay/trip";
 import { loadCheckoutSelection } from "../selection";
 import { bookingGuest } from "../../../../vip-stay/booking-guest";
-import { depositPrice } from "../../../../shopify/deposit";
-import { prepareShopifyTestCheckout, shopifyTestDepositPercent, shopifyTestEnabled } from "../../../../shopify/test-checkout";
+import { depositPrice, LIFESTYLE_DEPOSIT_PERCENT } from "../../../../shopify/deposit";
+import { prepareShopifyTestCheckout, shopifyTestEnabled } from "../../../../shopify/test-checkout";
 
 export async function POST(request, { params }) {
   if (!shopifyTestEnabled()) return Response.json({ error: "Shopify test checkout is disabled." }, { status: 404 });
@@ -24,13 +24,13 @@ export async function POST(request, { params }) {
 
   const { category: slug } = await params;
   const selectionResult = await loadCheckoutSelection(slug, { ...selection, package: selection.packageId });
-  const { valid, offer, provider, category, vendor, date, price } = selectionResult ?? {};
-  if (!valid || offer.url || price?.currency !== "IDR" || price.cents <= 0 || price.cents % 100 !== 0) {
+  const { valid, offer, provider, category, vendor, vendorId, date, price } = selectionResult ?? {};
+  if (!valid || !vendorId || offer.url || price?.currency !== "IDR" || price.cents <= 0 || price.cents % 100 !== 0) {
     return Response.json({ error: "This package is unavailable for Shopify test checkout." }, { status: 422 });
   }
 
   const driverRate = linePrice(driverExtra.rate, 1);
-  const split = depositPrice(price.cents + driverRate.cents * selection.driverDays, shopifyTestDepositPercent());
+  const split = depositPrice(price.cents + driverRate.cents * selection.driverDays, LIFESTYLE_DEPOSIT_PERCENT);
   if (!split || split.deposit !== selection.depositIdr || split.total !== selection.quoteIdr) {
     return Response.json({ error: "Pricing changed. Refresh the booking summary." }, { status: 422 });
   }
@@ -43,11 +43,14 @@ export async function POST(request, { params }) {
   const items = [{
     name: offer.name, provider: experienceProvider, category: vendor?.categoryName || category.name,
     packageId: String(offer.id), date, quantity: 1, amountIdr: price.cents / 100,
+    depositIdr: depositPrice(price.cents, LIFESTYLE_DEPOSIT_PERCENT).deposit,
+    ...(offer.sampleOffer || vendor?.samplePricing ? { sampleOffer: true } : {}),
   }];
   if (selection.driverDays) {
     items.push({
       name: driverExtra.name, category: "Trip extras", date, quantity: selection.driverDays,
       amountIdr: driverRate.cents * selection.driverDays / 100,
+      depositIdr: split.deposit - items[0].depositIdr,
     });
   }
   if (selection.esimRequested === true) {
@@ -66,7 +69,7 @@ export async function POST(request, { params }) {
   try {
     const checkoutUrl = await prepareShopifyTestCheckout("vip_prepare_shopify_test_deposit_experience", {
       experience_date: date, total_idr: split.total, deposit_idr: split.deposit, referral_code: vendor?.code ?? null,
-      vendor_key: vendor?.vendor_id ?? null, provider_name: provider ?? null, category_slug: slug, items, contact: guest,
+      vendor_key: vendorId ?? null, provider_name: provider ?? null, category_slug: slug, items, contact: guest,
     }, lineItems, customAttributes, split.deposit * 100);
     return Response.json({ checkoutUrl });
   } catch (error) {

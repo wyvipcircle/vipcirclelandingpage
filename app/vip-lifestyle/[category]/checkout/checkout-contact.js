@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { DepositSummary } from "../../../shopify/deposit-summary";
-import { depositPrice } from "../../../shopify/deposit";
+import { depositPrice, LIFESTYLE_DEPOSIT_PERCENT } from "../../../shopify/deposit";
 import { ShopifyCheckoutButton } from "../../../shopify/checkout-button";
 import { StayIcon } from "../../../stay-icon";
 import { PaymentDialog } from "../../../vip-stay/[id]/review/payment-dialog";
@@ -13,13 +13,13 @@ import { MAX_ADD_ON_QUANTITY } from "../../../vip-stay/trip";
 import { simulateLifestyleBooking } from "../../../vip-stay/website-booking";
 
 export function LifestyleCheckout({ name, price, rate, category, selection, displayDate, provider, providerUrl,
-  canSimulate, shopifyCheckout, depositPercent, samplePricing, conciergeEmail, children }) {
+  canSimulate, shopifyCheckout, samplePricing, conciergeEmail, children }) {
   const [driverDays, setDriverDays] = useState(0);
   const [esimRequested, setEsimRequested] = useState(false);
   const driverPrice = linePrice(driverExtra.rate, driverDays);
   const total = canSimulate && !providerUrl ? { ...price, cents: price.cents + driverPrice.cents } : price;
   const canBookHere = canSimulate && !providerUrl;
-  const deposit = depositPrice(total?.cents, depositPercent);
+  const deposit = depositPrice(total?.cents, LIFESTYLE_DEPOSIT_PERCENT);
   const experience = { ...selection, driverDays, esimRequested, quoteIdr: canBookHere ? total.cents / 100 : undefined };
   const conciergeBody = [
     `Experience: ${name}`, `Date: ${displayDate}`, `Provider: ${provider}`,
@@ -87,7 +87,8 @@ export function LifestyleCheckout({ name, price, rate, category, selection, disp
         {esimRequested && <li><strong>{esimExtra.name}</strong><span>On request</span></li>}
       </ul>
       {total && <div className="booking-summary-total"><span>{canBookHere ? "Total" : "Experience total"}</span><strong>{money(total)}</strong></div>}
-      {canBookHere && shopifyCheckout && deposit && <DepositSummary cents={total.cents} percent={depositPercent} partnerLabel={driverDays ? "your providers" : provider} />}
+      {canBookHere && shopifyCheckout && deposit && <DepositSummary split={deposit} partnerLabel={driverDays ? "your providers" : provider}
+        balanceNote="Your vendor will contact you to confirm the booking. Pay the remaining balance directly to the provider." />}
       {samplePricing && <p className="review-payment-note">Presentation pricing.</p>}
       {canBookHere && shopifyCheckout
         ? <ShopifyCheckoutButton endpoint={`/vip-lifestyle/${encodeURIComponent(category)}/checkout/shopify`}

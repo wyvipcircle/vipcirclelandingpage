@@ -9,15 +9,19 @@ export async function loadCheckoutSelection(slug, query) {
   const vendor = query.campaign === undefined ? null : await loadVendorCampaign(query.campaign);
   if (query.campaign !== undefined && (!vendor || vendor.slug !== slug)) return null;
   const listing = vendor ? { category: { name: vendor.name }, packages: vendor.packages, providers: [vendor.name] }
-    : await loadLifestyleCategory(slug);
+    : await loadLifestyleCategory(slug, { vendorCheckout: true });
   if (!listing) return null;
 
-  const { category, packages, providers, sample } = listing;
-  const offer = packages.find(({ id }) => id === query.package);
+  const { category, packages, providers, sample, legacyPackages, legacySample } = listing;
+  const currentOffer = packages.find(({ id }) => id === query.package);
+  const offer = currentOffer ?? legacyPackages?.find(({ id }) => id === query.package);
+  const usesProviderChoice = currentOffer ? sample : legacySample;
   const date = validBookingDate(query.date) && query.date >= baliToday() ? query.date : "";
-  const provider = sample ? providers.find((name) => name === query.provider) : offer?.provider;
-  const valid = (!vendor || vendor.bookable) && offer && date && (!sample || !providers.length || provider);
+  const provider = usesProviderChoice ? providers.find((name) => name === query.provider) : offer?.provider;
+  const valid = (!vendor || vendor.bookable) && offer && date && (!usesProviderChoice || !providers.length || provider);
   const back = `${vendor ? referralPath(vendor.code) : lifestyleCategoryHref(slug)}#lifestyle-packages`;
 
-  return { vendor, category, offer, date, provider, valid, back, price: linePrice(offer?.rate, 1) };
+  const matchingBrands = category.managedProviders?.filter((brand) => brand.name === provider) ?? [];
+  const vendorId = vendor?.vendor_id ?? offer?.vendorId ?? (matchingBrands.length === 1 ? matchingBrands[0].vendorId : null);
+  return { vendor, vendorId, category, offer, date, provider, valid, back, price: linePrice(offer?.rate, 1) };
 }
