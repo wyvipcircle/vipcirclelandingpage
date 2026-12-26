@@ -29,6 +29,18 @@ export const loadManagedCatalog = cache(async () => {
   return null;
 });
 
+export async function loadVendorDemoPins() {
+  const connection = catalogConnection();
+  if (!connection) return {};
+  try {
+    const response = await connection.post("/rest/v1/rpc/vip_stay_vendor_demo_pins", {});
+    if (response.ok) return await response.json();
+  } catch (error) {
+    console.error("VIPCIRCLE could not load the vendor demo pins", error.name);
+  }
+  return {};
+}
+
 function mergePublishedCards(defaults, managed, merge) {
   if (!managed) return defaults;
   const seedIds = new Set(defaults.map(({ id }) => id));

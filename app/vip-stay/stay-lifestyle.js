@@ -2,8 +2,9 @@ import { getContent } from "../cms/store";
 import { stayExtras } from "./stay-extras";
 import { lifestyleCategoryData } from "../vip-lifestyle/category-data";
 import { linePrice, money } from "./pricing";
+import { mapPoint } from "./trip";
 
-function vendorActivities(category, offers) {
+function vendorActivities(category, offers, demoPins) {
   return (category.managedProviders ?? []).filter((brand) => brand.vendorId).map((brand) => {
     const packages = Array.isArray(brand.packages) ? brand.packages.map((option) => ({
       id: option.id, name: option.name, includes: option.includes, provider: brand.name,
@@ -11,22 +12,25 @@ function vendorActivities(category, offers) {
     })) : [];
     const brandedOffers = offers.filter((offer) => offer.provider === brand.name && linePrice(offer.rate, 1) && !offer.url);
     const available = brand.bookable ? (packages.length ? packages : brandedOffers.slice(0, 3)) : [];
+    const coordinates = `${brand.latitude},${brand.longitude}`;
+    const example = mapPoint(coordinates) ? null : demoPins?.[brand.vendorId];
     return {
       id: `activities-vendor-${brand.vendorId}`, category: category.id, categoryName: category.name,
       name: brand.name, provider: brand.name, vendor: true, location: brand.location, photo: brand.photo || category.photo,
       gallery: [...new Set([brand.photo, ...(brand.gallery ?? [])].filter(Boolean))],
-      coordinates: `${brand.latitude},${brand.longitude}`, packages: available, rate: available[0]?.rate,
+      coordinates: example?.coordinates || coordinates, demoArea: example?.area,
+      packages: available, rate: available[0]?.rate,
     };
   });
 }
 
-export async function stayLifestyleActivities(propertyActivities) {
+export async function stayLifestyleActivities(propertyActivities, demoPins) {
   const { showcaseCards } = await getContent("vip-lifestyle");
   const remaining = new Set(propertyActivities);
   const activities = [];
   for (const category of showcaseCards) {
     const { packages, sample } = lifestyleCategoryData(category);
-    const vendors = vendorActivities(category, sample ? [] : packages);
+    const vendors = vendorActivities(category, sample ? [] : packages, demoPins);
     activities.push(...vendors);
     const local = propertyActivities.filter((item) => item.category === category.id ||
       (!item.category && item.photo && item.photo === category.photo));

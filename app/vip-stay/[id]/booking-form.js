@@ -178,6 +178,7 @@ export function BookingForm({ id, today, units, wholeProperty, activities, initi
       <div className="direct-booking booking-summary-card">
         <h2 id="trip-cart-title">Booking summary</h2>
         <form action={stayBookingHref(id)} method="get" onSubmit={review}>
+            {villa?.demoMode && <input type="hidden" name="vendorMap" value="demo" />}
             {campaign && <input type="hidden" name="campaign" value={campaign} />}
             {unit && <input type="hidden" name="unit" value={unit.id} />}
             {selectedActivities.map(({ id }) =>

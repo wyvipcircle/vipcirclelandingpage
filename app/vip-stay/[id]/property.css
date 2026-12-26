@@ -277,6 +277,8 @@
 .activity-package[data-no-photo] .activity-include-label { color: var(--gold-ink); }
 .activity-vendor-layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 18px; align-items: start; }
 .activity-vendor-map, .activity-vendor-list, .activity-vendor-profile { display: grid; gap: 10px; min-width: 0; }
+.activity-map-demo { padding: 9px 12px; border-radius: 8px; background: var(--cream); color: var(--gold-ink); font-size: .84rem; }
+.trip-pin-demo { border-style: dashed; }
 .activity-villa-label { display: flex; align-items: center; gap: 10px; padding: 10px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--wash); }
 .activity-villa-label svg { flex: none; }
 .activity-villa-label p, .activity-distance-note, .activity-vendor-profile > p { font-size: .84rem; color: var(--muted); }

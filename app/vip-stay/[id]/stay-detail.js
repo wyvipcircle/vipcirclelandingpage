@@ -1,4 +1,5 @@
 import "leaflet/dist/leaflet.css";
+import { loadVendorDemoPins } from "../../cms/managed-catalog";
 import { CampaignAvailability, RecommendedBy } from "../../r/[code]/recommended-by";
 import { ReferralVisit } from "../../r/[code]/referral-visit";
 import { baliToday } from "../../r/stay-data";
@@ -37,7 +38,9 @@ export async function StayDetail({ stay, query, campaign }) {
   const units = [...options.units, ...(options.wholeProperty ? [] : preview?.units ?? [])].map((unit) => ({
     ...unit, photo: unit.photo || photo,
   }));
-  const activities = await stayLifestyleActivities([...options.activities, ...(preview?.activities ?? [])]);
+  const vendorMapDemo = query.vendorMap === "demo";
+  const activities = await stayLifestyleActivities([...options.activities, ...(preview?.activities ?? [])],
+    vendorMapDemo ? await loadVendorDemoPins() : undefined);
   const exchangeRates = await stayExchangeRates([
     ...units.map(({ rate }) => rate), ...activities.flatMap((item) => activityPackages(item).map(({ rate }) => rate)),
   ]);
@@ -48,7 +51,9 @@ export async function StayDetail({ stay, query, campaign }) {
     ...trip.gallery.filter((item) => item?.photo && item.photo !== photo).map((item) => [item.photo, { src: item.photo, alt: item.name || name }]),
   ]).values()];
   const amenities = [...trip.amenities.filter((item) => item?.name), ...(preview?.amenities ?? [])];
-  const villa = { name, location: place, position: mapPoint(trip.coordinates), approximate: trip.approximate };
+  const villaPin = mapPoint(trip.coordinates);
+  const villa = { name, location: place, position: villaPin || (vendorMapDemo ? [-8.513, 115.264] : null),
+    approximate: trip.approximate, demoOrigin: vendorMapDemo && !villaPin, demoMode: vendorMapDemo };
   const points = [{ id: "property", name, coordinates: trip.coordinates }, ...activities.filter((item) => !item.vendor)].flatMap((item) => {
     const position = mapPoint(item.coordinates);
     return position ? [{ id: item.id, name: item.name, position, photo: item.photo }] : [];

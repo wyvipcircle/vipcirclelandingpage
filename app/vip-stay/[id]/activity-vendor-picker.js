@@ -41,15 +41,17 @@ export function ActivityVendorPicker({ options, villa, selected, onSelect, farth
 
   return <div className="activity-vendor-layout">
     <section className="activity-vendor-map" aria-label="Vendor map">
+      {villa?.demoMode && <p className="activity-map-demo"><strong>Training map.</strong> Example pins are for demonstration only. Distances to those pins are illustrative.</p>}
       {villa && <div className="activity-villa-label">
         <StayIcon name="pin" /><div><strong>{villa.name}</strong>
-          <p>{[villa.location, villa.approximate ? "Approximate villa location" : !villa.position ? "Villa pin unavailable" : null].filter(Boolean).join(" · ")}</p>
+          <p>{villa.demoOrigin ? "Demo villa pin · Ubud" : [villa.location,
+            villa.approximate ? "Approximate villa location" : !villa.position ? "Villa pin unavailable" : null].filter(Boolean).join(" · ")}</p>
         </div>
       </div>}
       <LifestyleMap points={points} active={selected} onSelect={onSelect} approximate={villa?.approximate}
         location={villa?.location} mapId="activity-vendor-map" />
       {villa?.position && vendors.some(({ position }) => position) && <p className="activity-distance-note">
-        List distances are straight-line estimates from the villa. Select a pin for a driving estimate.
+        List distances are straight-line estimates from the villa.{!villa.demoMode && " Select a pin for a driving estimate."}
       </p>}
     </section>
     <section className="activity-vendor-list" aria-label="Vendors in this category">
@@ -65,13 +67,14 @@ export function ActivityVendorPicker({ options, villa, selected, onSelect, farth
       </div>
       {ordered.map((item) => <button type="button" className="activity-vendor-option" key={item.id}
         aria-pressed={selected === item.id} onClick={() => onSelect(item.id)}>
-        <span><strong>{item.name}</strong><small>{item.location || (item.vendor && !item.position ? "Map pin unavailable" : "")}</small></span>
+        <span><strong>{item.name}</strong><small>{item.demoArea ? `${item.demoArea} · Demo pin` :
+          item.location || (item.vendor && !item.position ? "Map pin unavailable" : "")}</small></span>
         {item.distance !== null && <small>{item.distance < 0.1 ? "<0.1 km" : `${item.distance.toFixed(1)} km`}</small>}
       </button>)}
     </section>
     {destination && <section className="activity-vendor-profile" aria-labelledby="activity-vendor-profile-title">
       <h3 id="activity-vendor-profile-title">{destination.name}</h3>
-      {destination.location && <p>{destination.location}</p>}
+      {destination.demoArea ? <p>Demo pin · {destination.demoArea}</p> : destination.location && <p>{destination.location}</p>}
       {gallery.photos.length ? <ExperienceGallery key={destination.id} name={destination.name} {...gallery}/> : <p>No gallery photos available yet.</p>}
       {activityPackages(destination).length === 0 && <p>This vendor has no bookable packages yet. Choose another option to continue.</p>}
     </section>}

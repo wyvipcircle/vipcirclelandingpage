@@ -1,4 +1,5 @@
 import "leaflet/dist/leaflet.css";
+import { loadVendorDemoPins } from "../../../cms/managed-catalog";
 import { stayCampaignForProperty } from "../../../r/campaign-data";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -34,9 +35,11 @@ export default async function ReviewPage({ params, searchParams }) {
   if (query.campaign !== undefined && !campaign) notFound();
   const options = tripOptions(stay);
   const preview = propertyPreview(stay);
-  const activities = await stayLifestyleActivities([...options.activities, ...(preview?.activities ?? [])]);
+  const vendorMapDemo = query.vendorMap === "demo";
+  const activities = await stayLifestyleActivities([...options.activities, ...(preview?.activities ?? [])],
+    vendorMapDemo ? await loadVendorDemoPins() : undefined);
   const units = [...options.units, ...(options.wholeProperty ? [] : preview?.units ?? [])];
-  const selection = bookingSelection(query, activities);
+  const selection = { ...bookingSelection(query, activities), vendorMapDemo };
   if (options.wholeProperty) selection.unitId = "stay";
   const unit = units.find(({ id }) => id === selection.unitId);
   const today = baliToday();
@@ -59,8 +62,10 @@ export default async function ReviewPage({ params, searchParams }) {
     livePrice ? `${livePrice.currency} 1` : unit?.rate, ...activities.flatMap((item) => activityPackages(item).map(({ rate }) => rate)),
   ]);
   const trip = stayTrip(stay);
+  const villaPin = mapPoint(trip.coordinates);
   const villa = { name: stay.name, location: stay.location || countryName(stay.country),
-    position: mapPoint(trip.coordinates), approximate: trip.approximate };
+    position: villaPin || (vendorMapDemo ? [-8.513, 115.264] : null), approximate: trip.approximate,
+    demoOrigin: vendorMapDemo && !villaPin, demoMode: vendorMapDemo };
 
   return <PublicPage>
     <div className="direct-stay-header"><Header current="/vip-stay" /></div>

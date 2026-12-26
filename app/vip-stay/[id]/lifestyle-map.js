@@ -76,7 +76,7 @@ export function LifestyleMap({ points, active, onSelect, approximate, location, 
           maxZoom: 19,
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         }).addTo(instance);
-        if (origin && points.length > 1) {
+        if (origin && !origin.demoOrigin && points.some((point) => point !== origin && !point.demoArea)) {
           instance.attributionControl.addAttribution(
             '<a href="https://routing.openstreetmap.de/about.html">Routing by FOSSGIS / OSRM</a> · <a href="https://www.openstreetmap.org/fixthemap">Fix the map</a>',
           );
@@ -86,13 +86,14 @@ export function LifestyleMap({ points, active, onSelect, approximate, location, 
         const markers = new Map();
         for (const point of points) {
           const icon = L.divIcon({
-            className: `trip-pin ${point.id === "property" ? "trip-pin-villa" : ""}`,
+            className: `trip-pin ${point.id === "property" ? "trip-pin-villa" : ""}${point.demoArea || point.demoOrigin ? " trip-pin-demo" : ""}`,
             html: point.id === "property" ? villaIcon : activityIcon,
             iconSize: [36, 36],
           });
-          const marker = L.marker(point.position, { icon, title: point.name }).addTo(instance);
+          const title = point.demoArea || point.demoOrigin ? `${point.name} · Demo pin` : point.name;
+          const marker = L.marker(point.position, { icon, title }).addTo(instance);
           const label = document.createElement("span");
-          label.textContent = point.name;
+          label.textContent = title;
           marker.bindPopup(label, { maxWidth: 235, autoPanPadding: [14, 14] });
           const element = marker.getElement();
           element.addEventListener("click", () => onSelect(point.id));
@@ -132,6 +133,12 @@ export function LifestyleMap({ points, active, onSelect, approximate, location, 
     marker.openPopup();
     state.instance.panTo(marker.getLatLng(), { animate: false });
     if (active === "property") return;
+
+    if (destination.demoArea || origin?.demoOrigin) {
+      marker.setPopupContent(routePopup(destination, destination.demoArea
+        ? `Demo pin · ${destination.demoArea}` : "Training map · Demo villa pin"));
+      return;
+    }
 
     if (vendors) {
       const query = new URLSearchParams({ api: "1", destination: destination.position.join(",") });
