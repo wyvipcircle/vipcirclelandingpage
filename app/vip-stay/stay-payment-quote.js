@@ -49,8 +49,8 @@ export async function stayPaymentQuote(id, selection, { verifyQuote = false } = 
   if (property.rateSource === "pms" && !stayPrice) {
     return { error: "The PMS has no bookable price for these dates. Choose different dates or contact VIP Circle." };
   }
-  const rates = await stayExchangeRates([stayPrice?.currency ? `${stayPrice.currency} 1` : unit.rate]);
   const original = [stayPrice, ...selected.map((item) => activityPrice(item, quantities[item.id]))];
+  const rates = await stayExchangeRates(original.filter(Boolean).map(({ currency }) => `${currency} 1`));
   const prices = original.map((price) => priceInIdr(price, rates));
   const totals = priceTotals(prices);
   if (prices.some((price) => !price) || totals.size !== 1 || !totals.has("IDR") || totals.get("IDR") % 100 !== 0) {

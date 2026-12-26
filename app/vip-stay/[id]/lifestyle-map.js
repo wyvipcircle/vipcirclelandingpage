@@ -48,7 +48,7 @@ function routePopup(destination, message, directions, approximate) {
   return popup;
 }
 
-export function LifestyleMap({ points, active, onSelect, approximate, location, vendors = false, overviewBounds }) {
+export function LifestyleMap({ points, active, onSelect, approximate, location, vendors = false, overviewBounds, mapId }) {
   const canvas = useRef(null);
   const map = useRef(null);
   const routes = useRef(new Map());
@@ -81,6 +81,8 @@ export function LifestyleMap({ points, active, onSelect, approximate, location, 
             '<a href="https://routing.openstreetmap.de/about.html">Routing by FOSSGIS / OSRM</a> · <a href="https://www.openstreetmap.org/fixthemap">Fix the map</a>',
           );
         }
+        const bounds = points.length ? points.map((point) => point.position) : overviewBounds;
+        instance.fitBounds(bounds, { padding: [32, 32], maxZoom: points.length === 1 ? 14 : 15 });
         const markers = new Map();
         for (const point of points) {
           const icon = L.divIcon({
@@ -92,11 +94,15 @@ export function LifestyleMap({ points, active, onSelect, approximate, location, 
           const label = document.createElement("span");
           label.textContent = point.name;
           marker.bindPopup(label, { maxWidth: 235, autoPanPadding: [14, 14] });
-          marker.on("click", () => onSelect(point.id));
+          const element = marker.getElement();
+          element.addEventListener("click", () => onSelect(point.id));
+          element.addEventListener("keydown", (event) => {
+            if (event.key !== "Enter" && event.key !== " ") return;
+            event.preventDefault();
+            onSelect(point.id);
+          });
           markers.set(point.id, marker);
         }
-        const bounds = points.length ? points.map((point) => point.position) : overviewBounds;
-        instance.fitBounds(bounds, { padding: [32, 32], maxZoom: points.length === 1 ? 14 : 15 });
         resize = new ResizeObserver(() => instance.invalidateSize());
         resize.observe(canvas.current);
         map.current = { instance, markers, L };
@@ -116,7 +122,11 @@ export function LifestyleMap({ points, active, onSelect, approximate, location, 
   useEffect(() => {
     const state = map.current;
     const marker = state?.markers.get(active);
-    if (!ready || !marker) return;
+    if (!ready) return;
+    if (!marker) {
+      state?.instance.closePopup();
+      return;
+    }
 
     const destination = points.find((point) => point.id === active);
     marker.openPopup();
@@ -206,7 +216,7 @@ export function LifestyleMap({ points, active, onSelect, approximate, location, 
 
   const mapLink = location ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}` : "";
   const hasMap = showMap && !failed;
-  return <div className="lifestyle-map" id={vendors ? "vendor-map" : "experience-map"}>
+  return <div className="lifestyle-map" id={mapId || (vendors ? "vendor-map" : "experience-map")}>
     {hasMap && <div className="lifestyle-map-stage">
       <div ref={canvas} className="lifestyle-map-canvas" role="region" aria-label={vendors ? "Map of vendor locations" : "Map of the property and nearby activities"} />
       {ready && points.length > 1 && <button type="button" className="trip-map-reset" onClick={resetView} aria-label="Reset map view" title="Reset map view">

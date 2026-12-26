@@ -5,6 +5,7 @@ import { baliToday } from "../../r/stay-data";
 import { Header } from "../../interactions";
 import { PublicPage } from "../../site";
 import { StayIcon } from "../../stay-icon";
+import { activityPackages } from "../activity-packages";
 import { bookingSelection } from "../booking-selection";
 import { ListingFacts } from "../listing-card";
 import { countryName } from "../listings";
@@ -37,7 +38,9 @@ export async function StayDetail({ stay, query, campaign }) {
     ...unit, photo: unit.photo || photo,
   }));
   const activities = await stayLifestyleActivities([...options.activities, ...(preview?.activities ?? [])]);
-  const exchangeRates = await stayExchangeRates(units.map(({ rate }) => rate));
+  const exchangeRates = await stayExchangeRates([
+    ...units.map(({ rate }) => rate), ...activities.flatMap((item) => activityPackages(item).map(({ rate }) => rate)),
+  ]);
   const initial = bookingSelection(query, activities);
   const photos = [...new Map([
     ...(photo ? [[photo, { src: photo, alt: name }]] : []),
@@ -45,7 +48,8 @@ export async function StayDetail({ stay, query, campaign }) {
     ...trip.gallery.filter((item) => item?.photo && item.photo !== photo).map((item) => [item.photo, { src: item.photo, alt: item.name || name }]),
   ]).values()];
   const amenities = [...trip.amenities.filter((item) => item?.name), ...(preview?.amenities ?? [])];
-  const points = [{ id: "property", name, coordinates: trip.coordinates }, ...activities].flatMap((item) => {
+  const villa = { name, location: place, position: mapPoint(trip.coordinates), approximate: trip.approximate };
+  const points = [{ id: "property", name, coordinates: trip.coordinates }, ...activities.filter((item) => !item.vendor)].flatMap((item) => {
     const position = mapPoint(item.coordinates);
     return position ? [{ id: item.id, name: item.name, position, photo: item.photo }] : [];
   });
@@ -57,7 +61,7 @@ export async function StayDetail({ stay, query, campaign }) {
       <article className="direct-stay wide">
         <PropertyGallery photos={photos} name={name} />
         <BookingForm key={id} id={id} today={baliToday()} units={units} wholeProperty={options.wholeProperty} activities={activities} initial={initial}
-          exchangeRates={exchangeRates} campaign={campaign?.code} bookable={campaign?.bookable} points={points} approximate={trip.approximate} location={place ? `${name}, ${place}` : null}>
+          exchangeRates={exchangeRates} campaign={campaign?.code} bookable={campaign?.bookable} points={points} villa={villa} approximate={trip.approximate} location={place ? `${name}, ${place}` : null}>
           <div className="property-intro">
             <div>
               <p className="eyebrow">VIP Stay{stay.type && stay.type !== "Villa" ? ` · ${stay.type}` : ""}</p>

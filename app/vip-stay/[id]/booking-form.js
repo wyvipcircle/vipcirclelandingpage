@@ -49,15 +49,14 @@ function CheckoutItems({ unit, activities, quantities, onRemove }) {
   </ul>;
 }
 
-export function BookingForm({ id, today, units, wholeProperty, activities, initial, points, approximate, location, campaign, bookable = true, exchangeRates, children }) {
+export function BookingForm({ id, today, units, wholeProperty, activities, initial, points, villa, approximate, location, campaign, bookable = true, exchangeRates, children }) {
   const [unitId, setUnitId] = useState(wholeProperty ? "stay" : initial.unitId || (units.find((item) => item.id === "stay")?.id ?? (units.length === 1 ? units[0].id : "")));
   const [quantities, setQuantities] = useState(initial.quantities);
   const [addOns, setAddOns] = useState(initial.addOns);
   const [choosing, setChoosing] = useState(null);
-  const [shownOptions, setShownOptions] = useState({});
   const groups = new Map();
   for (const activity of activities) {
-    if (activity.reviewOnly) continue;
+    if (activity.reviewOnly || (activity.legacyOnly && !quantities[activity.id])) continue;
     const key = activity.category || activity.id;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(activity);
@@ -67,9 +66,8 @@ export function BookingForm({ id, today, units, wholeProperty, activities, initi
     ...groups,
   ]);
   const activeGroup = groups.get(choosing);
-  const currentOption = (group, items) => items.find((entry) => entry.id === shownOptions[group]) ||
-    items.find((entry) => quantities[entry.id]) || items[0];
-  const chosenActivity = activeGroup && currentOption(choosing, activeGroup);
+  const currentOption = (items) => items.find((entry) => quantities[entry.id]) || items[0];
+  const chosenActivity = activeGroup && currentOption(activeGroup);
   const [active, setActive] = useState(null);
   const [guestCount, setGuestCount] = useState(initial.guests ?? 1);
   const [checkIn, setCheckIn] = useState(initial.checkIn);
@@ -133,11 +131,11 @@ export function BookingForm({ id, today, units, wholeProperty, activities, initi
       <section className="trip-section" id="local-experiences" aria-labelledby="local-experiences-title">
         <p className="eyebrow">VIP Lifestyle</p>
         <h2 id="local-experiences-title">Around your stay</h2>
-        <p className="trip-body-copy">Find a local experience, then choose a date and package to add it to your stay.</p>
+        <p className="trip-body-copy">Explore brands near your villa, then choose a date and package.</p>
         {orderedGroups.size === 0 && <p className="trip-body-copy">Add-ons are coming soon for this property.</p>}
         {orderedGroups.size > 0 && <div className="trip-activities">
           {Array.from(orderedGroups, ([group, items]) => {
-            const item = currentOption(group, items);
+            const item = currentOption(items);
             const choice = quantities[item.id] ? bookedActivity(item, addOns[item.id]) : null;
             const title = group === "dining" ? "VIP Private Dining" : item.categoryName || item.name;
             const cover = activityCoverCategories.has(group)
@@ -149,13 +147,13 @@ export function BookingForm({ id, today, units, wholeProperty, activities, initi
                 <img src={cover} alt="" loading="lazy" />
                 <h3>{title}</h3>
                 <button className="trip-activity-choose" type="button"
-                  aria-label={`Choose package and date for ${title}`} onClick={() => setChoosing(group)}>
-                  Choose Package &amp; Date <StayIcon name="arrow" />
+                  aria-label={`Choose a vendor for ${title}`} onClick={() => setChoosing(group)}>
+                  Choose vendor <StayIcon name="arrow" />
                 </button>
               </div>
               {choice && <div className="trip-activity-action">
                 {choice.packageName && <p className="trip-activity-booked">
-                  {choice.packageName} · {bookingDateFormat.format(bookingDate(choice.date))}
+                  {choice.vendor && `${choice.name} · `}{choice.packageName} · {bookingDateFormat.format(bookingDate(choice.date))}
                 </p>}
                 {(choice.rate || item.rate) && <p className="trip-card-rate">{choice.rate || item.rate}</p>}
                 <div className="trip-stepper" role="group" aria-label={`Quantity for ${item.name}`}>
@@ -224,18 +222,16 @@ export function BookingForm({ id, today, units, wholeProperty, activities, initi
     <a className="trip-mobile-cart" href="#trip-cart">Your trip <span>{count} {count === 1 ? "item" : "items"} <StayIcon name="arrow" /></span></a>
 
     {chosenActivity && <ActivityDialog activity={chosenActivity} today={today} checkIn={checkIn} checkOut={checkOut}
-      options={activeGroup} initial={quantities[chosenActivity.id] ? addOns[chosenActivity.id] : null}
-      onOptionChange={(id) => {
-        setShownOptions({ ...shownOptions, [choosing]: id });
-        return quantities[id] ? addOns[id] : null;
-      }}
-      onShowMap={points.some((point) => point.id === chosenActivity.id) ? () => {
-        setActive(chosenActivity.id);
-        setChoosing(null);
-      } : undefined}
-      onClose={() => setChoosing(null)} onAdd={(choice) => {
-        setAddOns({ ...addOns, [chosenActivity.id]: choice });
-        if (!quantities[chosenActivity.id]) adjust(chosenActivity.id, 1);
+      categories={[...orderedGroups]} category={choosing} villa={villa}
+      initial={quantities[chosenActivity.id] ? addOns[chosenActivity.id] : null}
+      onClose={() => setChoosing(null)} onAdd={(choice, selectedId) => {
+        const replaced = activeGroup.some(({ id }) => id === selectedId) &&
+          selectedId !== chosenActivity.id && quantities[chosenActivity.id] && addOns[chosenActivity.id];
+        setAddOns({ ...addOns, [selectedId]: choice });
+        setQuantities((current) => ({
+          ...current, ...(replaced ? { [chosenActivity.id]: 0 } : {}),
+          [selectedId]: current[selectedId] || (replaced ? current[chosenActivity.id] : 1),
+        }));
         document.getElementById("trip-cart")?.querySelector('input[name="checkOut"]')?.setCustomValidity("");
         setChoosing(null);
       }} />}

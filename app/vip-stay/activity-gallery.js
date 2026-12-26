@@ -4,6 +4,7 @@ const galleryCategories = new Set([
 ]);
 
 export function activityGallery(activity, packages) {
+  if (activity.vendor) return { photos: activity.gallery ?? [], illustrative: false };
   if (galleryCategories.has(activity.category)) {
     return {
       photos: Array.from({ length: 6 }, (_, index) => `/media/activity-galleries/${activity.category}-${index + 1}.webp`),

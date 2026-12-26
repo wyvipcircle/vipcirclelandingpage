@@ -17,7 +17,7 @@ import { simulateWebsiteBooking } from "../../website-booking";
 import { PaymentDialog } from "./payment-dialog";
 import { BookingAttribution, GuestDetails } from "./review-options";
 
-export function BookingReview({ id, name, place, photo, unit, livePrice, activities, selection, creators, today, campaign, recommendedBy, exchangeRates, shopifyCheckout, depositPercent }) {
+export function BookingReview({ id, name, place, photo, villa, unit, livePrice, activities, selection, creators, today, campaign, recommendedBy, exchangeRates, shopifyCheckout, depositPercent }) {
   const [quantities, setQuantities] = useState(selection.quantities);
   const [addOns, setAddOns] = useState(selection.addOns);
   const [choosing, setChoosing] = useState(null);
@@ -29,9 +29,13 @@ export function BookingReview({ id, name, place, photo, unit, livePrice, activit
   const selectedLifestyle = selected.filter((item) => !item.reviewOnly);
   const driver = selected.find(({ id }) => id === driverExtra.id);
   const esimRequested = Boolean(quantities[esimExtra.id]);
+  const categories = new Map();
   const availableCategories = new Map();
   for (const item of activities) {
-    if (item.category && !quantities[item.id] && !availableCategories.has(item.category)) {
+    if (!item.category || (item.legacyOnly && !quantities[item.id])) continue;
+    if (!categories.has(item.category)) categories.set(item.category, []);
+    categories.get(item.category).push(item);
+    if (!quantities[item.id] && !availableCategories.has(item.category)) {
       availableCategories.set(item.category, item);
     }
   }
@@ -57,10 +61,11 @@ export function BookingReview({ id, name, place, photo, unit, livePrice, activit
   const paymentSelection = { ...selection, quantities, addOns, campaign, quoteIdr: totals.get("IDR") / 100 };
   const editHref = stayBookingHref(id, { ...selection, quantities, addOns }, false, campaign);
 
-  function adjust(key, change, choices = addOns) {
+  function adjust(key, change, choices = addOns, replace = null) {
     const item = activities.find(({ id }) => id === key);
     const limit = activityQuantityLimit(item, choices[key]?.date, selection.checkOut);
-    const next = { ...quantities, [key]: Math.min(limit, Math.max(0, (quantities[key] ?? 0) + change)) };
+    const next = { ...quantities, ...(replace ? { [replace]: 0 } : {}),
+      [key]: Math.min(limit, Math.max(0, (quantities[key] ?? 0) + change)) };
     setQuantities(next);
     window.history.replaceState(null, "", stayBookingHref(id, { ...selection, quantities: next, addOns: choices }, true, campaign));
   }
@@ -209,8 +214,7 @@ export function BookingReview({ id, name, place, photo, unit, livePrice, activit
                 <h3>{item.categoryName}</h3>
               </div>
               <div className="review-extra-action">
-                {item.rate && <p>{item.rate}</p>}
-                <button disabled={pending} type="button" aria-label={`Add ${item.name}`} onClick={() => setChoosing(item)}>Add +</button>
+                <button disabled={pending} type="button" aria-label={`Choose a vendor for ${item.categoryName}`} onClick={() => setChoosing(item)}>Choose vendor</button>
               </div>
             </article>)}
           </div>}
@@ -263,10 +267,14 @@ export function BookingReview({ id, name, place, photo, unit, livePrice, activit
       </aside>
     </form>
     {choosing && <ActivityDialog activity={choosing} today={today} checkIn={selection.checkIn} checkOut={selection.checkOut}
-      initial={quantities[choosing.id] ? addOns[choosing.id] : null} onClose={() => setChoosing(null)} onAdd={(choice) => {
-        const next = { ...addOns, [choosing.id]: choice };
+      categories={choosing.category && !choosing.legacyOnly ? [...categories] : undefined}
+      category={choosing.category} villa={villa}
+      initial={quantities[choosing.id] ? addOns[choosing.id] : null} onClose={() => setChoosing(null)} onAdd={(choice, selectedId) => {
+        const next = { ...addOns, [selectedId]: choice };
+        const replaced = categories.get(choosing.category)?.some(({ id }) => id === selectedId) &&
+          selectedId !== choosing.id && quantities[choosing.id] && addOns[choosing.id];
         setAddOns(next);
-        adjust(choosing.id, quantities[choosing.id] ? 0 : 1, next);
+        adjust(selectedId, quantities[selectedId] ? 0 : replaced ? quantities[choosing.id] : 1, next, replaced ? choosing.id : null);
         setChoosing(null);
       }} />}
   </>;

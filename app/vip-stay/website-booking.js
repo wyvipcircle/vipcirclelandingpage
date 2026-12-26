@@ -43,8 +43,8 @@ export async function simulateWebsiteBooking(id, selection, contact, method, tok
       value_idr: total / 100,
       contact: { ...guest, guests, accommodation: unit.name, propertyId: property.propertyId,
         ...(click && { campaign: campaign.code, campaignClick: click, accommodationIdr: prices[0].cents / 100 }),
-        addOns: selected.map(({ id, name, packageName, date }, index) => ({
-          name, packageName, date, quantity: quantities[id], amountIdr: prices[index + 1].cents / 100,
+        addOns: selected.map(({ id, name, packageName, provider, date }, index) => ({
+          name, packageName, provider, date, quantity: quantities[id], amountIdr: prices[index + 1].cents / 100,
         })) },
     });
   } catch {

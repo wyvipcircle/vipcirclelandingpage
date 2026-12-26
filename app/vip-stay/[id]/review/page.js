@@ -1,3 +1,4 @@
+import "leaflet/dist/leaflet.css";
 import { stayCampaignForProperty } from "../../../r/campaign-data";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,12 +9,13 @@ import { PublicPage } from "../../../site";
 import { shopifyTestDepositPercent, shopifyTestEnabled } from "../../../shopify/test-checkout";
 import { StayIcon } from "../../../stay-icon";
 import { activityDateInTrip, activityQuantityLimit, bookingSelection, stayBookingHref } from "../../booking-selection";
+import { activityPackages } from "../../activity-packages";
 import { stayExchangeRates } from "../../exchange-rates";
 import { countryName } from "../../listings";
 import { stayLifestyleActivities } from "../../stay-lifestyle";
 import { pmsStayPrice } from "../../pms-pricing";
 import { propertyPreview } from "../../property-preview";
-import { tripOptions } from "../../trip";
+import { mapPoint, stayTrip, tripOptions } from "../../trip";
 import { BookingReview } from "./booking-review";
 import "../property.css";
 import "./review.css";
@@ -53,13 +55,18 @@ export default async function ReviewPage({ params, searchParams }) {
 
   const livePrice = valid && !stale && stay.rateSource === "pms" ? await pmsStayPrice(stay, selection) : null;
   const pmsUnavailable = stay.rateSource === "pms" && !livePrice;
-  const exchangeRates = await stayExchangeRates([livePrice ? `${livePrice.currency} 1` : unit?.rate]);
+  const exchangeRates = await stayExchangeRates([
+    livePrice ? `${livePrice.currency} 1` : unit?.rate, ...activities.flatMap((item) => activityPackages(item).map(({ rate }) => rate)),
+  ]);
+  const trip = stayTrip(stay);
+  const villa = { name: stay.name, location: stay.location || countryName(stay.country),
+    position: mapPoint(trip.coordinates), approximate: trip.approximate };
 
   return <PublicPage>
     <div className="direct-stay-header"><Header current="/vip-stay" /></div>
     <div className="booking-review wide">
       {valid && !stale && !pmsUnavailable ? <BookingReview id={id} name={stay.name} photo={stay.photo}
-        place={stay.location || countryName(stay.country)} unit={unit} livePrice={livePrice} activities={activities} selection={selection} exchangeRates={exchangeRates} today={today} creators={creators} campaign={campaign?.code}
+        place={villa.location} villa={villa} unit={unit} livePrice={livePrice} activities={activities} selection={selection} exchangeRates={exchangeRates} today={today} creators={creators} campaign={campaign?.code}
         shopifyCheckout={shopifyTestEnabled()} depositPercent={shopifyTestDepositPercent()} recommendedBy={campaign?.creators.find(({ featured }) => featured)?.name} />
         : <>
           <h1>Your booking</h1>
