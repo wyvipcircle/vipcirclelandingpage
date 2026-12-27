@@ -16,8 +16,9 @@ export function validBookingDate(value) {
 }
 
 export function activityChoice(activity, packageId, date) {
-  if (!validBookingDate(date) || !activityPackages(activity).some(({ id }) => id === packageId)) return null;
-  return { packageId, date };
+  if (!validBookingDate(date)) return null;
+  const option = activityPackages(activity).find(({ id, stayLegacyId }) => id === packageId || (stayLegacyId && stayLegacyId === packageId));
+  return option ? { packageId: option.id, date } : null;
 }
 
 export function activityDateInTrip(date, today, checkIn, checkOut) {

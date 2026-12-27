@@ -8,7 +8,7 @@ import { ActivityCalendar } from "../vip-stay/activity-calendar";
 import { lifestyleCategoryHref } from "./categories";
 import { PackageInclusions } from "./package-inclusions";
 
-export function CategoryOffers({ providers, packages, sample, vendorSelection, category, today, campaign, bookable = true, samplePricing, vendorPhotos }) {
+export function CategoryOffers({ providers, packages, sample, vendorSelection, category, today, campaign, bookable = true, vendorPhotos }) {
   const [selectedProvider, selectProvider] = useState(providers[0]);
   const visiblePackages = vendorSelection && selectedProvider
     ? packages.filter((offer) => offer.provider === selectedProvider) : packages;
@@ -38,7 +38,6 @@ export function CategoryOffers({ providers, packages, sample, vendorSelection, c
 
     <section id="lifestyle-packages" className="lifestyle-packages" aria-labelledby="lifestyle-packages-title">
       <h2 id="lifestyle-packages-title">Packages</h2>
-      {samplePricing && <p className="lifestyle-directory-note">Sample packages and presentation pricing.</p>}
       {visiblePackages.length === 0 && <p className="lifestyle-directory-note">Packages will appear here once published.</p>}
       <div className="lifestyle-package-list">
         {visiblePackages.map((offer) => <article className="lifestyle-package" key={offer.id}>

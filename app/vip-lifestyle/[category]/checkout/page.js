@@ -34,7 +34,7 @@ export default async function LifestyleCheckoutPage({ params, searchParams }) {
       {valid ? <LifestyleCheckout name={offer.name} price={price} rate={displayRate(offer.rate)} category={slug}
         selection={{ packageId: offer.id, date, provider: provider || "", campaign: vendor?.code }}
         displayDate={displayDate} provider={provider || category.name} providerUrl={providerUrl} canSimulate={canSimulate}
-        depositPercent={depositPercent} shopifyCheckout={shopifyTestEnabled() && Boolean(vendorId) && price?.cents > 0} samplePricing={vendor?.samplePricing} conciergeEmail={conciergeEmail}>
+        depositPercent={depositPercent} shopifyCheckout={shopifyTestEnabled() && Boolean(vendorId) && price?.cents > 0} conciergeEmail={conciergeEmail}>
         <section className="review-section">
           <h2>Experience details</h2>
           <div className="review-property">

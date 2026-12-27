@@ -13,7 +13,7 @@ import { MAX_ADD_ON_QUANTITY } from "../../../vip-stay/trip";
 import { simulateLifestyleBooking } from "../../../vip-stay/website-booking";
 
 export function LifestyleCheckout({ name, price, rate, category, selection, displayDate, provider, providerUrl,
-  canSimulate, shopifyCheckout, depositPercent, samplePricing, conciergeEmail, children }) {
+  canSimulate, shopifyCheckout, depositPercent, conciergeEmail, children }) {
   const [driverDays, setDriverDays] = useState(0);
   const [esimRequested, setEsimRequested] = useState(false);
   const driverPrice = linePrice(driverExtra.rate, driverDays);
@@ -89,7 +89,6 @@ export function LifestyleCheckout({ name, price, rate, category, selection, disp
       {total && <div className="booking-summary-total"><span>{canBookHere ? "Total" : "Experience total"}</span><strong>{money(total)}</strong></div>}
       {canBookHere && shopifyCheckout && deposit && <DepositSummary split={deposit} partnerLabel={driverDays ? "your providers" : provider}
         balanceNote="Your vendor will contact you to confirm the booking. Pay the remaining balance directly to the provider." />}
-      {samplePricing && <p className="review-payment-note">Presentation pricing.</p>}
       {canBookHere && shopifyCheckout
         ? <ShopifyCheckoutButton endpoint={`/vip-lifestyle/${encodeURIComponent(category)}/checkout/shopify`}
           payload={() => {

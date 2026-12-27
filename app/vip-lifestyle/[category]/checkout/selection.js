@@ -12,13 +12,11 @@ export async function loadCheckoutSelection(slug, query) {
     : await loadLifestyleCategory(slug, { vendorCheckout: true });
   if (!listing) return null;
 
-  const { category, packages, providers, sample, legacyPackages, legacySample } = listing;
-  const currentOffer = packages.find(({ id }) => id === query.package);
-  const offer = currentOffer ?? legacyPackages?.find(({ id }) => id === query.package);
-  const usesProviderChoice = currentOffer ? sample : legacySample;
+  const { category, packages, providers, sample } = listing;
+  const offer = packages.find(({ id, legacyId }) => id === query.package || (legacyId && legacyId === query.package));
   const date = validBookingDate(query.date) && query.date >= baliToday() ? query.date : "";
-  const provider = usesProviderChoice ? providers.find((name) => name === query.provider) : offer?.provider;
-  const valid = (!vendor || vendor.bookable) && offer && date && (!usesProviderChoice || !providers.length || provider);
+  const provider = sample ? providers.find((name) => name === query.provider) : offer?.provider;
+  const valid = (!vendor || vendor.bookable) && offer && date && (!sample || !providers.length || provider);
   const back = `${vendor ? referralPath(vendor.code) : lifestyleCategoryHref(slug)}#lifestyle-packages`;
 
   const matchingBrands = category.managedProviders?.filter((brand) => brand.name === provider) ?? [];

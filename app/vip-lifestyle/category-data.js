@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { getContent } from "../cms/store";
 import { lifestyleCategories } from "../content";
 import { shopifyTestEnabled } from "../shopify/test-checkout";
-import { money } from "../vip-stay/pricing";
+import { vendorPackageOffer } from "./vendor-packages";
 import { mapPoint } from "../vip-stay/trip";
 import { providerLocations } from "./provider-locations";
 import { lifestyleEditorial } from "./categories";
@@ -29,23 +29,17 @@ export async function loadLifestyleCategory(id, { vendorCheckout = false } = {})
   const listing = lifestyleCategoryData(category);
   if (!vendorCheckout || !Array.isArray(category.managedProviders)) return listing;
   const testCheckout = shopifyTestEnabled();
-  const examples = testCheckout ? lifestyleCategoryData({ ...category, packages: [], managedProviders: undefined }).packages : [];
-  const offers = category.managedProviders.filter((brand) => brand.vendorId).flatMap((brand) => {
-    const managed = brand.bookable ? (brand.packages ?? []).map((item) => ({
-      id: item.id, name: item.name, includes: item.includes,
-      rate: money({ currency: item.currency, cents: Math.round(Number(item.price) * 100) }),
-    })) : [];
-    const published = listing.packages.filter((offer) => !listing.sample && offer.provider === brand.name);
-    const packages = managed.length ? managed : published.length ? published : examples.map((offer) => ({ ...offer, sampleOffer: true }));
-    return packages.map((offer) => ({
-      ...offer,
-      id: `${brand.vendorId}-${offer.id}`,
-      vendorId: brand.vendorId,
-      provider: brand.name,
-      image: brand.photo || offer.image || category.photo,
-    }));
-  });
-  return { ...listing, packages: offers, legacyPackages: listing.packages, legacySample: listing.sample, sample: false, vendorSelection: true };
+  const offers = category.managedProviders.filter((brand) => brand.vendorId && brand.bookable).flatMap((brand) =>
+    (brand.websitePackages ?? brand.packages ?? []).map(vendorPackageOffer).filter((offer) => testCheckout || !offer.sampleOffer)
+      .map((offer) => ({
+        ...offer,
+        id: `${brand.vendorId}-${offer.id}`,
+        legacyId: offer.legacyId && `${brand.vendorId}-${offer.legacyId}`,
+        vendorId: brand.vendorId,
+        provider: brand.name,
+        image: brand.photo || offer.image || category.photo,
+      })));
+  return { ...listing, packages: offers, sample: false, vendorSelection: true };
 }
 
 export function lifestyleCategoryData(category) {

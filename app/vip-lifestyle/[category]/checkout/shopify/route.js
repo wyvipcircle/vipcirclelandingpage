@@ -44,7 +44,7 @@ export async function POST(request, { params }) {
     name: offer.name, provider: experienceProvider, category: vendor?.categoryName || category.name,
     packageId: String(offer.id), date, quantity: 1, amountIdr: split.experience.total,
     depositIdr: split.experience.deposit,
-    ...(offer.sampleOffer || vendor?.samplePricing ? { sampleOffer: true } : {}),
+    ...(offer.sampleOffer ? { sampleOffer: true } : {}),
   }];
   if (selection.driverDays) {
     items.push({

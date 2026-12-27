@@ -39,15 +39,15 @@ export async function GET() {
       };
     }),
     categories: lifestyle.cards.map((card) => {
-      const { providers, packages, mapPoints } = lifestyleCategoryData(card);
+      const { providers, packages, mapLocations } = lifestyleCategoryData(card);
       return {
         id: card.id, name: card.name, description: card.description, photo: publicUrl(card.photo),
         page: publicUrl("/vip-lifestyle/" + encodeURIComponent(card.id)),
         providers: providers.map((name) => {
-          const point = mapPoints.find((point) => point.name === name && !point.illustrative);
+          const point = mapLocations.find((point) => point.name === name && point.position);
           return { name, latitude: point?.position[0], longitude: point?.position[1] };
         }),
-        locations: mapPoints.filter((point) => !point.illustrative),
+        locations: mapLocations.filter((point) => point.position),
         packages,
       };
     }),

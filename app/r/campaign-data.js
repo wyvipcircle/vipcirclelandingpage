@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { codePattern, stayRpc, tokenPattern } from "./stay-data";
+import { vendorPackageOffer } from "../vip-lifestyle/vendor-packages";
 import { loadLifestyleCategory } from "../vip-lifestyle/category-data";
 
 const validCode = (code) => typeof code === "string" && codePattern.test(code);
@@ -17,19 +18,13 @@ export const loadVendorCampaign = cache(async (code) => {
 
   const listing = vendor.category ? await loadLifestyleCategory(vendor.category) : null;
   const photo = vendor.photo_url || listing?.category.photo;
-  const managed = vendor.packages.length > 0;
-  const offers = managed
-    ? vendor.packages.map(({ id, name, price, includes }) => ({
-      id, name, rate: `IDR ${Number(price).toLocaleString("en-US")}`, includes, image: photo,
-    }))
-    : listing?.packages.filter(({ provider, url }) => !url && (!provider || provider === vendor.name)) ?? [];
+  const offers = (vendor.websitePackages ?? vendor.packages).map(vendorPackageOffer);
   return {
     ...vendor, photo,
     slug: vendor.category || "experience",
     categoryName: listing?.category.name || "VIP Lifestyle",
-    samplePricing: !managed && Boolean(listing?.sample),
     description: vendor.description || listing?.category.description,
-    packages: offers.map((offer) => ({ ...offer, provider: vendor.name, managed })),
+    packages: offers.map((offer) => ({ ...offer, image: offer.image || photo, provider: vendor.name, managed: true })),
   };
 });
 
