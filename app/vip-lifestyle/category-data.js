@@ -37,7 +37,7 @@ export async function loadLifestyleCategory(id, { vendorCheckout = false } = {})
         legacyId: offer.legacyId && `${brand.vendorId}-${offer.legacyId}`,
         vendorId: brand.vendorId,
         provider: brand.name,
-        image: brand.photo || offer.image || category.photo,
+        image: offer.image || brand.photo || category.photo,
       })));
   return { ...listing, packages: offers, sample: false, vendorSelection: true };
 }

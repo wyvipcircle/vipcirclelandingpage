@@ -18,8 +18,8 @@ export function ExperienceGallery({ photos, name, illustrative }) {
       </div>}
     </div>
     {photos.length > 1 && <div className="activity-gallery-thumbs" role="group" aria-label="Gallery thumbnails">
-      {photos.slice(1).map((photo, index) => <button key={photo} type="button"
-        aria-label={`View photo ${index + 2}`} aria-pressed={active === index + 1} onClick={() => setActive(index + 1)}>
+      {photos.map((photo, index) => <button key={photo} type="button"
+        aria-label={`View photo ${index + 1}`} aria-pressed={active === index} onClick={() => setActive(index)}>
         <img src={photo} alt="" loading="lazy" />
       </button>)}
     </div>}

@@ -44,7 +44,8 @@ export function ActivityDialog({ activity: initialActivity, today, checkIn, chec
   }
 
   const validDate = date && activityDateInTrip(date, today, checkIn, checkOut);
-  const validPackage = packages.some(({ id }) => id === packageId);
+  const selectedPackage = packages.find(({ id }) => id === packageId);
+  const validPackage = Boolean(selectedPackage);
 
   return <dialog className={`activity-dialog${chooseVendor ? " activity-dialog-vendors" : ""}`} ref={dialog} aria-labelledby="activity-dialog-title" onCancel={(event) => {
     event.preventDefault();
@@ -88,6 +89,7 @@ export function ActivityDialog({ activity: initialActivity, today, checkIn, chec
           {photo && <img src={photo} alt="" />}
           <span className="activity-package-copy">
             <strong>{option.name}</strong>{option.rate && <span>{option.rate}</span>}
+            {option.description && <span>{option.description}</span>}
             <span className="activity-include-label">Includes</span>
             <span role="list">{option.includes.map((item) => <span role="listitem" key={item}>• {item}</span>)}</span>
           </span>
@@ -95,6 +97,10 @@ export function ActivityDialog({ activity: initialActivity, today, checkIn, chec
         })}
         </div>
       </fieldset>
+      {validDate && selectedPackage?.gallery?.length > 0 &&
+        <ExperienceGallery key={selectedPackage.id} name={selectedPackage.name}
+          photos={[...new Set([selectedPackage.image, ...selectedPackage.gallery].filter(Boolean))]}/>}
+
     </div>}
     <footer>
       {step === "vendor" ? <button type="button" className="button button-primary" disabled={!packages.length} onClick={continueToPackage}>
