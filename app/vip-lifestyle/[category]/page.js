@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { loadVendorDemoPins } from "../../cms/managed-catalog";
+import { vendorPreviewLocations } from "../map-preview/locations";
 import { baliToday } from "../../r/stay-data";
 import { Hero, PublicPage } from "../../site";
 import { StayIcon } from "../../stay-icon";
@@ -23,6 +25,8 @@ export default async function LifestyleCategoryPage({ params }) {
   const listing = await loadLifestyleCategory((await params).category, { vendorCheckout: true });
   if (!listing) notFound();
   const { category, packages, providers, sample, vendorSelection, mapLocations } = listing;
+  const needsPreview = category.managedProviders?.length && mapLocations.some(({position}) => !position);
+  const locations = needsPreview ? vendorPreviewLocations([category], await loadVendorDemoPins()) : mapLocations;
 
   return <PublicPage>
     <div className="lifestyle-category-page">
@@ -35,7 +39,7 @@ export default async function LifestyleCategoryPage({ params }) {
         <Link className="lifestyle-back" href="/vip-lifestyle#lifestyle-showcase">
           <StayIcon name="left" /> All VIP Lifestyle categories
         </Link>
-        <VendorMap locations={mapLocations} overview />
+        <VendorMap locations={locations} overview />
         <CategoryOffers providers={providers} packages={packages} sample={sample} vendorSelection={vendorSelection} category={category.id} today={baliToday()} />
       </div>
     </div>

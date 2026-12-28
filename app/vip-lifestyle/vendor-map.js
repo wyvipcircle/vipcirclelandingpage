@@ -9,10 +9,11 @@ const baliBounds = [[-8.91, 114.42], [-8.02, 115.72]];
 export function VendorMap({ locations, overview = false, wholeIslandPreview = false }) {
   const [active, setActive] = useState(null);
   const points = useMemo(() => locations.filter(({ position }) => position), [locations]);
+  const hasPreview = locations.some(({ preview }) => preview);
 
   return <section className="lifestyle-packages vendor-locations" id="vendor-locations" aria-labelledby="vendor-locations-title">
     <h2 id="vendor-locations-title">Vendor locations</h2>
-    {wholeIslandPreview && <p className="lifestyle-directory-note">Preview pins are illustrative. Select a pin to inspect it. Directions are available for verified venues.</p>}
+    {(wholeIslandPreview || hasPreview) && <p className="lifestyle-directory-note">Preview pins are illustrative. Select a pin to inspect it. Directions are available for verified venues.</p>}
     {overview && points.length < locations.length && <p className="lifestyle-directory-note">
       {points.length ? "Some vendors are listed by area. Exact pins will appear when available."
         : "Showing the Bali area. Exact vendor pins will appear when available."}
