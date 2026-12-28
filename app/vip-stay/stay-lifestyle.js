@@ -1,37 +1,32 @@
-import { loadVendorDemoPins } from "../cms/managed-catalog";
 import { getContent } from "../cms/store";
 import { stayExtras } from "./stay-extras";
 import { lifestyleCategoryData } from "../vip-lifestyle/category-data";
 import { vendorPackageOffer } from "../vip-lifestyle/vendor-packages";
-import { mapPoint } from "./trip";
 
-function vendorActivities(category, demoPins) {
+function vendorActivities(category) {
   return (category.managedProviders ?? []).filter((brand) => brand.vendorId).map((brand) => {
     const packages = brand.bookable ? (brand.websitePackages ?? brand.packages ?? []).map((item) => ({
       ...vendorPackageOffer(item), provider: brand.name,
     })) : [];
     const coordinates = `${brand.latitude},${brand.longitude}`;
-    const example = mapPoint(coordinates) ? null : demoPins?.[brand.vendorId];
     return {
       id: `activities-vendor-${brand.vendorId}`, category: category.id, categoryName: category.name,
       name: brand.name, provider: brand.name, vendor: true, vendorId: brand.vendorId,
       depositPercent: brand.depositPercent ?? null, location: brand.location, photo: brand.photo || category.photo,
       gallery: [...new Set([brand.photo, ...(brand.gallery ?? [])].filter(Boolean))],
-      coordinates: example?.coordinates || coordinates, demoArea: example?.area,
+      coordinates,
       packages, rate: packages[0]?.rate,
     };
   });
 }
 
-export async function stayLifestyleActivities(propertyActivities, { includeLocations = false } = {}) {
-  const [{ showcaseCards }, demoPins] = await Promise.all([
-    getContent("vip-lifestyle"), includeLocations ? loadVendorDemoPins() : null,
-  ]);
+export async function stayLifestyleActivities(propertyActivities) {
+  const { showcaseCards } = await getContent("vip-lifestyle");
   const remaining = new Set(propertyActivities);
   const activities = [];
   for (const category of showcaseCards) {
     const { packages, sample } = lifestyleCategoryData(category);
-    const vendors = vendorActivities(category, demoPins);
+    const vendors = vendorActivities(category);
     activities.push(...vendors);
     function vendorTerms(provider) {
       const matching = vendors.filter((vendor) => vendor.provider === provider);

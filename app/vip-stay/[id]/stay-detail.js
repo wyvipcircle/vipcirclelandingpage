@@ -37,8 +37,7 @@ export async function StayDetail({ stay, query, campaign }) {
   const units = [...options.units, ...(options.wholeProperty ? [] : preview?.units ?? [])].map((unit) => ({
     ...unit, photo: unit.photo || photo,
   }));
-  const activities = await stayLifestyleActivities([...options.activities, ...(preview?.activities ?? [])],
-    { includeLocations: true });
+  const activities = await stayLifestyleActivities([...options.activities, ...(preview?.activities ?? [])]);
   const exchangeRates = await stayExchangeRates([
     ...units.map(({ rate }) => rate), ...activities.flatMap((item) => activityPackages(item).map(({ rate }) => rate)),
   ]);

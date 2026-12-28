@@ -55,6 +55,7 @@ export function LifestyleMap({ points, active, onSelect, approximate, location, 
   const origin = points.find((point) => point.id === "property");
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [tilesUnavailable, setTilesUnavailable] = useState(false);
 
   const showMap = points.length > 0 || Boolean(overviewBounds);
 
@@ -69,10 +70,12 @@ export function LifestyleMap({ points, active, onSelect, approximate, location, 
         const L = module.default;
         instance = L.map(canvas.current, { scrollWheelZoom: false, maxZoom: 18 });
         instance.attributionControl.setPrefix(false);
-        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        const tiles = L.tileLayer(process.env.NEXT_PUBLIC_MAP_TILE_URL || "https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
           maxZoom: 19,
-          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+          attribution: process.env.NEXT_PUBLIC_MAP_TILE_ATTRIBUTION || '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         }).addTo(instance);
+        tiles.on("tileerror", () => { if (!disposed) setTilesUnavailable(true); });
+        tiles.on("tileload", () => { if (!disposed) setTilesUnavailable(false); });
         if (origin && points.some((point) => point !== origin && !point.demoArea)) {
           instance.attributionControl.addAttribution(
             '<a href="https://routing.openstreetmap.de/about.html">Routing by FOSSGIS / OSRM</a> · <a href="https://www.openstreetmap.org/fixthemap">Fix the map</a>',
@@ -237,6 +240,10 @@ export function LifestyleMap({ points, active, onSelect, approximate, location, 
         </svg>
       </button>}
     </div>}
+    {hasMap && tilesUnavailable && <p role="status" className="activity-distance-note">
+      The map background is unavailable. You can still choose a vendor from the list and open directions.
+      {mapLink && <> <a href={mapLink} target="_blank" rel="noreferrer">Open area map</a></>}
+    </p>}
     {(!hasMap || points.length > 0) && <div className="lifestyle-map-legend">
       {hasMap ? <>
         {origin && <span className="map-dot villa" role="img"

@@ -53,7 +53,7 @@ export function ActivityDialog({ activity: initialActivity, today, checkIn, chec
   }}>
     <header>
       <div><p className="eyebrow">{chooseVendor
-        ? step === "vendor" ? "Step 1 of 2 · Choose a vendor" : "Step 2 of 2 · Date and package"
+        ? step === "vendor" ? "Step 1 of 2 · Choose a vendor" : "Step 2 of 2 · Package and date"
         : activity.reviewOnly ? "Trip extras" : "VIP Lifestyle"}</p>
         <h2 id="activity-dialog-title">{step === "vendor" ? categoryName : activity.name}</h2></div>
       <button type="button" className="trip-icon-button" aria-label="Close add-on chooser" onClick={onClose}><StayIcon name="close" /></button>
@@ -72,14 +72,8 @@ export function ActivityDialog({ activity: initialActivity, today, checkIn, chec
         farthest={farthest} onDistanceOrder={setFarthest} />
     </div> : <div className="activity-dialog-content">
       {!chooseVendor && <ExperienceGallery key={activity.id} name={activity.name} {...gallery} />}
-      <section className="activity-date-section" aria-labelledby="activity-date-title">
-        <h3 id="activity-date-title">Choose a date</h3>
-        {activity.note && <p className="trip-body-copy">{activity.note}</p>}
-        <ActivityCalendar key={activity.id} firstDate={firstDate} lastDate={checkOut} date={date} onChange={setDate} />
-      </section>
-      <fieldset className="activity-packages" disabled={!validDate}>
-        <legend>Choose a package</legend>
-        {!validDate && <p>Select a date to choose a package.</p>}
+      <fieldset className="activity-packages">
+        <legend>{packages.length > 1 ? "Compare packages" : "Choose a package"}</legend>
         <div className="activity-package-list">
         {packages.map((option, index) => {
           const photo = option.image || gallery.photos[index % gallery.photos.length] ||
@@ -88,6 +82,7 @@ export function ActivityDialog({ activity: initialActivity, today, checkIn, chec
           <input type="radio" name="activity-package" value={option.id} checked={packageId === option.id} onChange={() => setPackageId(option.id)} />
           {photo && <img src={photo} alt="" />}
           <span className="activity-package-copy">
+            <span className="activity-package-choice">{packages.length > 1 ? "Package " + String.fromCharCode(65 + index) : "Package"}{packageId === option.id && " · Selected"}</span>
             <strong>{option.name}</strong>{option.rate && <span>{option.rate}</span>}
             {option.description && <span>{option.description}</span>}
             <span className="activity-include-label">Includes</span>
@@ -97,7 +92,12 @@ export function ActivityDialog({ activity: initialActivity, today, checkIn, chec
         })}
         </div>
       </fieldset>
-      {validDate && selectedPackage?.gallery?.length > 0 &&
+            <section className="activity-date-section" aria-labelledby="activity-date-title">
+        <h3 id="activity-date-title">Choose a date</h3>
+        {activity.note && <p className="trip-body-copy">{activity.note}</p>}
+        <ActivityCalendar key={activity.id} firstDate={firstDate} lastDate={checkOut} date={date} onChange={setDate} />
+      </section>
+      {selectedPackage?.gallery?.length > 0 &&
         <ExperienceGallery key={selectedPackage.id} name={selectedPackage.name}
           photos={[...new Set([selectedPackage.image, ...selectedPackage.gallery].filter(Boolean))]}/>}
 

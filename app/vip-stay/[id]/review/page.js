@@ -34,8 +34,7 @@ export default async function ReviewPage({ params, searchParams }) {
   if (query.campaign !== undefined && !campaign) notFound();
   const options = tripOptions(stay);
   const preview = propertyPreview(stay);
-  const activities = await stayLifestyleActivities([...options.activities, ...(preview?.activities ?? [])],
-    { includeLocations: true });
+  const activities = await stayLifestyleActivities([...options.activities, ...(preview?.activities ?? [])]);
   const units = [...options.units, ...(options.wholeProperty ? [] : preview?.units ?? [])];
   const selection = bookingSelection(query, activities);
   if (options.wholeProperty) selection.unitId = "stay";

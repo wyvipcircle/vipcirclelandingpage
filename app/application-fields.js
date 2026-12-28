@@ -89,7 +89,11 @@ export function ApplicationFields({ intent }) {
       <label>{nameLabel}<input name="name" autoComplete={business ? "organization" : "name"} maxLength={120} required /></label>
       {business && <label>Contact name<input name="contact_name" autoComplete="name" maxLength={120} required /></label>}
       <label>Email address<input name="email" type="email" autoComplete="email" maxLength={254} required /></label>
-      {intent === "partner" && <label>Location<input name="location" maxLength={120} required /></label>}
+      {(business || intent === "creator") && <label>WhatsApp or phone (optional)
+        <input name="contact_whatsapp" type="tel" autoComplete="tel" maxLength={25} placeholder="+62" />
+      </label>}
+      {intent === "partner" && <label>Property address<input name="location" autoComplete="street-address" maxLength={120} required /></label>}
+      {intent === "creator" && <label>Where are you based? (optional)<input name="location" maxLength={120} /></label>}
       {intent === "vendor" && <VendorLocationFields />}
       {intent === "partner" && (
         <>
@@ -123,7 +127,7 @@ export function ApplicationFields({ intent }) {
             </select>
           </label>
           <label>Social profile link<input name="social_url" type="url" placeholder="https://" maxLength={500} required /></label>
-          <label>Link to your profile photo<input name="photo_url" type="url" placeholder="https://" maxLength={500} required /></label>
+          <label>Profile photo<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" required /><span className="form-note">JPEG, PNG or WebP, up to 4 MB.</span></label>
         </>
       )}
       {intent !== "partner" && (

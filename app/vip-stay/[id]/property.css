@@ -236,8 +236,8 @@
 .activity-gallery figcaption { font-size: .75rem; color: var(--muted); }
 .activity-date-section { display: grid; gap: 8px; justify-items: center; text-align: center; }
 .activity-date-section .activity-calendar { width: min(100%, 460px); margin-inline: auto; }
-.activity-package-list { display: grid; grid-auto-columns: clamp(165px, 36%, 250px); grid-auto-flow: column; gap: 10px;
-  overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 3px 9px; }
+.activity-package-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr)); gap: 10px;
+  padding: 4px 3px 9px; }
 .activity-option { display: grid; gap: 6px; font-size: .94rem; font-weight: 600; }
 .activity-option select { min-height: 44px; width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--ink); font: inherit; }
 .activity-dialog-content > .trip-map-link { margin: 0 0 8px; }
@@ -245,15 +245,15 @@
 .activity-packages { min-width: 0; margin: 0; padding: 0; border: 0; }
 .activity-packages legend { margin-inline: auto; padding: 0; }
 .activity-packages > p { margin-top: 5px; color: var(--muted); font-size: .84rem; }
-.activity-package { display: grid; align-items: end; min-height: 205px; margin-top: 6px; scroll-snap-align: start; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.activity-package { display: grid; align-items: end; min-height: 185px; margin-top: 6px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
 .activity-package input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.activity-package:has(input:checked) { border-color: var(--gold-ink); }
+.activity-package:has(input:checked) { border-color: var(--gold-ink); box-shadow: 0 0 0 2px var(--gold-ink); }
 .activity-package:has(input:focus-visible) { outline: 2px solid var(--gold-ink); outline-offset: 2px; }
-.activity-packages:disabled .activity-package { cursor: default; }
 .activity-package::after { background: linear-gradient(0deg, #13110ef5, #13110ec0 48%, #13110e21 100%); }
 .activity-package:nth-of-type(2) img { object-position: center 38%; }
 .activity-package:nth-of-type(3) img { object-position: center 65%; }
 .activity-package-copy { display: grid; justify-items: start; gap: 2px; padding: 11px 13px; font-size: .8rem; }
+.activity-package-choice { font-weight: 650; }
 .activity-package-copy > strong { font-size: 1.03rem; font-weight: 580; }
 .activity-include-label { margin-top: 3px; font-weight: 600; color: #ffe5a3; }
 .activity-package-copy [role="list"] { display: flex; flex-wrap: wrap; column-gap: 9px; row-gap: 2px; }
@@ -271,7 +271,6 @@
 .campaign-vendor .campaign-recommendation { max-width: 740px; }
 
 .activity-dialog-vendors { width: min(100% - 28px, 890px); }
-.activity-dialog-vendors .activity-package-list { grid-auto-columns: minmax(0, 1fr); }
 .activity-package[data-no-photo] { background: var(--wash); color: var(--ink); }
 .activity-package[data-no-photo]::after { display: none; }
 .activity-package[data-no-photo] .activity-include-label { color: var(--gold-ink); }
@@ -294,8 +293,9 @@
 .activity-vendor-profile { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 15px; }
 .activity-back { margin-right: auto; }
 @media (max-width: 650px) {
-  .activity-dialog-vendors .activity-package-list { grid-auto-columns: clamp(165px, 72%, 245px); }
+  .activity-package-list { grid-template-columns: minmax(0, 1fr); }
+  .activity-package { min-height: 135px; }
   .activity-vendor-layout { grid-template-columns: minmax(0, 1fr); gap: 15px; }
   .activity-vendor-list { max-height: 290px; }
-  .activity-vendor-profile { grid-row: 2; }
+  .activity-vendor-list { grid-row: 1; }
 }

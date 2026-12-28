@@ -24,7 +24,7 @@ export function ActivityVendorPicker({ options, villa, selected, onSelect, farth
     const position = mapPoint(item.coordinates);
     return {
       ...item, position,
-      distance: distanceBetween(villa?.position, position),
+      distance: item.demoArea || item.illustrative ? null : distanceBetween(villa?.position, position),
     };
   }), [options, villa]);
   const points = useMemo(() => [
@@ -32,6 +32,11 @@ export function ActivityVendorPicker({ options, villa, selected, onSelect, farth
     ...vendors.filter(({ position }) => position),
   ], [villa, vendors]);
   const destination = vendors.find(({ id }) => id === selected);
+  const directions = destination?.position && !destination.demoArea && !destination.illustrative
+    ? "https://www.google.com/maps/dir/?" + new URLSearchParams({
+      api:"1",destination:destination.position.join(","),travelmode:"driving",
+      ...(villa?.position && {origin:villa.position.join(",")}),
+    }) : null;
   const gallery = destination && activityGallery(destination, activityPackages(destination));
   const ordered = [...vendors].sort((a, b) => {
     if (a.distance === null) return b.distance === null ? a.name.localeCompare(b.name) : 1;
@@ -73,6 +78,7 @@ export function ActivityVendorPicker({ options, villa, selected, onSelect, farth
     {destination && <section className="activity-vendor-profile" aria-labelledby="activity-vendor-profile-title">
       <h3 id="activity-vendor-profile-title">{destination.name}</h3>
       {(destination.demoArea || destination.location) && <p>{destination.demoArea || destination.location}</p>}
+      {directions && <a className="activity-directions" href={directions} target="_blank" rel="noreferrer">Open driving directions</a>}
       {gallery.photos.length ? <ExperienceGallery key={destination.id} name={destination.name} {...gallery}/> : <p>No gallery photos available yet.</p>}
       {activityPackages(destination).length === 0 && <p>This vendor has no bookable packages yet. Choose another option to continue.</p>}
     </section>}

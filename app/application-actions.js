@@ -1,5 +1,7 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
+import sharp from "sharp";
 import { lifestyleEditorial } from "./vip-lifestyle/categories";
 import { noPropertyOta, otherPropertyPms, propertyOtaOptions, propertyPmsOptions } from "./property-application-options";
 
@@ -33,6 +35,13 @@ export async function submitApplication(intent, form) {
     return { error: "Enter your name and a valid email address." };
   }
   const details = { name, email };
+  const phone = form.get("contact_whatsapp");
+  if (typeof phone === "string" && phone.trim()) {
+    details.contact_whatsapp = phone.trim().replace(/[ ().-]/g, "");
+    if (!/^\+[1-9]\d{7,14}$/.test(details.contact_whatsapp)) {
+      return { error: "Enter the contact number with its country code, for example +62." };
+    }
+  }
 
   if (kind === "property" || kind === "vendor") {
     details.contact_name = text(form, "contact_name", 120);
@@ -102,27 +111,59 @@ export async function submitApplication(intent, form) {
     details.platform = text(form, "platform", 12);
     details.niche = text(form, "niche", 120);
     details.social_url = httpsUrl(text(form, "social_url", 500));
+    details.location = text(form, "location", 120);
     details.photo_url = httpsUrl(text(form, "photo_url", 500));
     if (!/^@?[a-z\d._]{1,50}$/i.test(details.handle)) return { error: "Enter a valid social handle." };
     if (!["instagram", "tiktok", "youtube"].includes(details.platform) || !details.niche
-      || !details.social_url || !details.photo_url || !details.description) {
-      return { error: "Complete your influencer profile with a niche, an introduction and HTTPS links for your profile and photo." };
+      || !details.social_url || !details.description) {
+      return { error: "Complete your influencer profile with a niche, a short introduction and your HTTPS social profile link." };
     }
   }
 
   const url = process.env.SUPABASE_APPLICATIONS_URL;
-  const key = process.env.SUPABASE_APPLICATIONS_PUBLISHABLE_KEY;
+  const photo = kind === "influencer" ? form.get("photo") : null;
+  const hasUpload = photo && typeof photo !== "string" && photo.size > 0;
+  if (kind === "influencer" && !hasUpload && !details.photo_url) return { error: "Upload a profile photo." };
+  const key = hasUpload ? process.env.SUPABASE_APPLICATIONS_SECRET_KEY ||
+    (url?.replace(/\/$/,"") === process.env.VIP_BOOKINGS_SUPABASE_URL?.replace(/\/$/,"") ? process.env.VIP_BOOKINGS_SUPABASE_SECRET_KEY : null)
+    : process.env.SUPABASE_APPLICATIONS_PUBLISHABLE_KEY;
   if (!url || !key) return { error: unavailable };
+  const headers = { apikey: key, ...(hasUpload && !key.startsWith("sb_secret_") && { Authorization: "Bearer " + key }) };
+  const storage = "/storage/v1/object/vip-creator-photos";
+  if (hasUpload) {
+    if (photo.size > 4 * 1024 * 1024 || !["image/jpeg","image/png","image/webp"].includes(photo.type)) {
+      return { error: "Choose a JPEG, PNG or WebP photo up to 4 MB." };
+    }
+    let image;
+    try {
+      image = await sharp(Buffer.from(await photo.arrayBuffer()), { limitInputPixels: 20000000 })
+        .rotate().resize(960,960,{fit:"inside",withoutEnlargement:true}).jpeg({quality:80}).toBuffer();
+    } catch { return { error: "We couldn’t read that photo. Try another image." }; }
+    try {
+      details.photo_path = randomUUID() + ".jpg";
+      const uploaded = await fetch(new URL(storage + "/" + details.photo_path, url), {
+        method: "POST", headers: { ...headers, "Content-Type": "image/jpeg" }, body: image,
+        signal: AbortSignal.timeout(8000), cache:"no-store",
+      });
+      if (!uploaded.ok) return { error: "Your photo could not be uploaded. Please try again." };
+    } catch { return { error: "Your photo could not be uploaded. Please try again." }; }
+  }
 
   try {
     const result = await fetch(new URL("/rest/v1/rpc/vip_submit_application", url), {
       method: "POST",
-      headers: { "Content-Type": "application/json", apikey: key },
+      headers: { ...headers, "Content-Type": "application/json" },
       body: JSON.stringify({ application_kind: kind, details }),
       signal: AbortSignal.timeout(10000),
       cache: "no-store",
     });
     if (!result.ok) {
+      if (details.photo_path && result.status >= 400 && result.status < 500) {
+        await fetch(new URL(storage,url),{
+          method:"DELETE",headers:{...headers,"Content-Type":"application/json"},
+          body:JSON.stringify({prefixes:[details.photo_path]}),signal:AbortSignal.timeout(5000),
+        }).catch(() => {});
+      }
       if (result.status === 409) {
         const duplicate = await result.json().catch(() => null);
         if (duplicate?.code === "PT409") {
