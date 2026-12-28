@@ -153,6 +153,7 @@
 .trip-map-reset:hover { background: var(--cream); }
 .map-dot { display: inline-flex; align-items: center; gap: 5px; }
 .map-dot::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #211d14; }
+.map-dot.preview::before { background: #514f79; }
 .map-dot.villa::before { background: var(--gold); }
 
 .trip-route-popup { display: grid; gap: 5px; font-family: var(--sans); }

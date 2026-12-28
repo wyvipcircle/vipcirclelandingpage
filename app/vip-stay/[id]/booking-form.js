@@ -54,6 +54,7 @@ export function BookingForm({ id, today, units, wholeProperty, activities, initi
   const [quantities, setQuantities] = useState(initial.quantities);
   const [addOns, setAddOns] = useState(initial.addOns);
   const [choosing, setChoosing] = useState(null);
+  const [mapVendor, setMapVendor] = useState(null);
   const groups = new Map();
   for (const activity of activities) {
     if (activity.reviewOnly || (activity.legacyOnly && !quantities[activity.id])) continue;
@@ -147,7 +148,7 @@ export function BookingForm({ id, today, units, wholeProperty, activities, initi
                 <img src={cover} alt="" loading="lazy" />
                 <h3>{title}</h3>
                 <button className="trip-activity-choose" type="button"
-                  aria-label={`Choose a vendor for ${title}`} onClick={() => setChoosing(group)}>
+                  aria-label={`Choose a vendor for ${title}`} onClick={() => { setMapVendor(null); setChoosing(group); }}>
                   Choose vendor <StayIcon name="arrow" />
                 </button>
               </div>
@@ -170,7 +171,14 @@ export function BookingForm({ id, today, units, wholeProperty, activities, initi
 
       <section className="trip-section" aria-labelledby="experience-map-title">
         <h2 id="experience-map-title">Explore the area</h2>
-        <LifestyleMap points={points} active={active} onSelect={setActive} approximate={approximate} location={location} />
+        <LifestyleMap points={points} active={active} onSelect={setActive} approximate={approximate} location={location}
+          onChoose={vendorId => {
+            const vendor = activities.find(item => item.id === vendorId);
+            const group = vendor?.category || vendorId;
+            if (!groups.has(group)) return;
+            setMapVendor(vendorId);
+            setChoosing(group);
+          }} />
       </section>
     </div>
 
@@ -222,7 +230,7 @@ export function BookingForm({ id, today, units, wholeProperty, activities, initi
     <a className="trip-mobile-cart" href="#trip-cart">Your trip <span>{count} {count === 1 ? "item" : "items"} <StayIcon name="arrow" /></span></a>
 
     {chosenActivity && <ActivityDialog activity={chosenActivity} today={today} checkIn={checkIn} checkOut={checkOut}
-      categories={[...orderedGroups]} category={choosing} villa={villa}
+      categories={[...orderedGroups]} category={choosing} villa={villa} selectedVendorId={mapVendor}
       initial={quantities[chosenActivity.id] ? addOns[chosenActivity.id] : null}
       onClose={() => setChoosing(null)} onAdd={(choice, selectedId) => {
         const replaced = activeGroup.some(({ id }) => id === selectedId) &&

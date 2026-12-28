@@ -9,10 +9,10 @@ import { ActivityCalendar } from "../activity-calendar";
 import { ActivityVendorPicker } from "./activity-vendor-picker";
 import { activityDateInTrip } from "../booking-selection";
 
-export function ActivityDialog({ activity: initialActivity, today, checkIn, checkOut, initial, categories, category, villa, onClose, onAdd }) {
+export function ActivityDialog({ activity: initialActivity, today, checkIn, checkOut, initial, categories, category, villa, selectedVendorId, onClose, onAdd }) {
   const chooseVendor = Boolean(categories?.length);
   const [activeCategory, setActiveCategory] = useState(category);
-  const [selected, setSelected] = useState(initial ? initialActivity?.id : null);
+  const [selected, setSelected] = useState(selectedVendorId ?? (initial ? initialActivity?.id : null));
   const [step, setStep] = useState(chooseVendor ? "vendor" : "package");
   const options = categories?.find(([key]) => key === activeCategory)?.[1] ?? [];
   const selectVendor = useCallback((id) => { if (id !== "property") setSelected(id); }, []);

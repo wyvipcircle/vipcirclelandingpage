@@ -11,7 +11,7 @@ const style = "https://tiles.openfreemap.org/styles/liberty";
 const lngLat = ([lat,lng]) => [lng,lat];
 const emptyLine = {type:"FeatureCollection",features:[]};
 
-function popupContent(point,message,directions) {
+function popupContent(point,message,directions,onChoose) {
   const body=document.createElement("div");
   body.className="trip-route-popup";
   const name=document.createElement("strong");
@@ -27,20 +27,27 @@ function popupContent(point,message,directions) {
     Object.assign(link,{href:directions,target:"_blank",rel:"noreferrer",textContent:"Open directions"});
     body.append(link);
   }
+  if (point.bookable && onChoose) {
+    const button = document.createElement("button");
+    Object.assign(button,{type:"button",className:"button",textContent:"View packages"});
+    button.addEventListener("click",()=>onChoose(point.id));
+    body.append(button);
+  }
   return body;
 }
 
 export function LifestyleMap({ points, active, onSelect, approximate, location, vendors = false,
-  overviewBounds, mapId, eager = false, driving }) {
+  overviewBounds, mapId, eager = false, driving, onChoose }) {
   const canvas=useRef(null);
   const map=useRef(null);
   const select=useRef(onSelect);
-  useEffect(()=>{select.current=onSelect;},[onSelect]);
+  const choose = useRef(onChoose);
+  useEffect(()=>{select.current=onSelect;choose.current=onChoose;},[onSelect,onChoose]);
   const [ready,setReady]=useState(false);
   const [failed,setFailed]=useState(false);
   const origin=points.find(point=>point.id==="property");
   const destination=points.find(point=>point.id===active && point!==origin);
-  const local=useDrivingRoute(origin?.position,destination?.position,!driving && !vendors);
+  const local=useDrivingRoute(origin?.position,destination?.position,!driving && !vendors && !destination?.preview);
   const {route,pending}=driving || local;
   const showMap=Boolean(points.length || overviewBounds);
 
@@ -56,7 +63,7 @@ export function LifestyleMap({ points, active, onSelect, approximate, location, 
         const bounds=new LngLatBounds();
         for (const point of points.length ? points.map(item=>item.position) : overviewBounds) bounds.extend(lngLat(point));
         instance=new Map({container:canvas.current,style,attributionControl:false,
-          bounds,fitBoundsOptions:{padding:32,maxZoom:points.length===1?14:15},maxZoom:19,scrollZoom:false});
+          bounds,fitBoundsOptions:{padding:{top:35,bottom:60,left:35,right:35},maxZoom:points.length===1?14:15},maxZoom:19,scrollZoom:false});
         instance.addControl(new NavigationControl({showCompass:false}),"top-right");
         instance.addControl(new AttributionControl(),"bottom-right");
         const markers=new globalThis.Map();
@@ -118,23 +125,24 @@ export function LifestyleMap({ points, active, onSelect, approximate, location, 
       : point.illustrative ? "Illustrative location" : routeVisible ? roadEstimate(route)
         : pending ? "Checking driving estimate…" : point.location;
     const position=lngLat(point.position);
-    state.popup.setLngLat(position).setDOMContent(popupContent(point,message,directions)).addTo(state.instance);
+    state.popup.setLngLat(position).setDOMContent(popupContent(point,message,directions,onChoose ? id => choose.current?.(id) : null)).addTo(state.instance);
     state.instance.easeTo({center:position,duration:0});
-  },[active,approximate,origin,destination,points,ready,route,pending]);
+  },[active,approximate,origin,destination,points,ready,route,pending,Boolean(onChoose)]);
 
   const mapLink=location && "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(location);
   return <div className="lifestyle-map" id={mapId || (vendors ? "vendor-map" : "experience-map")}>
     {showMap && <div className="lifestyle-map-stage" hidden={failed}>
       <div ref={canvas} className="lifestyle-map-canvas" role="region" aria-label={vendors ? "Map of vendor locations" : "Map of the property and nearby activities"}/>
       {ready && points.length>1 && <button type="button" className="trip-map-reset" aria-label="Reset map view" onClick={()=>{
-        map.current?.instance.fitBounds(map.current.bounds,{padding:32,maxZoom:15,duration:0}); onSelect(null);
+        map.current?.instance.fitBounds(map.current.bounds,{padding:{top:35,bottom:60,left:35,right:35},maxZoom:15,duration:0}); onSelect(null);
       }}>↺</button>}
     </div>}
     <div className="lifestyle-map-legend" role={failed ? "status" : undefined}>
       {!showMap || failed ? <><span>{failed ? "Map unavailable. You can still open directions." : "Exact map pins are unavailable."}</span>
         {mapLink && <a href={mapLink} target="_blank" rel="noreferrer">Open area map</a>}</> : <>
         {origin && <span className="map-dot villa">{approximate ? "Approximate villa" : "Villa"}</span>}
-        {points.some(point=>point.id!=="property") && <span className="map-dot activity">Experiences</span>}
+        {points.some(point=>point.id!=="property" && !point.preview) && <span className="map-dot activity">Experiences</span>}
+        {points.some(point=>point.preview) && <span className="map-dot preview">Vendor preview pins</span>}
       </>}
       {route && <a href="https://openrouteservice.org/" target="_blank" rel="noreferrer">Routing © openrouteservice</a>}
     </div>
