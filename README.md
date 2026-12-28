@@ -61,4 +61,6 @@ Apply `202612110034_vip_booking_types.sql` from the admin repository before depl
 
 ### VIP Stay maps and driving estimates
 
-The base map uses OpenFreeMap vector tiles. To enable road distance and drive-time estimates in booking, set the server-only `VIP_OPENROUTESERVICE_API_KEY` environment variable. The endpoint accepts published Bali villa pins and verified venue pins or curated destinations. When routing is unavailable, the guest sees a rough planning range and a link to directions.
+The base map uses OpenFreeMap vector tiles. To enable road distance and drive-time estimates in booking, set the server-only `VIP_OPENROUTESERVICE_API_KEY` variable in the Hostinger dashboard for the landing app and restart it. Use the Standard key from the [HeiGIT Account dashboard](https://account.heigit.org/). The endpoint accepts published Bali villa pins and verified venue pins or curated destinations. When routing is unavailable, the guest sees a rough planning range and a link to directions.
+
+The [vendor map preview](/vip-lifestyle/map-preview) shows illustrative locations for published vendors with missing or unverified pins. It leaves operational coordinates unchanged and hides directions for preview pins.

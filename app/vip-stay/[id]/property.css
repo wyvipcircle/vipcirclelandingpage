@@ -163,6 +163,7 @@
 .trip-route-popup a { justify-self: start; color: #694f04; text-decoration: underline; }
 
 .trip-pin { width: 36px; height: 36px; padding: 0; display: grid; place-items: center; border: 2px solid white; border-radius: 50%; background: #211d14; color: white; box-shadow: 0 2px 7px #0004; }
+.trip-pin-preview { background: #514f79; border-style: dashed; }
 .trip-pin-villa { color: var(--ink); background: var(--gold); }
 .trip-pin svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
 

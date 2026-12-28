@@ -16,7 +16,7 @@ export async function GET(request) {
   if (!property || (!vendor && !journeyDestinations.some(item=>matches(item.position,destination)))) {
     return Response.json(null,{status:404});
   }
-  const routeUrl=new URL("https://api.openrouteservice.org/v2/directions/driving-car");
+  const routeUrl=new URL("https://api.heigit.org/openrouteservice/v2/directions/driving-car");
   routeUrl.search=new URLSearchParams({start:[...origin].reverse().join(","),end:[...destination].reverse().join(",")});
   try {
     const response=await fetch(routeUrl,{headers:{Authorization:key},next:{revalidate:21600},signal:AbortSignal.timeout(4500)});

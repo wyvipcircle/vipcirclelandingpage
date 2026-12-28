@@ -64,7 +64,8 @@ export function LifestyleMap({ points, active, onSelect, approximate, location, 
           const button=document.createElement("button");
           button.type="button";
           button.className=`trip-pin ${point.id==="property" ? "trip-pin-villa" : ""}`;
-          button.setAttribute("aria-label",point.name);
+          if (point.preview) button.classList.add("trip-pin-preview");
+          button.setAttribute("aria-label",point.preview ? point.name+" · Preview pin" : point.name);
           button.innerHTML=point.id==="property" ? villaIcon : activityIcon;
           button.addEventListener("click",()=>select.current(point.id));
           const marker=new Marker({element:button}).setLngLat(lngLat(point.position)).addTo(instance);
@@ -111,8 +112,9 @@ export function LifestyleMap({ points, active, onSelect, approximate, location, 
     const routeVisible=point && point===destination && route;
     source?.setData(routeVisible ? {type:"Feature",geometry:route.geometry,properties:{}} : emptyLine);
     if (!point) {state.popup.remove(); return;}
-    const directions=point===destination && !point.illustrative ? drivingLink(origin?.position,point.position) : null;
+    const directions=point===destination && !point.illustrative && !point.preview ? drivingLink(origin?.position,point.position) : null;
     const message=point===origin ? (approximate ? "Approximate villa location" : point.location)
+      : point.preview ? `Preview area · ${point.location}. Location unverified.`
       : point.illustrative ? "Illustrative location" : routeVisible ? roadEstimate(route)
         : pending ? "Checking driving estimate…" : point.location;
     const position=lngLat(point.position);
