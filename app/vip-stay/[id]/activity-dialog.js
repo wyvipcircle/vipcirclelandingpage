@@ -14,7 +14,6 @@ export function ActivityDialog({ activity: initialActivity, today, checkIn, chec
   const [activeCategory, setActiveCategory] = useState(category);
   const [selected, setSelected] = useState(initial ? initialActivity?.id : null);
   const [step, setStep] = useState(chooseVendor ? "vendor" : "package");
-  const [farthest, setFarthest] = useState(false);
   const options = categories?.find(([key]) => key === activeCategory)?.[1] ?? [];
   const selectVendor = useCallback((id) => { if (id !== "property") setSelected(id); }, []);
   const activity = chooseVendor ? options.find(({ id }) => id === selected) : initialActivity;
@@ -68,8 +67,7 @@ export function ActivityDialog({ activity: initialActivity, today, checkIn, chec
           {categories.map(([key, entries]) => <option key={key} value={key}>{entries[0].categoryName || entries[0].name}</option>)}
         </select>
       </label>
-      <ActivityVendorPicker options={options} villa={villa} selected={selected} onSelect={selectVendor}
-        farthest={farthest} onDistanceOrder={setFarthest} />
+      <ActivityVendorPicker key={activeCategory} options={options} villa={villa} selected={selected} onSelect={selectVendor}/>
     </div> : <div className="activity-dialog-content">
       {!chooseVendor && <ExperienceGallery key={activity.id} name={activity.name} {...gallery} />}
       <fieldset className="activity-packages">

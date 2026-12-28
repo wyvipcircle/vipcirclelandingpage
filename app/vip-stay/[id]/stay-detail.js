@@ -1,4 +1,4 @@
-import "leaflet/dist/leaflet.css";
+import { baliPin } from "../map-locations";
 import { CampaignAvailability, RecommendedBy } from "../../r/[code]/recommended-by";
 import { ReferralVisit } from "../../r/[code]/referral-visit";
 import { baliToday } from "../../r/stay-data";
@@ -14,7 +14,7 @@ import { indicativePmsQuote } from "../pms-pricing";
 import { money, startingStayRate } from "../pricing";
 import { stayLifestyleActivities } from "../stay-lifestyle";
 import { propertyPreview } from "../property-preview";
-import { mapPoint, stayTrip, tripOptions } from "../trip";
+import { stayTrip, tripOptions } from "../trip";
 import { BookingForm } from "./booking-form";
 import { PropertyAmenities } from "./property-amenities";
 import { PropertyGallery } from "./property-gallery";
@@ -48,13 +48,16 @@ export async function StayDetail({ stay, query, campaign }) {
     ...trip.gallery.filter((item) => item?.photo && item.photo !== photo).map((item) => [item.photo, { src: item.photo, alt: item.name || name }]),
   ]).values()];
   const amenities = [...trip.amenities.filter((item) => item?.name), ...(preview?.amenities ?? [])];
-  const villaPin = mapPoint(trip.coordinates);
+  const villaPin = baliPin(trip.coordinates);
   const villa = { name, location: place, position: villaPin,
     approximate: trip.approximate };
-  const points = [{ id: "property", name, coordinates: trip.coordinates }, ...activities.filter((item) => !item.vendor)].flatMap((item) => {
-    const position = mapPoint(item.coordinates);
-    return position ? [{ id: item.id, name: item.name, position, photo: item.photo }] : [];
-  });
+  const points = [
+    ...(villaPin ? [{ id:"property",...villa }] : []),
+    ...activities.flatMap(item=>{
+      const position=item.vendor && item.mapMode==="fixed" ? baliPin(item.coordinates) : null;
+      return position ? [{id:item.id,name:item.name,position,location:item.location}] : [];
+    }),
+  ];
 
   return (
     <PublicPage>

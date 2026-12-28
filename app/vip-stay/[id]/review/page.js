@@ -1,4 +1,4 @@
-import "leaflet/dist/leaflet.css";
+import { baliPin } from "../../map-locations";
 import { stayCampaignForProperty } from "../../../r/campaign-data";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -15,7 +15,7 @@ import { countryName } from "../../listings";
 import { stayLifestyleActivities } from "../../stay-lifestyle";
 import { pmsStayPrice } from "../../pms-pricing";
 import { propertyPreview } from "../../property-preview";
-import { mapPoint, stayTrip, tripOptions } from "../../trip";
+import { stayTrip, tripOptions } from "../../trip";
 import { BookingReview } from "./booking-review";
 import "../property.css";
 import "./review.css";
@@ -59,7 +59,7 @@ export default async function ReviewPage({ params, searchParams }) {
     livePrice ? `${livePrice.currency} 1` : unit?.rate, ...activities.flatMap((item) => activityPackages(item).map(({ rate }) => rate)),
   ]);
   const trip = stayTrip(stay);
-  const villaPin = mapPoint(trip.coordinates);
+  const villaPin = baliPin(trip.coordinates);
   const villa = { name: stay.name, location: stay.location || countryName(stay.country),
     position: villaPin, approximate: trip.approximate };
 

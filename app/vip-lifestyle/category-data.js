@@ -3,7 +3,7 @@ import { getContent } from "../cms/store";
 import { lifestyleCategories } from "../content";
 import { shopifyTestEnabled } from "../shopify/test-checkout";
 import { vendorPackageOffer } from "./vendor-packages";
-import { mapPoint } from "../vip-stay/trip";
+import { baliPin } from "../vip-stay/map-locations";
 import { providerLocations } from "./provider-locations";
 import { lifestyleEditorial } from "./categories";
 
@@ -70,8 +70,8 @@ export function lifestyleCategoryData(category) {
     const names = new Set(category.managedProviders.map(({ name }) => name));
     return {
       category, sample, providers: [...names],
-      mapLocations: category.managedProviders.map(({ name, location, latitude, longitude }, index) => ({
-        id: `vendor-${index}`, name, location, position: mapPoint(`${latitude},${longitude}`),
+      mapLocations: category.managedProviders.map(({ name, location, latitude, longitude, mapMode }, index) => ({
+        id: `vendor-${index}`, name, location, position: mapMode === "fixed" ? baliPin([latitude,longitude]) : null, mobile:mapMode === "mobile",
       })),
       packages: names.size ? packages.filter(({ provider }) => !provider || names.has(provider)) : [],
     };

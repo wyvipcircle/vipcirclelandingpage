@@ -14,7 +14,7 @@ function vendorActivities(category) {
       name: brand.name, provider: brand.name, vendor: true, vendorId: brand.vendorId,
       depositPercent: brand.depositPercent ?? null, location: brand.location, photo: brand.photo || category.photo,
       gallery: [...new Set([brand.photo, ...(brand.gallery ?? [])].filter(Boolean))],
-      coordinates,
+      coordinates, mapMode:brand.mapMode, worthJourney:brand.worthJourney === true,
       packages, rate: packages[0]?.rate,
     };
   });

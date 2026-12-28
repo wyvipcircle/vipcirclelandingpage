@@ -1,86 +1,101 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { StayIcon } from "../../stay-icon";
-import { mapPoint } from "../trip";
 import { activityGallery } from "../activity-gallery";
 import { activityPackages } from "../activity-packages";
 import { ExperienceGallery } from "../experience-gallery";
+import { baliBounds, baliPin, crowDistance, drivingLink, journeyDestinations, roadEstimate, roughDriveRange } from "../map-locations";
+import { useDrivingRoute } from "../use-driving-route";
 import { LifestyleMap } from "./lifestyle-map";
 
-const radians = (degrees) => degrees * Math.PI / 180;
+const nearbyLimit = 15;
+const noDestinations = [];
 
-function distanceBetween(origin, destination) {
-  if (!origin || !destination) return null;
-  const [startLat, startLng] = origin.map(radians);
-  const [endLat, endLng] = destination.map(radians);
-  const a = Math.sin((endLat - startLat) / 2) ** 2 +
-    Math.cos(startLat) * Math.cos(endLat) * Math.sin((endLng - startLng) / 2) ** 2;
-  return 12742 * Math.asin(Math.min(1, Math.sqrt(a)));
-}
+export function ActivityVendorPicker({ options, villa, selected, onSelect }) {
+  const [view,setView]=useState("near");
+  const [discovery,setDiscovery]=useState(null);
+  const vendors=useMemo(()=>options.map(item=>{
+    const position=item.mapMode==="fixed" && !item.illustrative ? baliPin(item.coordinates) : null;
+    return {...item,position,distance:crowDistance(villa?.position,position)};
+  }).sort((a,b)=>(a.distance ?? Infinity)-(b.distance ?? Infinity) || a.name.localeCompare(b.name)),[options,villa]);
+  const near=vendors.filter(item=>item.distance!==null && item.distance<=nearbyLimit);
+  const other=vendors.filter(item=>!near.includes(item));
+  const ideas=options[0]?.category==="nightlife" ? journeyDestinations : noDestinations;
+  const featured=useMemo(()=>vendors.filter(item=>item.worthJourney && item.position),[vendors]);
+  const destination=[...vendors,...ideas].find(item=>item.id===(discovery || selected));
+  const drive=useDrivingRoute(villa?.position,destination?.position);
+  const distance=destination && crowDistance(villa?.position,destination.position);
+  const gallery=destination && !discovery ? activityGallery(destination,activityPackages(destination)) : null;
+  const directions=drivingLink(villa?.position,destination?.position);
+  const points=useMemo(()=>[
+    ...(villa?.position ? [{...villa,id:"property"}] : []),
+    ...(view==="near" ? vendors : [...featured,...ideas]).filter(({position})=>position),
+  ],[villa,vendors,view,featured,ideas]);
 
-export function ActivityVendorPicker({ options, villa, selected, onSelect, farthest, onDistanceOrder }) {
-  const vendors = useMemo(() => options.map((item) => {
-    const position = mapPoint(item.coordinates);
-    return {
-      ...item, position,
-      distance: item.demoArea || item.illustrative ? null : distanceBetween(villa?.position, position),
-    };
-  }), [options, villa]);
-  const points = useMemo(() => [
-    ...(villa?.position ? [{ ...villa, id: "property" }] : []),
-    ...vendors.filter(({ position }) => position),
-  ], [villa, vendors]);
-  const destination = vendors.find(({ id }) => id === selected);
-  const directions = destination?.position && !destination.demoArea && !destination.illustrative
-    ? "https://www.google.com/maps/dir/?" + new URLSearchParams({
-      api:"1",destination:destination.position.join(","),travelmode:"driving",
-      ...(villa?.position && {origin:villa.position.join(",")}),
-    }) : null;
-  const gallery = destination && activityGallery(destination, activityPackages(destination));
-  const ordered = [...vendors].sort((a, b) => {
-    if (a.distance === null) return b.distance === null ? a.name.localeCompare(b.name) : 1;
-    if (b.distance === null) return -1;
-    return (farthest ? b.distance - a.distance : a.distance - b.distance) || a.name.localeCompare(b.name);
-  });
+  function choose(id) {
+    if (id==="property") return;
+    const idea=ideas.some(item=>item.id===id);
+    setDiscovery(idea ? id : null);
+    onSelect(idea ? null : id);
+  }
+  function button(item) {
+    return <button type="button" className="activity-vendor-option" key={item.id}
+      aria-pressed={destination?.id===item.id} onClick={()=>choose(item.id)}>
+      <span><strong>{item.name}</strong><small>{item.mapMode==="mobile" ? "Mobile service · confirm meeting point" :
+        item.location || "Confirm meeting point"}</small></span>
+      {item.distance!=null && <small>{item.distance<0.1 ? "<0.1" : item.distance.toFixed(1)} km away</small>}
+    </button>;
+  }
 
-  return <div className="activity-vendor-layout">
-    <section className="activity-vendor-map" aria-label="Vendor map">
-      {villa && <div className="activity-villa-label">
-        <StayIcon name="pin" /><div><strong>{villa.name}</strong>
-          <p>{[villa.location,
-            villa.approximate ? "Approximate villa location" : !villa.position ? "Villa pin unavailable" : null].filter(Boolean).join(" · ")}</p>
-        </div>
-      </div>}
-      <LifestyleMap points={points} active={selected} onSelect={onSelect} approximate={villa?.approximate}
-        location={villa?.location} mapId="activity-vendor-map" eager />
-      {villa?.position && vendors.some(({ position }) => position) && <p className="activity-distance-note">
-        List distances are straight-line estimates from the villa.
-      </p>}
-    </section>
-    <section className="activity-vendor-list" aria-label="Vendors in this category">
-      <div className="activity-vendor-list-heading">
-        <h3>{vendors.length} {vendors.length === 1 ? "option" : "options"}</h3>
-        {vendors.some(({ distance }) => distance !== null) && <label>
-          Sort by distance
-          <select value={farthest ? "far" : "near"} onChange={(event) => onDistanceOrder(event.target.value === "far")}>
-            <option value="near">Nearest first</option>
-            <option value="far">Farthest first</option>
-          </select>
-        </label>}
-      </div>
-      {ordered.map((item) => <button type="button" className="activity-vendor-option" key={item.id}
-        aria-pressed={selected === item.id} onClick={() => onSelect(item.id)}>
-        <span><strong>{item.name}</strong><small>{item.demoArea || item.location || (item.vendor && !item.position ? "Map pin unavailable" : "")}</small></span>
-        {item.distance !== null && <small>{item.distance < 0.1 ? "<0.1 km" : `${item.distance.toFixed(1)} km`}</small>}
-      </button>)}
-    </section>
-    {destination && <section className="activity-vendor-profile" aria-labelledby="activity-vendor-profile-title">
-      <h3 id="activity-vendor-profile-title">{destination.name}</h3>
-      {(destination.demoArea || destination.location) && <p>{destination.demoArea || destination.location}</p>}
-      {directions && <a className="activity-directions" href={directions} target="_blank" rel="noreferrer">Open driving directions</a>}
-      {gallery.photos.length ? <ExperienceGallery key={destination.id} name={destination.name} {...gallery}/> : <p>No gallery photos available yet.</p>}
-      {activityPackages(destination).length === 0 && <p>This vendor has no bookable packages yet. Choose another option to continue.</p>}
-    </section>}
-  </div>;
+  return <>
+    <div className="activity-discovery-tabs" role="group" aria-label="Find experiences">
+      {[[ "near","Near Your Villa" ],[ "journey","Worth the Journey" ]].map(([value,label])=>
+        <button key={value} className="button" type="button" aria-pressed={view===value} onClick={()=>{
+          if (view!==value) { setView(value); setDiscovery(null); onSelect(null); }
+        }}>{label}</button>)}
+    </div>
+    <div className="activity-vendor-layout">
+      <section className="activity-vendor-map" aria-label="Vendor map">
+        {villa && <div className="activity-villa-label">
+          <StayIcon name="pin"/><div><strong>{villa.name}</strong>
+            <p>{[villa.location, villa.approximate && villa.position ? "Approximate villa location" :
+              !villa.position ? "Villa pin unavailable" : null].filter(Boolean).join(" · ")}</p>
+          </div>
+        </div>}
+        <LifestyleMap points={points} active={destination?.id} onSelect={choose} approximate={villa?.approximate}
+          location={villa?.location} overviewBounds={points.length ? undefined : baliBounds} mapId="activity-vendor-map" eager driving={drive}/>
+      </section>
+      <section className="activity-vendor-list" aria-label="Experiences in this category">
+        {view==="near" ? <>
+          {near.length ? <>
+            <h3>Near your villa</h3><p className="activity-distance-note">Ordered by straight-line distance, within {nearbyLimit} km.</p>
+            {near.map(button)}
+          </> : <p className="activity-distance-note">{villa?.position ?
+            "No verified nearby venues in this category." : "A villa pin is needed to compare distances."}</p>}
+          {other.length>0 && <><h3>Other available experiences</h3>{other.map(button)}</>}
+        </> : <>
+          <h3>Worth the journey</h3>
+          {featured.map(button)}
+          {ideas.map(item=>button({...item,distance:crowDistance(villa?.position,item.position)}))}
+          {!featured.length && !ideas.length && <p className="activity-distance-note">No featured destinations in this category yet.</p>}
+        </>}
+      </section>
+      {destination && <section className="activity-vendor-profile" aria-labelledby="activity-vendor-profile-title">
+        <h3 id="activity-vendor-profile-title">{destination.name}</h3>
+        {destination.location && <p>{destination.location}</p>}
+        {(drive.pending || drive.route || distance!==null) && <p role="status">{drive.route ? roadEstimate(drive.route) :
+          drive.pending ? "Checking driving distance…" : roughDriveRange(distance)}</p>}
+        {!drive.route && !drive.pending && distance!==null && <p>Based on straight-line distance and assumes a road-only trip. Open directions for the route and current traffic.</p>}
+        {villa?.approximate && distance!==null && <p>From the approximate villa location.</p>}
+        {directions && <a className="activity-directions" href={directions} target="_blank" rel="noreferrer">Open driving directions</a>}
+        {discovery ? <><p>{destination.description} Visit the venue’s website for details.</p>
+          <a className="activity-directions" href={destination.website} target="_blank" rel="noreferrer">Visit venue website</a></> : <>
+          {!destination.position && <p>Confirm the meeting point with the provider before travelling.</p>}
+          {gallery?.photos.length>0 && <ExperienceGallery key={destination.id} name={destination.name} {...gallery}/>}
+          {activityPackages(destination).length===0 && <p>This vendor has no bookable packages yet. Choose another option to continue.</p>}
+        </>}
+      </section>}
+    </div>
+  </>;
 }

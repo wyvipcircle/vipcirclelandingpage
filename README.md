@@ -58,3 +58,7 @@ Apply the admin repository migration `202612110031_vip_direct_website_bookings.s
 Apply the admin repository migration `202612110033_vip_booking_review.sql` for website simulations to create confirmed IDR bookings. Simulations do not confirm actual payment or generate referral commissions.
 
 Apply `202612110034_vip_booking_types.sql` from the admin repository before deploying the three-type Bookings dashboard and checkout. In-house IDR Lifestyle checkouts record standalone experience simulations. Packages that redirect to an external provider use that provider’s checkout.
+
+### VIP Stay maps and driving estimates
+
+The base map uses OpenFreeMap vector tiles. To enable road distance and drive-time estimates in booking, set the server-only `VIP_OPENROUTESERVICE_API_KEY` environment variable. The endpoint accepts published Bali villa pins and verified venue pins or curated destinations. When routing is unavailable, the guest sees a rough planning range and a link to directions.

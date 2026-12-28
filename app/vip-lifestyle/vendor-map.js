@@ -18,7 +18,7 @@ export function VendorMap({ locations, overview = false }) {
     </p>}
     <LifestyleMap points={points} active={active} onSelect={setActive} overviewBounds={overview ? baliBounds : undefined} vendors />
     {locations.length > 0 ? <ul className="vendor-map-locations" aria-label="Vendors in this category">
-      {locations.map(({ id, name, location, position }) => {
+      {locations.map(({ id, name, location, position, mobile }) => {
         const query = position?.join(",") || [name, location || "Bali, Indonesia"].join(", ");
         const href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
         return <li className="vendor-map-location" key={id}>
@@ -26,9 +26,9 @@ export function VendorMap({ locations, overview = false }) {
           <div className="vendor-map-actions">
             {position && <button className="button" type="button" aria-pressed={active === id} aria-controls="vendor-map"
               aria-label={`Show ${name} on map`} onClick={() => setActive(id)}><StayIcon name="pin" /> Show pin</button>}
-            <a href={href} target="_blank" rel="noreferrer" aria-label={`View ${name} on Google Maps`}>
-              {position ? "Google Maps" : "Search on Maps"} <StayIcon name="external" />
-            </a>
+            {position ? <a href={href} target="_blank" rel="noreferrer" aria-label={`View ${name} on Google Maps`}>
+              Google Maps <StayIcon name="external" />
+            </a> : <span>{mobile ? "Mobile service" : "Meeting point to confirm"}</span>}
           </div>
         </li>;
       })}

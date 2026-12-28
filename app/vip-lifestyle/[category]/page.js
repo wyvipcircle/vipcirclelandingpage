@@ -6,7 +6,6 @@ import { Hero, PublicPage } from "../../site";
 import { StayIcon } from "../../stay-icon";
 import { CategoryOffers } from "../category-offers";
 import { loadLifestyleCategory } from "../category-data";
-import "leaflet/dist/leaflet.css";
 import "../../vip-stay/[id]/property.css";
 import { VendorMap } from "../vendor-map";
 
