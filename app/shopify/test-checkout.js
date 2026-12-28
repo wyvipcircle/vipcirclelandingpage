@@ -1,5 +1,6 @@
 import "server-only";
 
+import { lifecycleTopics, sandboxLifecycle } from "./order-lifecycle";
 import { bookingRpc } from "../vip-stay/booking-rpc";
 
 export const shopifyTestShop = "vipcircle-test.myshopify.com";
@@ -63,6 +64,48 @@ async function shopifyAdmin(query, variables) {
   const { data, errors } = await response.json();
   if (!data || errors?.length) throw new Error("Shopify rejected the API request.");
   return data;
+}
+
+async function subscribeToLifecycle() {
+  const missing = [];
+  const topics = Object.values(lifecycleTopics);
+  const {webhookSubscriptions} = await shopifyAdmin(`query LifecycleWebhooks($topics:[WebhookSubscriptionTopic!]!) {
+    webhookSubscriptions(first: 100, topics: $topics) { nodes { topic uri } }
+  }`, {topics});
+  for (const topic of topics) {
+    if (!webhookSubscriptions.nodes.some(node => node.topic === topic && node.uri === webhookUrl)) missing.push(topic);
+  }
+  for (const topic of missing) {
+    const {webhookSubscriptionCreate} = await shopifyAdmin(`mutation RegisterLifecycleWebhook($topic:WebhookSubscriptionTopic!, $input:WebhookSubscriptionInput!) {
+      webhookSubscriptionCreate(topic:$topic, webhookSubscription:$input) {
+        webhookSubscription { id }
+        userErrors { field message }
+      }
+    }`, {topic,input:{uri:webhookUrl,format:"JSON",
+      includeFields: topic.startsWith("ORDERS_") ? ["admin_graphql_api_id","test","tags"] : ["order_id"]}});
+    if (!webhookSubscriptionCreate?.webhookSubscription?.id) {
+      throw new Error("Shopify lifecycle subscription failed: " + (shopifyUserErrors(webhookSubscriptionCreate?.userErrors) || topic));
+    }
+  }
+}
+
+export async function readSandboxLifecycle(id) {
+  const {order} = await shopifyAdmin(`query VipCircleLifecycle($id:ID!) {
+    order(id:$id) {
+      id test tags updatedAt cancelledAt customAttributes { key value }
+      transactions(first:250) { id kind status amountSet { presentmentMoney { amount currencyCode } } }
+    }
+  }`, {id});
+  return sandboxLifecycle(order, testOrderTag, checkoutAttribute);
+}
+
+let lifecycleWebhooks;
+function ensureLifecycleWebhooks() {
+  lifecycleWebhooks ??= subscribeToLifecycle().catch((error) => {
+    lifecycleWebhooks = undefined;
+    console.error("VIPCIRCLE Shopify lifecycle:", error.message);
+  });
+  return lifecycleWebhooks;
 }
 
 async function subscribeToPaidOrders() {
@@ -131,7 +174,7 @@ export async function createShopifyTestCheckout(lineItems, customAttributes, tot
 }
 
 export async function prepareShopifyTestCheckout(rpc, booking, lineItems, attributes, total) {
-  await ensurePaidWebhook();
+  await Promise.all([ensurePaidWebhook(), ensureLifecycleWebhooks()]);
   const checkoutId = await bookingRpc(rpc, booking);
   if (typeof checkoutId !== "string") throw new Error("VIPCIRCLE checkout could not be saved.");
   return createShopifyTestCheckout(lineItems, [...attributes, { key: checkoutAttribute, value: checkoutId }], total);

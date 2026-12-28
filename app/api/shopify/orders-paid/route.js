@@ -1,7 +1,9 @@
 import { after } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { bookingRpc } from "../../../vip-stay/booking-rpc";
-import { checkoutAttribute, shopifyTestShop, testOrderTag } from "../../../shopify/test-checkout";
+import { checkoutAttribute, readSandboxLifecycle, shopifyTestShop, testOrderTag } from "../../../shopify/test-checkout";
+
+import { lifecycleOrderId } from "../../../shopify/order-lifecycle";
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -30,14 +32,33 @@ export async function POST(request) {
   if (received.length !== expected.length || !timingSafeEqual(received, expected)) {
     return new Response(null, { status: 401 });
   }
-  if (request.headers.get("x-shopify-shop-domain") !== shopifyTestShop ||
-      request.headers.get("x-shopify-topic") !== "orders/paid") return new Response(null, { status: 204 });
+  if (request.headers.get("x-shopify-shop-domain") !== shopifyTestShop) return new Response(null, { status: 204 });
+  const topic = request.headers.get("x-shopify-topic");
 
   let order;
   try {
     order = JSON.parse(raw);
   } catch {
     return new Response(null, { status: 400 });
+  }
+
+  if (topic !== "orders/paid") {
+    const id = lifecycleOrderId(topic, order);
+    if (!id || (topic.startsWith("orders/") && (order.test !== true ||
+        !order.tags?.split(",").map(tag => tag.trim()).includes(testOrderTag)))) {
+      return new Response(null, { status: 204 });
+    }
+    try {
+      const state = await readSandboxLifecycle(id);
+      if (state) {
+        const reference = await bookingRpc("vip_sync_shopify_test_order", state, 3000);
+        if (!reference) return new Response(null, { status: 503 });
+      }
+      return new Response(null, { status: 204 });
+    } catch (error) {
+      console.error("VIPCIRCLE Shopify lifecycle update:", error.message);
+      return new Response(null, { status: 503 });
+    }
   }
 
   const tags = typeof order?.tags === "string" ? order.tags.split(",").map((tag) => tag.trim()) : [];
