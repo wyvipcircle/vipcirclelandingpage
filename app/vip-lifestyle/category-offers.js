@@ -48,6 +48,7 @@ export function CategoryOffers({ providers, packages, sample, vendorSelection, c
           <div className="lifestyle-package-copy">
             {(offer.provider || (sample && selectedProvider)) && <p className="eyebrow">{offer.provider || selectedProvider}</p>}
             <h3>{offer.name}</h3>
+            {offer.optionDetails && <p className="lifestyle-package-description">{offer.optionDetails}</p>}
             {offer.description && <p className="lifestyle-package-description">{offer.description}</p>}
             <PackageInclusions includes={offer.includes} />
           </div>

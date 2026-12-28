@@ -13,6 +13,7 @@ export function vendorPackageOffer(item) {
     name: item.name,
     includes: item.includes,
     rate: money({ currency: item.currency || "IDR", cents: Math.round(Number(item.price) * 100) }),
+    optionDetails: [item.duration_minutes && `${item.duration_minutes} min`, item.service_level].filter(Boolean).join(" · "),
     description: Object.hasOwn(item,"description") ? item.description : preview?.description,
     image: photoUrl(Object.hasOwn(item,"thumbnail") ? item.thumbnail : preview?.image) || photoUrl(item.gallery?.[0]),
     gallery: (item.gallery ?? []).map(photoUrl).filter(Boolean),

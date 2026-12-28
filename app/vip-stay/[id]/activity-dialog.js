@@ -84,6 +84,7 @@ export function ActivityDialog({ activity: initialActivity, today, checkIn, chec
           <span className="activity-package-copy">
             <span className="activity-package-choice">{packages.length > 1 ? "Package " + String.fromCharCode(65 + index) : "Package"}{packageId === option.id && " · Selected"}</span>
             <strong>{option.name}</strong>{option.rate && <span>{option.rate}</span>}
+            {option.optionDetails && <span>{option.optionDetails}</span>}
             {option.description && <span>{option.description}</span>}
             <span className="activity-include-label">Includes</span>
             <span role="list">{option.includes.map((item) => <span role="listitem" key={item}>• {item}</span>)}</span>
