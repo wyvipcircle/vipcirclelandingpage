@@ -6,7 +6,7 @@ import { getContent } from "../../../cms/store";
 import { Header } from "../../../interactions";
 import { baliToday } from "../../../r/stay-data";
 import { PublicPage } from "../../../site";
-import { shopifyTestDepositPercent, shopifyTestEnabled } from "../../../shopify/test-checkout";
+import { shopifyTestEnabled } from "../../../shopify/test-checkout";
 import { StayIcon } from "../../../stay-icon";
 import { activityDateInTrip, activityQuantityLimit, bookingSelection, stayBookingHref } from "../../booking-selection";
 import { activityPackages } from "../../activity-packages";
@@ -69,7 +69,7 @@ export default async function ReviewPage({ params, searchParams }) {
     <div className="booking-review wide">
       {valid && !stale && !pmsUnavailable ? <BookingReview id={id} name={stay.name} photo={stay.photo}
         place={villa.location} villa={villa} unit={unit} livePrice={livePrice} activities={activities} selection={selection} exchangeRates={exchangeRates} today={today} creators={creators} campaign={campaign?.code}
-        shopifyCheckout={shopifyTestEnabled()} depositPercent={stay.depositPercent ?? shopifyTestDepositPercent()} extraDepositPercent={shopifyTestDepositPercent()} recommendedBy={campaign?.creators.find(({ featured }) => featured)?.name} />
+        shopifyCheckout={shopifyTestEnabled()} depositPercent={stay.depositPercent} recommendedBy={campaign?.creators.find(({ featured }) => featured)?.name} />
         : <>
           <h1>Your booking</h1>
           <p className="review-empty">{campaign && !campaign.bookable ? "Booking is currently unavailable through this campaign." : stale ? "Review your add-on packages and dates before continuing." : valid && pmsUnavailable ? "The PMS has no bookable price for these dates. Choose different dates or contact VIP Circle." : "Choose your accommodation, dates, and guest count to review your booking."}</p>

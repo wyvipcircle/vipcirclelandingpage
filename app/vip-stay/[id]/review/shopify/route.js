@@ -1,6 +1,6 @@
 import { codePattern } from "../../../../r/stay-data";
 import { stayDepositPrice } from "../../../../shopify/deposit";
-import { prepareShopifyTestCheckout, shopifyTestDepositPercent, shopifyTestEnabled } from "../../../../shopify/test-checkout";
+import { prepareShopifyTestCheckout, shopifyTestEnabled } from "../../../../shopify/test-checkout";
 import { bookingGuest } from "../../../booking-guest";
 import { stayPaymentQuote } from "../../../stay-payment-quote";
 
@@ -30,8 +30,7 @@ export async function POST(request, { params }) {
     }
 
     const { property, unit, campaign, checkIn, checkOut, guests, selected, quantities, prices } = quote;
-    const defaultPercent = shopifyTestDepositPercent();
-    const split = stayDepositPrice(prices, selected, property.depositPercent ?? defaultPercent, defaultPercent);
+    const split = stayDepositPrice(prices, selected, property.depositPercent);
     if (!split || prices[0].cents <= 0 || split.total > 999999999999) {
       return Response.json({ error: "This stay has no payable IDR price." }, { status: 422 });
     }
