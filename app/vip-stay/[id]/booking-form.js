@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Arrow } from "../../interactions";
 import { StayIcon } from "../../stay-icon";
 import { activityPrice, bookedActivity } from "../activity-packages";
-import { activityDateInTrip, activityQuantityLimit, bookingDate, bookingDateFormat, stayBookingHref } from "../booking-selection";
+import { activityDateInTrip, activityQuantityLimit, bookingDate, bookingDateFormat, stayBookingHref, validBookingDate } from "../booking-selection";
 import { linePrice, money, priceInIdr, priceTotals } from "../pricing";
 import { MAX_ADD_ON_QUANTITY } from "../trip";
 import { ActivityDialog } from "./activity-dialog";
@@ -29,11 +29,11 @@ function BookingDate({ label, name, min, value, onChange }) {
   </label>;
 }
 
-function CheckoutItems({ unit, activities, quantities, onRemove }) {
+function CheckoutItems({ unit, stayPrice, nights, activities, quantities, onRemove }) {
   return <ul className="trip-summary-items">
     {unit && <li>
-      <span>{unit.name}</span>
-      <small>{unit.rate ? `${unit.rate} / night` : "Stay"}</small>
+      <span>{unit.name}{stayPrice && <span className="trip-package-detail">{nights} {nights === 1 ? "night" : "nights"}</span>}</span>
+      <small>{stayPrice ? money(stayPrice) : unit.rate ? `${unit.rate} / night` : "Stay"}</small>
     </li>}
     {activities.map(({ id, name, rate, date, packageName, reviewOnly, requestOnly }) => (
       <li key={id}>
@@ -49,7 +49,7 @@ function CheckoutItems({ unit, activities, quantities, onRemove }) {
   </ul>;
 }
 
-export function BookingForm({ id, today, units, wholeProperty, activities, initial, points, villa, approximate, location, campaign, bookable = true, exchangeRates, children }) {
+export function BookingForm({ id, today, units, wholeProperty, activities, initial, points, villa, approximate, location, campaign, bookable = true, exchangeRates, pmsPricing, children }) {
   const [unitId, setUnitId] = useState(wholeProperty ? "stay" : initial.unitId || (units.find((item) => item.id === "stay")?.id ?? (units.length === 1 ? units[0].id : "")));
   const [quantities, setQuantities] = useState(initial.quantities);
   const [addOns, setAddOns] = useState(initial.addOns);
@@ -73,15 +73,49 @@ export function BookingForm({ id, today, units, wholeProperty, activities, initi
   const [guestCount, setGuestCount] = useState(initial.guests ?? 1);
   const [checkIn, setCheckIn] = useState(initial.checkIn);
   const [checkOut, setCheckOut] = useState(initial.checkOut);
+  const [quote, setQuote] = useState(null);
   const unit = units.find((item) => item.id === unitId);
   const selectedActivities = activities.filter((item) => quantities[item.id]).map((item) => bookedActivity(item, addOns[item.id]));
   const count = (unit ? 1 : 0) + selectedActivities.length;
-  const nights = checkIn && checkOut ? (bookingDate(checkOut) - bookingDate(checkIn)) / 86_400_000 : 0;
-  const prices = unit && nights > 0 ? [linePrice(unit.rate, nights), ...selectedActivities.map((item) => activityPrice(item, quantities[item.id]))] : [];
-  const totals = priceTotals(prices.map((price) => priceInIdr(price, exchangeRates)));
-  const converted = prices.some((price) => price && exchangeRates[price.currency]);
   const guestLimit = Math.min(100, Math.max(1, Math.floor(Number(unit?.guests) || 100)));
   const guests = Math.min(Math.max(1, guestCount), guestLimit);
+  const datesValid = validBookingDate(checkIn) && validBookingDate(checkOut) && checkIn >= today && checkOut > checkIn;
+  const nights = datesValid ? (bookingDate(checkOut) - bookingDate(checkIn)) / 86_400_000 : 0;
+  const quoteUrl = pmsPricing && bookable && unit && nights > 0 && nights <= 90
+    ? "/api/stay-quote?" + new URLSearchParams({ property: id, checkIn, checkOut, guests, ...(campaign && { campaign }) })
+    : null;
+  const currentQuote = quoteUrl && quote?.url === quoteUrl ? quote.data : null;
+  const checkingPrice = Boolean(quoteUrl && quote?.url !== quoteUrl);
+  const rates = { ...exchangeRates, ...currentQuote?.exchangeRates };
+  const stayPrice = unit && nights > 0
+    ? pmsPricing ? currentQuote?.price : linePrice(unit.rate, nights) : null;
+  const prices = unit && nights > 0 ? [stayPrice, ...selectedActivities.map((item) => activityPrice(item, quantities[item.id]))] : [];
+  const totals = priceTotals(prices.map((price) => priceInIdr(price, rates)));
+  const totalLabel = prices.some((price) => !price) ? "Estimated subtotal" : "Estimated total";
+  const total = [...totals].map(([currency, cents]) => money({ currency, cents })).join(" + ");
+  const converted = prices.some((price) => price && rates[price.currency]);
+  const priceStatus = pmsPricing && bookable && unit && (checkingPrice ? "Checking villa price…"
+    : nights > 90 ? "Choose a stay of up to 90 nights to check its price."
+      : quoteUrl && !stayPrice ? "Villa price unavailable for these dates. Try different dates or guest count." : "");
+
+  useEffect(() => {
+    if (!quoteUrl) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      let data = null;
+      try {
+        const response = await fetch(quoteUrl, { signal: controller.signal });
+        if (response.ok) data = await response.json();
+      } catch {
+        // The summary will show that the price could not be checked.
+      }
+      if (!controller.signal.aborted) setQuote({ url: quoteUrl, data });
+    }, 250);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [quoteUrl]);
 
   function adjust(activity, change) {
     document.getElementById("trip-cart")?.querySelector('input[name="checkOut"]')?.setCustomValidity("");
@@ -214,20 +248,21 @@ export function BookingForm({ id, today, units, wholeProperty, activities, initi
               </select>
             </label>
             <div aria-live="polite">
-              {count > 0 ? <CheckoutItems unit={unit} activities={selectedActivities} quantities={quantities}
+              {count > 0 ? <CheckoutItems unit={unit} stayPrice={priceInIdr(stayPrice, rates)} nights={nights}
+                activities={selectedActivities} quantities={quantities}
                 onRemove={(key) => adjust(key, -quantities[key])} />
                 : <p>Choose a stay to start your booking.</p>}
             </div>
-            {totals.size > 0 && <div className="booking-summary-total" aria-live="polite">
-              <span>{prices.some((price) => !price) ? "Estimated subtotal" : "Estimated total"}</span>
-              <strong>{[...totals].map(([currency, cents]) => money({ currency, cents })).join(" + ")}</strong>
+            {priceStatus && <p role="status">{priceStatus}</p>}
+            {total && <div className="booking-summary-total" aria-live="polite">
+              <span>{totalLabel}</span><strong>{total}</strong>
             </div>}
             {converted && <p className="review-payment-note">IDR estimate using ECB reference rates.</p>}
             <button className="button button-primary" type="submit" disabled={!unit || !bookable}>Review booking <Arrow /></button>
         </form>
       </div>
     </aside>
-    <a className="trip-mobile-cart" href="#trip-cart">Your trip <span>{count} {count === 1 ? "item" : "items"} <StayIcon name="arrow" /></span></a>
+    <a className="trip-mobile-cart" href="#trip-cart">Your trip <span>{stayPrice && total ? total : `${count} ${count === 1 ? "item" : "items"}`} <StayIcon name="arrow" /></span></a>
 
     {chosenActivity && <ActivityDialog activity={chosenActivity} today={today} checkIn={checkIn} checkOut={checkOut}
       categories={[...orderedGroups]} category={choosing} villa={villa} selectedVendorId={mapVendor}

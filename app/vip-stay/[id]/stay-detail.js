@@ -66,7 +66,7 @@ export async function StayDetail({ stay, query, campaign }) {
       <article className="direct-stay wide">
         <PropertyGallery photos={photos} name={name} />
         <BookingForm key={id} id={id} today={baliToday()} units={units} wholeProperty={options.wholeProperty} activities={activities} initial={initial}
-          exchangeRates={exchangeRates} campaign={campaign?.code} bookable={campaign?.bookable} points={points} villa={villa} approximate={trip.approximate} location={place ? `${name}, ${place}` : null}>
+          exchangeRates={exchangeRates} pmsPricing={pmsPricing} campaign={campaign?.code} bookable={campaign?.bookable} points={points} villa={villa} approximate={trip.approximate} location={place ? `${name}, ${place}` : null}>
           <div className="property-intro">
             <div>
               <p className="eyebrow">VIP Stay{stay.type && stay.type !== "Villa" ? ` · ${stay.type}` : ""}</p>
@@ -75,7 +75,7 @@ export async function StayDetail({ stay, query, campaign }) {
               {nightlyRate && <p className="property-nightly-rate">
                 <span>{pmsPricing ? "Indicative" : "From"}</span> {nightlyRate} <span>/ night</span>
               </p>}
-              {!nightlyRate && stay.rateSource === "pms" && <p className="property-nightly-rate">Rate on request</p>}
+              {!nightlyRate && pmsPricing && <p className="property-nightly-rate">Rates vary by stay dates</p>}
             </div>
             <a className="button button-primary" href="#trip-cart">Plan your stay <StayIcon name="arrow" /></a>
           </div>
