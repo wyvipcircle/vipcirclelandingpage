@@ -234,8 +234,12 @@
 .activity-gallery-arrows { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; }
 .activity-gallery-arrows .trip-icon-button { background: #fff; }
 .activity-gallery-thumbs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
-.activity-gallery-thumbs button { padding: 0; overflow: hidden; aspect-ratio: 1.2; border: 2px solid transparent; border-radius: 7px; background: var(--wash); }
+.activity-gallery-thumbs button { position: relative; padding: 0; overflow: hidden; aspect-ratio: 1.2; border: 2px solid transparent; border-radius: 7px; background: var(--wash); }
 .activity-gallery-thumbs button:is(:hover, [aria-pressed="true"]) { border-color: var(--gold-ink); }
+.activity-gallery-extra {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  background: rgb(0 0 0 / .6); color: #fff; font-size: clamp(.9rem, 2.5vw, 1.45rem); font-weight: 700;
+}
 .activity-gallery figcaption { font-size: .75rem; color: var(--muted); }
 .activity-date-section { display: grid; gap: 8px; justify-items: center; text-align: center; }
 .activity-date-section .activity-calendar { width: min(100%, 460px); margin-inline: auto; }

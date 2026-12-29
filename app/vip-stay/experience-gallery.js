@@ -3,9 +3,12 @@
 import { useState } from "react";
 import { StayIcon } from "../stay-icon";
 
+const thumbnailLimit = 5;
+
 export function ExperienceGallery({ photos, name, illustrative }) {
   const [active, setActive] = useState(0);
   if (!photos.length) return null;
+  const extraPhotos = Math.max(0, photos.length - thumbnailLimit);
 
   return <figure className="activity-gallery" aria-label={`${name} gallery`}>
     <div className="activity-gallery-main">
@@ -18,10 +21,16 @@ export function ExperienceGallery({ photos, name, illustrative }) {
       </div>}
     </div>
     {photos.length > 1 && <div className="activity-gallery-thumbs" role="group" aria-label="Gallery thumbnails">
-      {photos.map((photo, index) => <button key={photo} type="button"
-        aria-label={`View photo ${index + 1}`} aria-pressed={active === index} onClick={() => setActive(index)}>
-        <img src={photo} alt="" loading="lazy" />
-      </button>)}
+      {photos.slice(0, thumbnailLimit).map((photo, index) => {
+        const showCount = index === thumbnailLimit - 1 && extraPhotos > 0;
+        return <button key={photo} type="button"
+          aria-label={showCount ? `View ${extraPhotos} more ${extraPhotos === 1 ? "photo" : "photos"}` : `View photo ${index + 1}`}
+          aria-pressed={showCount ? active >= index : active === index}
+          onClick={() => setActive(showCount ? thumbnailLimit : index)}>
+          <img src={photo} alt="" loading="lazy" />
+          {showCount && <span className="activity-gallery-extra" aria-hidden="true">+{extraPhotos}</span>}
+        </button>;
+      })}
     </div>}
     {illustrative && <figcaption>{typeof illustrative === "string" ? illustrative : "Illustrative images"}</figcaption>}
   </figure>;
