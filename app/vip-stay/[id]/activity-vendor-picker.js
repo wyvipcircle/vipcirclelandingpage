@@ -22,7 +22,10 @@ export function ActivityVendorPicker({ options, villa, selected, onSelect }) {
   const near=vendors.filter(item=>item.distance!==null && item.distance<=nearbyLimit);
   const other=vendors.filter(item=>!near.includes(item));
   const ideas=options[0]?.category==="nightlife" ? journeyDestinations : noDestinations;
-  const featured=useMemo(()=>vendors.filter(item=>item.worthJourney && item.position),[vendors]);
+  const featured=useMemo(()=>{
+    const verified=vendors.filter(item=>item.worthJourney && item.position);
+    return verified.length ? verified : vendors.filter(item=>item.mapPin?.preview && item.mapPin.featured).slice(0,1);
+  },[vendors]);
   const destination=[...vendors,...ideas].find(item=>item.id===(discovery || selected));
   const drive=useDrivingRoute(villa?.position,destination?.position);
   const distance=destination && crowDistance(villa?.position,destination.position);

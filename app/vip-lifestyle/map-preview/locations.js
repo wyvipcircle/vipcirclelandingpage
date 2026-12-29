@@ -22,7 +22,8 @@ export function vendorMapLocation(vendor, savedPins) {
     lat + (hash[1] / 255 - 0.5) * 0.06,
     lng + (hash[2] / 255 - 0.5) * 0.06,
   ];
-  return {id,name:vendor.name,location:recorded ? saved.area : area,position,preview:true};
+  return {id,name:vendor.name,location:recorded ? saved.area : area,position,preview:true,
+    featured: Boolean(recorded && saved.featured)};
 }
 
 export function vendorPreviewLocations(categories, savedPins) {
