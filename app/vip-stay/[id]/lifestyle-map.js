@@ -10,6 +10,7 @@ const activityIcon = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2
 const style = "https://tiles.openfreemap.org/styles/liberty";
 const lngLat = ([lat,lng]) => [lng,lat];
 const emptyLine = {type:"FeatureCollection",features:[]};
+const markerPadding = {top:35,bottom:60,left:35,right:60};
 
 function popupContent(point,message,directions,onChoose) {
   const body=document.createElement("div");
@@ -63,7 +64,7 @@ export function LifestyleMap({ points, active, onSelect, approximate, location, 
         const bounds=new LngLatBounds();
         for (const point of points.length ? points.map(item=>item.position) : overviewBounds) bounds.extend(lngLat(point));
         instance=new Map({container:canvas.current,style,attributionControl:false,
-          bounds,fitBoundsOptions:{padding:{top:35,bottom:60,left:35,right:35},maxZoom:points.length===1?14:15},maxZoom:19,scrollZoom:false});
+          bounds,fitBoundsOptions:{padding:markerPadding,maxZoom:points.length===1?14:15},maxZoom:19,scrollZoom:false});
         instance.addControl(new NavigationControl({showCompass:false}),"top-right");
         instance.addControl(new AttributionControl(),"bottom-right");
         const markers=new globalThis.Map();
@@ -133,9 +134,6 @@ export function LifestyleMap({ points, active, onSelect, approximate, location, 
   return <div className="lifestyle-map" id={mapId || (vendors ? "vendor-map" : "experience-map")}>
     {showMap && <div className="lifestyle-map-stage" hidden={failed}>
       <div ref={canvas} className="lifestyle-map-canvas" role="region" aria-label={vendors ? "Map of vendor locations" : "Map of the property and nearby activities"}/>
-      {ready && points.length>1 && <button type="button" className="trip-map-reset" aria-label="Reset map view" onClick={()=>{
-        map.current?.instance.fitBounds(map.current.bounds,{padding:{top:35,bottom:60,left:35,right:35},maxZoom:15,duration:0}); onSelect(null);
-      }}>↺</button>}
     </div>}
     <div className="lifestyle-map-legend" role={failed ? "status" : undefined}>
       {!showMap || failed ? <><span>{failed ? "Map unavailable. You can still open directions." : "Exact map pins are unavailable."}</span>
@@ -145,6 +143,9 @@ export function LifestyleMap({ points, active, onSelect, approximate, location, 
         {points.some(point=>point.preview) && <span className="map-dot preview">Vendor preview pins</span>}
       </>}
       {route && <a href="https://openrouteservice.org/" target="_blank" rel="noreferrer">Routing © openrouteservice</a>}
+      {ready && points.length>1 && <button type="button" className="trip-map-reset" aria-label="Reset map view" onClick={()=>{
+        map.current?.instance.fitBounds(map.current.bounds,{padding:markerPadding,maxZoom:15,duration:0}); onSelect(null);
+      }}>↺</button>}
     </div>
   </div>;
 }

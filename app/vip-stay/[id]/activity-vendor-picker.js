@@ -30,7 +30,8 @@ export function ActivityVendorPicker({ options, villa, selected, onSelect }) {
   const directions=drivingLink(villa?.position,destination?.position);
   const points=useMemo(()=>[
     ...(villa?.position ? [{...villa,id:"property"}] : []),
-    ...(view==="near" ? vendors : [...featured,...ideas]).filter(({position})=>position),
+    ...(view==="near" ? vendors : [...featured,...ideas])
+      .map(item=>item.mapPin || item).filter(({position})=>position),
   ],[villa,vendors,view,featured,ideas]);
 
   function choose(id) {
@@ -43,7 +44,7 @@ export function ActivityVendorPicker({ options, villa, selected, onSelect }) {
     return <button type="button" className="activity-vendor-option" key={item.id}
       aria-pressed={destination?.id===item.id} onClick={()=>choose(item.id)}>
       <span><strong>{item.name}</strong><small>{item.mapMode==="mobile" ? "Mobile service · confirm meeting point" :
-        item.location || "Confirm meeting point"}</small></span>
+        item.mapPin?.preview ? `Preview area · ${item.mapPin.location}` : item.location || "Confirm meeting point"}</small></span>
       {item.distance!=null && <small>{item.distance<0.1 ? "<0.1" : item.distance.toFixed(1)} km away</small>}
     </button>;
   }

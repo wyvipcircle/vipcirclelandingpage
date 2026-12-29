@@ -1,5 +1,3 @@
-import { loadVendorDemoPins } from "../../cms/managed-catalog";
-import { vendorMapLocation } from "../../vip-lifestyle/map-preview/locations";
 import { baliPin } from "../map-locations";
 import { CampaignAvailability, RecommendedBy } from "../../r/[code]/recommended-by";
 import { ReferralVisit } from "../../r/[code]/referral-visit";
@@ -39,13 +37,9 @@ export async function StayDetail({ stay, query, campaign }) {
   const units = [...options.units, ...(options.wholeProperty ? [] : preview?.units ?? [])].map((unit) => ({
     ...unit, photo: unit.photo || photo,
   }));
-  const activities = await stayLifestyleActivities([...options.activities, ...(preview?.activities ?? [])]);
-  const vendors = activities.filter(item => item.vendor && item.vendorId);
-  const [exchangeRates, demoPins] = await Promise.all([
-    stayExchangeRates([
-      ...units.map(({ rate }) => rate), ...activities.flatMap((item) => activityPackages(item).map(({ rate }) => rate)),
-    ]),
-    vendors.some(item => item.mapMode !== "fixed" || !baliPin(item.coordinates)) ? loadVendorDemoPins() : null,
+  const activities = await stayLifestyleActivities([...options.activities, ...(preview?.activities ?? [])], { includeVendorPins: true });
+  const exchangeRates = await stayExchangeRates([
+    ...units.map(({ rate }) => rate), ...activities.flatMap((item) => activityPackages(item).map(({ rate }) => rate)),
   ]);
   const initial = bookingSelection(query, activities);
   const photos = [...new Map([
@@ -59,9 +53,8 @@ export async function StayDetail({ stay, query, campaign }) {
     approximate: trip.approximate };
   const points = [
     ...(villaPin ? [{ id:"property",...villa }] : []),
-    ...vendors.map(item => ({
-      ...vendorMapLocation(item, demoPins),
-      id: item.id,
+    ...activities.filter(item => item.mapPin).map(item => ({
+      ...item.mapPin,
       bookable: item.packages.length > 0,
     })),
   ];

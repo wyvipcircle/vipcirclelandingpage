@@ -1,7 +1,10 @@
 import { getContent } from "../cms/store";
+import { loadVendorDemoPins } from "../cms/managed-catalog";
+import { vendorMapLocation } from "../vip-lifestyle/map-preview/locations";
 import { stayExtras } from "./stay-extras";
 import { lifestyleCategoryData } from "../vip-lifestyle/category-data";
 import { vendorPackageOffer } from "../vip-lifestyle/vendor-packages";
+import { baliPin } from "./map-locations";
 
 function vendorActivities(category) {
   return (category.managedProviders ?? []).filter((brand) => brand.vendorId).map((brand) => {
@@ -20,7 +23,7 @@ function vendorActivities(category) {
   });
 }
 
-export async function stayLifestyleActivities(propertyActivities) {
+export async function stayLifestyleActivities(propertyActivities, { includeVendorPins = false } = {}) {
   const { showcaseCards } = await getContent("vip-lifestyle");
   const remaining = new Set(propertyActivities);
   const activities = [];
@@ -53,6 +56,14 @@ export async function stayLifestyleActivities(propertyActivities) {
         id, name: provider ? `${name} · ${provider}` : name, provider, includes, rate, image, ...vendorTerms(provider),
       })),
     });
+  }
+  if (includeVendorPins) {
+    const vendors = activities.filter(item => item.vendor && item.vendorId);
+    const needsPreview = vendors.some(item => item.mapMode !== "fixed" || !baliPin(item.coordinates));
+    const savedPins = needsPreview ? await loadVendorDemoPins() : null;
+    for (const vendor of vendors) {
+      vendor.mapPin = { ...vendorMapLocation(vendor, savedPins), id: vendor.id };
+    }
   }
   return [...activities, ...remaining, ...stayExtras];
 }
