@@ -38,7 +38,7 @@ function popupContent(point,message,directions,onChoose) {
 }
 
 export function LifestyleMap({ points, active, onSelect, approximate, location, vendors = false,
-  overviewBounds, mapId, eager = false, driving, onChoose }) {
+  overviewBounds, mapId, eager = false, driving, onChoose, numbered = false }) {
   const canvas=useRef(null);
   const map=useRef(null);
   const select=useRef(onSelect);
@@ -74,7 +74,13 @@ export function LifestyleMap({ points, active, onSelect, approximate, location, 
           button.className=`trip-pin ${point.id==="property" ? "trip-pin-villa" : ""}`;
           if (point.preview) button.classList.add("trip-pin-preview");
           button.setAttribute("aria-label",point.preview ? point.name+" · Preview pin" : point.name);
-          button.innerHTML=point.id==="property" ? villaIcon : activityIcon;
+          if (point.number) {
+            button.classList.add("trip-pin-numbered");
+            button.textContent=String(point.number);
+            button.setAttribute("aria-pressed","false");
+          } else {
+            button.innerHTML=point.id==="property" ? villaIcon : activityIcon;
+          }
           button.addEventListener("click",()=>select.current(point.id));
           const marker=new Marker({element:button}).setLngLat(lngLat(point.position)).addTo(instance);
           markers.set(point.id,marker);
@@ -119,6 +125,13 @@ export function LifestyleMap({ points, active, onSelect, approximate, location, 
     const source=state.instance.getSource("vip-drive");
     const routeVisible=point && point===destination && route;
     source?.setData(routeVisible ? {type:"Feature",geometry:route.geometry,properties:{}} : emptyLine);
+    if (numbered) {
+      for (const [id,marker] of state.markers) {
+        const button=marker.getElement();
+        if (button.classList.contains("trip-pin-numbered")) button.setAttribute("aria-pressed",String(id===active));
+      }
+      return;
+    }
     if (!point) {state.popup.remove(); return;}
     const directions=point===destination && !point.illustrative && !point.preview ? drivingLink(origin?.position,point.position) : null;
     const message=point===origin ? (approximate ? "Approximate villa location" : point.location)
@@ -128,7 +141,7 @@ export function LifestyleMap({ points, active, onSelect, approximate, location, 
     const position=lngLat(point.position);
     state.popup.setLngLat(position).setDOMContent(popupContent(point,message,directions,onChoose ? id => choose.current?.(id) : null)).addTo(state.instance);
     state.instance.easeTo({center:position,duration:0});
-  },[active,approximate,origin,destination,points,ready,route,pending,Boolean(onChoose)]);
+  },[active,approximate,origin,destination,points,ready,route,pending,Boolean(onChoose),numbered]);
 
   const mapLink=location && "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(location);
   return <div className="lifestyle-map" id={mapId || (vendors ? "vendor-map" : "experience-map")}>
@@ -145,7 +158,7 @@ export function LifestyleMap({ points, active, onSelect, approximate, location, 
       {route && <a href="https://openrouteservice.org/" target="_blank" rel="noreferrer">Routing © openrouteservice</a>}
       {ready && points.length>1 && <button type="button" className="trip-map-reset" aria-label="Reset map view" onClick={()=>{
         map.current?.instance.fitBounds(map.current.bounds,{padding:markerPadding,maxZoom:15,duration:0}); onSelect(null);
-      }}>↺</button>}
+      }}>{numbered ? "↺ Reset view" : "↺"}</button>}
     </div>
   </div>;
 }

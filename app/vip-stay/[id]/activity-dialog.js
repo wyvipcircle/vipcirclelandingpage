@@ -7,7 +7,7 @@ import { activityGallery } from "../activity-gallery";
 import { activityPackages } from "../activity-packages";
 import { ActivityCalendar } from "../activity-calendar";
 import { ActivityVendorPicker } from "./activity-vendor-picker";
-import { activityDateInTrip } from "../booking-selection";
+import { activityDateInTrip, bookingDate, bookingDateFormat } from "../booking-selection";
 
 export function ActivityDialog({ activity: initialActivity, today, checkIn, checkOut, initial, categories, category, villa, selectedVendorId, onClose, onAdd }) {
   const chooseVendor = Boolean(categories?.length);
@@ -22,7 +22,7 @@ export function ActivityDialog({ activity: initialActivity, today, checkIn, chec
   const [date, setDate] = useState(initial?.date ?? "");
   const [packageId, setPackageId] = useState(initial?.packageId ?? "");
   const packages = activity ? activityPackages(activity) : [];
-  const gallery = activity ? activityGallery(activity, packages) : null;
+  const gallery = activity && !chooseVendor ? activityGallery(activity, packages) : null;
   const categoryName = options[0]?.categoryName || options[0]?.name;
 
   useEffect(() => {
@@ -45,8 +45,14 @@ export function ActivityDialog({ activity: initialActivity, today, checkIn, chec
   const validDate = date && activityDateInTrip(date, today, checkIn, checkOut);
   const selectedPackage = packages.find(({ id }) => id === packageId);
   const validPackage = Boolean(selectedPackage);
+  const packagePhotos = selectedPackage && (chooseVendor || selectedPackage.gallery?.length)
+    ? [...new Set([selectedPackage.image, ...(selectedPackage.gallery || [])].filter(Boolean))] : [];
+  const dateHeading = <>
+    <h3 id="activity-date-title">Choose a date</h3>
+    {activity?.note && <p className="trip-body-copy">{activity.note}</p>}
+  </>;
 
-  return <dialog className={`activity-dialog${chooseVendor ? " activity-dialog-vendors" : ""}`} ref={dialog} aria-labelledby="activity-dialog-title" onCancel={(event) => {
+  return <dialog className={`activity-dialog${chooseVendor ? " activity-dialog-vendors" : ""}`} data-step={step} ref={dialog} aria-labelledby="activity-dialog-title" onCancel={(event) => {
     event.preventDefault();
     onClose();
   }}>
@@ -58,56 +64,76 @@ export function ActivityDialog({ activity: initialActivity, today, checkIn, chec
       <button type="button" className="trip-icon-button" aria-label="Close add-on chooser" onClick={onClose}><StayIcon name="close" /></button>
     </header>
     {step === "vendor" ? <div className="activity-dialog-content">
-      <label className="activity-option">
-        Activity category
-        <select value={activeCategory} onChange={(event) => {
+      <ActivityVendorPicker key={activeCategory} options={options} villa={villa} selected={selected} onSelect={selectVendor}
+        categoryControl={<label className="activity-option">Category
+        <select aria-label="Activity category" value={activeCategory} onChange={(event) => {
           setActiveCategory(event.target.value);
           setSelected(null);
         }}>
           {categories.map(([key, entries]) => <option key={key} value={key}>{entries[0].categoryName || entries[0].name}</option>)}
         </select>
-      </label>
-      <ActivityVendorPicker key={activeCategory} options={options} villa={villa} selected={selected} onSelect={selectVendor}/>
+      </label>}/>
     </div> : <div className="activity-dialog-content">
       {!chooseVendor && <ExperienceGallery key={activity.id} name={activity.name} {...gallery} />}
       <fieldset className="activity-packages">
-        <legend>{packages.length > 1 ? "Compare packages" : "Choose a package"}</legend>
+        <legend>{chooseVendor ? "Choose your experience" : packages.length > 1 ? "Compare packages" : "Choose a package"}</legend>
         <div className="activity-package-list">
         {packages.map((option, index) => {
-          const photo = option.image || gallery.photos[index % gallery.photos.length] ||
-            (!activity.vendor ? "/media/lifestyle-excursions.webp" : null);
-          return <label className="activity-package photo-card" data-no-photo={!photo || undefined} key={option.id}>
-          <input type="radio" name="activity-package" value={option.id} checked={packageId === option.id} onChange={() => setPackageId(option.id)} />
+          const photo = !chooseVendor && (option.image || gallery.photos[index % gallery.photos.length] ||
+            (!activity.vendor ? "/media/lifestyle-excursions.webp" : null));
+          const picked = packageId === option.id;
+          const rate = option.rate?.match(/^([A-Z]{3})\s+(.+)$/);
+          return <label className={`activity-package${chooseVendor ? "" : " photo-card"}`} data-no-photo={(!chooseVendor && !photo) || undefined} key={option.id}>
+          <input type="radio" name="activity-package" value={option.id} checked={picked} onChange={() => setPackageId(option.id)} />
           {photo && <img src={photo} alt="" />}
           <span className="activity-package-copy">
-            <span className="activity-package-choice">{packages.length > 1 ? "Package " + String.fromCharCode(65 + index) : "Package"}{packageId === option.id && " · Selected"}</span>
-            <strong>{option.name}</strong>{option.rate && <span>{option.rate}</span>}
+            <span className="activity-package-choice">{packages.length > 1 ? "Package " + String.fromCharCode(65 + index) : "Package"}{!chooseVendor && picked && " · Selected"}</span>
+            <strong>{option.name}</strong>
+            {!chooseVendor && option.rate && <span>{option.rate}</span>}
             {option.optionDetails && <span>{option.optionDetails}</span>}
             {option.description && <span>{option.description}</span>}
-            <span className="activity-include-label">Includes</span>
-            <span role="list">{option.includes.map((item) => <span role="listitem" key={item}>• {item}</span>)}</span>
+            {chooseVendor && option.rate && <span className="activity-package-rate">{rate && <small>{rate[1]}</small>} {rate?.[2] || option.rate}</span>}
+            {option.includes.length > 0 && <>
+              <span className="activity-include-label">Includes</span>
+              <span role="list">{option.includes.map((item) => <span role="listitem" key={item}>
+                {chooseVendor ? <StayIcon name="check" /> : "• "}{item}
+              </span>)}</span>
+            </>}
+            {chooseVendor && <span className="activity-package-action" aria-hidden="true">{picked && <StayIcon name="check" />}{picked ? "Selected" : "Select package"}</span>}
           </span>
           </label>;
         })}
         </div>
       </fieldset>
-            <section className="activity-date-section" aria-labelledby="activity-date-title">
-        <h3 id="activity-date-title">Choose a date</h3>
-        {activity.note && <p className="trip-body-copy">{activity.note}</p>}
-        <ActivityCalendar key={activity.id} firstDate={firstDate} lastDate={checkOut} date={date} onChange={setDate} />
+      <section className="activity-date-section" aria-labelledby="activity-date-title">
+        {!chooseVendor && dateHeading}
+        <ActivityCalendar key={activity.id} firstDate={firstDate} lastDate={checkOut} date={date} onChange={setDate}
+          caption={chooseVendor ? dateHeading : undefined} />
       </section>
-      {selectedPackage?.gallery?.length > 0 &&
-        <ExperienceGallery key={selectedPackage.id} name={selectedPackage.name}
-          photos={[...new Set([selectedPackage.image, ...selectedPackage.gallery].filter(Boolean))]}/>}
-
+      {packagePhotos.length > 0 && (chooseVendor ? <details className="activity-gallery-details" key={selectedPackage.id}>
+        <summary>Package photos</summary>
+        <ExperienceGallery name={selectedPackage.name} photos={packagePhotos} />
+      </details> : <ExperienceGallery key={selectedPackage.id} name={selectedPackage.name} photos={packagePhotos} />)}
     </div>}
     <footer>
-      {step === "vendor" ? <button type="button" className="button button-primary" disabled={!packages.length} onClick={continueToPackage}>
-        Continue <StayIcon name="arrow" />
-      </button> : <>
+      {step === "vendor" ? <>
+        <div className="activity-selection-summary" aria-live="polite">
+          {activity && <><p className="eyebrow">Selected vendor</p>
+            <p>{[activity.name, activity.mapPin?.location || activity.location].filter(Boolean).join(" · ")}</p></>}
+        </div>
+        <button type="button" className="button button-primary" disabled={!packages.length} onClick={continueToPackage}>
+          Choose package <StayIcon name="arrow" />
+        </button>
+      </> : <>
         {chooseVendor && <button type="button" className="button activity-back" onClick={() => setStep("vendor")}>
           <StayIcon name="left" /> Back to vendors
         </button>}
+        {chooseVendor && <div className="activity-selection-summary" aria-live="polite">
+          {selectedPackage && <>
+            <p>{selectedPackage.name}{validDate && ` · ${bookingDateFormat.format(bookingDate(date))}`}</p>
+            {selectedPackage.rate && <strong>{selectedPackage.rate}</strong>}
+          </>}
+        </div>}
         <button type="button" className="button button-primary" disabled={!validDate || !validPackage} onClick={() => onAdd({ date, packageId }, activity.id)}>
           {initial && activity.id === initialActivity?.id ? "Save package" : "Add to trip"} <StayIcon name="arrow" />
         </button>
