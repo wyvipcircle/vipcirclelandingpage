@@ -1,3 +1,4 @@
+import { baliAreas, otherBaliArea } from "./application-areas";
 import { creatorApplicationPlatforms } from "./creator-application-platforms";
 import { lifestyleEditorial } from "./vip-lifestyle/categories";
 import { useState } from "react";
@@ -42,25 +43,18 @@ function HostPlatformFields() {
   </>;
 }
 
-const baliAreas = [
-  "Amed", "Bedugul", "Canggu", "Denpasar", "Gianyar", "Jimbaran", "Kintamani",
-  "Kuta", "Legian", "Lovina", "Nusa Dua", "Nusa Lembongan", "Nusa Penida",
-  "Padangbai", "Pererenan", "Sanur", "Seminyak", "Sidemen", "Tabanan",
-  "Tanah Lot", "Ubud", "Uluwatu", "Ungasan",
-];
-
-function VendorLocationFields() {
+function BaliAreaFields({ label }) {
   const [area, setArea] = useState("");
   return (
     <>
-      <label>Location
+      <label>{label}
         <select name="location" value={area} onChange={(event) => setArea(event.target.value)} required>
           <option value="">Select an area in Bali</option>
           {baliAreas.map((name) => <option key={name}>{name}</option>)}
-          <option value="__other_area__">Other area</option>
+          <option value={otherBaliArea}>Other area</option>
         </select>
       </label>
-      {area === "__other_area__" && <label>Area name<input name="other_location" maxLength={120} required /></label>}
+      {area === otherBaliArea && <label>Area name<input name="other_location" maxLength={120} required /></label>}
     </>
   );
 }
@@ -119,9 +113,9 @@ export function ApplicationFields({ intent }) {
       {(business || intent === "creator") && <label>{intent === "creator" ? "WhatsApp number" : "WhatsApp or phone (optional)"}
         <input name="contact_whatsapp" type="tel" autoComplete="tel" maxLength={25} placeholder="+62" required={intent === "creator"} />
       </label>}
-      {intent === "partner" && <label>Property address<input name="location" autoComplete="street-address" maxLength={120} required /></label>}
+      {intent === "partner" && <BaliAreaFields label="Property area" />}
       {intent === "creator" && <label>Where are you based?<input name="location" maxLength={120} placeholder="City or region" required /></label>}
-      {intent === "vendor" && <VendorLocationFields />}
+      {intent === "vendor" && <BaliAreaFields label="Location" />}
       {intent === "partner" && (
         <>
           <label>

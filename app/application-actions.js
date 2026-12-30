@@ -1,5 +1,6 @@
 "use server";
 
+import { baliAreas, otherBaliArea } from "./application-areas";
 import { creatorApplicationPlatforms } from "./creator-application-platforms";
 import { lifestyleEditorial } from "./vip-lifestyle/categories";
 import { noPropertyOta, otherPropertyPms, propertyOtaOptions, propertyPmsOptions } from "./property-application-options";
@@ -44,14 +45,15 @@ export async function submitApplication(intent, form) {
 
   if (kind === "property" || kind === "vendor") {
     details.contact_name = text(form, "contact_name", 120);
-    details.location = text(form, "location", 120);
-    if (kind === "vendor" && details.location === "__other_area__") {
-      details.location = text(form, "other_location", 120);
-      if (!details.location) return { error: "Enter your area in Bali." };
+    const selectedArea = text(form, "location", 120);
+    if (selectedArea !== otherBaliArea && !baliAreas.includes(selectedArea)) {
+      return { error: "Select an area in Bali." };
     }
-    if (!details.contact_name || !details.location) return { error: "Enter the contact name and location." };
+    details.location = selectedArea === otherBaliArea ? text(form, "other_location", 120) : selectedArea;
+    if (!details.contact_name || !details.location) return { error: "Enter the contact name and area." };
   }
   if (kind === "property") {
+    details.property_area = details.location;
     const bookingUrl = text(form, "booking_url", 500);
     const primaryOta = form.get("primary_ota");
     const otas = [...new Set(form.getAll("otas"))];
