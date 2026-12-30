@@ -1,3 +1,4 @@
+import { creatorApplicationPlatforms } from "./creator-application-platforms";
 import { lifestyleEditorial } from "./vip-lifestyle/categories";
 import { useState } from "react";
 import { noPropertyOta, otherPropertyPms, propertyOtaOptions, propertyPmsOptions } from "./property-application-options";
@@ -80,6 +81,32 @@ function VendorCategoryFields() {
   );
 }
 
+function CreatorPlatformFields() {
+  const [selected, setSelected] = useState({});
+
+  return <>
+    <fieldset className="host-ota creator-platforms">
+      <legend>Which platforms do you use?</legend>
+      <p className="form-note">Select at least one.</p>
+      <div className="host-ota-options">
+        {creatorApplicationPlatforms.map(({ key, label }) => (
+          <label key={key}>
+            <input type="checkbox" name="platforms" value={key} checked={Boolean(selected[key])}
+              onChange={(event) => setSelected({ ...selected, [key]: event.target.checked })} />
+            {label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    {creatorApplicationPlatforms.map(({ key, label, example }) => (
+      <label key={key} hidden={!selected[key]}>{label} profile link
+        <input name={key + "_url"} type="url" placeholder={example} maxLength={500}
+          disabled={!selected[key]} required={Boolean(selected[key])} />
+      </label>
+    ))}
+  </>;
+}
+
 export function ApplicationFields({ intent }) {
   const business = intent === "partner" || intent === "vendor";
   const nameLabel = intent === "partner" ? "Property name" : business ? "Business name" : "Name";
@@ -89,11 +116,11 @@ export function ApplicationFields({ intent }) {
       <label>{nameLabel}<input name="name" autoComplete={business ? "organization" : "name"} maxLength={120} required /></label>
       {business && <label>Contact name<input name="contact_name" autoComplete="name" maxLength={120} required /></label>}
       <label>Email address<input name="email" type="email" autoComplete="email" maxLength={254} required /></label>
-      {(business || intent === "creator") && <label>WhatsApp or phone (optional)
-        <input name="contact_whatsapp" type="tel" autoComplete="tel" maxLength={25} placeholder="+62" />
+      {(business || intent === "creator") && <label>{intent === "creator" ? "WhatsApp number" : "WhatsApp or phone (optional)"}
+        <input name="contact_whatsapp" type="tel" autoComplete="tel" maxLength={25} placeholder="+62" required={intent === "creator"} />
       </label>}
       {intent === "partner" && <label>Property address<input name="location" autoComplete="street-address" maxLength={120} required /></label>}
-      {intent === "creator" && <label>Where are you based? (optional)<input name="location" maxLength={120} /></label>}
+      {intent === "creator" && <label>Where are you based?<input name="location" maxLength={120} placeholder="City or region" required /></label>}
       {intent === "vendor" && <VendorLocationFields />}
       {intent === "partner" && (
         <>
@@ -115,24 +142,10 @@ export function ApplicationFields({ intent }) {
         <VendorCategoryFields />
         <label>Service offered<input name="service" maxLength={120} required /></label>
       </>}
-      {intent === "creator" && (
-        <>
-          <label>Social handle<input name="handle" placeholder="@yourhandle" maxLength={51} required /></label>
-          <label>Niche<input name="niche" maxLength={120} required /></label>
-          <label>
-            Primary platform
-            <select name="platform" defaultValue="" required>
-              <option value="">Select platform</option>
-              <option value="instagram">Instagram</option><option value="tiktok">TikTok</option><option value="youtube">YouTube</option>
-            </select>
-          </label>
-          <label>Social profile link<input name="social_url" type="url" placeholder="https://" maxLength={500} required /></label>
-          <label>Profile photo<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" required /><span className="form-note">JPEG, PNG or WebP, up to 4 MB.</span></label>
-        </>
-      )}
+      {intent === "creator" && <CreatorPlatformFields />}
       {intent !== "partner" && (
         <label>
-          {intent === "creator" ? "Introduce yourself" : "Additional details (optional)"}
+          {intent === "creator" ? "Tell us briefly about yourself" : "Additional details (optional)"}
           <textarea name="description" rows={3} maxLength={800} required={intent === "creator"} />
         </label>
       )}
