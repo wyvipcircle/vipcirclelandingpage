@@ -2,7 +2,7 @@ import { baliAreas, otherBaliArea } from "./application-areas";
 import { creatorApplicationPlatforms } from "./creator-application-platforms";
 import { lifestyleEditorial } from "./vip-lifestyle/categories";
 import { useState } from "react";
-import { noPropertyOta, otherPropertyPms, propertyOtaOptions, propertyPmsOptions } from "./property-application-options";
+import { noPropertyOta, otherPropertyOta, otherPropertyPms, propertyOtaOptions, propertyPmsOptions } from "./property-application-options";
 
 function HostPlatformFields() {
   const [otas, setOtas] = useState([]);
@@ -22,11 +22,18 @@ function HostPlatformFields() {
       <p className="form-note">Select all that apply.</p>
       <div className="host-ota-options">
         {propertyOtaOptions.map((option) => (
-          <label key={option}>
-            <input type="checkbox" name="otas" value={option} checked={otas.includes(option)}
-              onChange={(event) => toggleOta(option, event.target.checked)} />
-            {option}
-          </label>
+          <div key={option} className={option === otherPropertyOta || option === noPropertyOta ? "host-ota-wide" : undefined}>
+            <label>
+              <input type="checkbox" name="otas" value={option} checked={otas.includes(option)}
+                onChange={(event) => toggleOta(option, event.target.checked)} />
+              {option}
+            </label>
+            {option === otherPropertyOta && otas.includes(otherPropertyOta) && (
+              <label className="host-ota-custom">
+                Other OTA name<input name="other_ota" maxLength={120} required />
+              </label>
+            )}
+          </div>
         ))}
       </div>
     </fieldset>

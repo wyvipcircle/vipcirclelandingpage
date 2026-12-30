@@ -3,7 +3,7 @@
 import { baliAreas, otherBaliArea } from "./application-areas";
 import { creatorApplicationPlatforms } from "./creator-application-platforms";
 import { lifestyleEditorial } from "./vip-lifestyle/categories";
-import { noPropertyOta, otherPropertyPms, propertyOtaOptions, propertyPmsOptions } from "./property-application-options";
+import { noPropertyOta, otherPropertyOta, otherPropertyPms, propertyOtaOptions, propertyPmsOptions } from "./property-application-options";
 
 const applicationKinds = { stay: "stay", creator: "influencer", vendor: "vendor", partner: "property" };
 const unavailable = "We couldn’t submit your application. Please try again later.";
@@ -65,6 +65,11 @@ export async function submitApplication(intent, form) {
       return { error: "Choose either your OTAs or direct bookings only." };
     }
 
+    const otherOta = otas.includes(otherPropertyOta) ? text(form, "other_ota", 120) : "";
+    if (otas.includes(otherPropertyOta) && !otherOta) {
+      return { error: "Enter the name of the other OTA." };
+    }
+
     const pms = form.get("pms");
     if (pms && !propertyPmsOptions.includes(pms)) return { error: "Choose a PMS from the list." };
     const pmsName = pms === otherPropertyPms ? text(form, "other_pms", 160) : pms;
@@ -79,6 +84,7 @@ export async function submitApplication(intent, form) {
         onboarding: {
           ...(primaryOta && { primary_ota: primaryOta }),
           ...(otas.length && { otas }),
+          ...(otherOta && { other_ota: otherOta }),
           ...(pmsName && { property_management_system: pmsName }),
           ...(company && { property_management_company: company }),
         },
